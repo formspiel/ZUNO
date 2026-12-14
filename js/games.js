@@ -6,19 +6,57 @@
 (() => {
   "use strict";
 
-  const COST = 50;
-  const REDUCED_MOTION = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-  const HIGH_SCORE_KEY = "zunoArcadeHighscores";
+  const GAME_COSTS = {
+  snake: 50,
+  reaction: 50,
+  memory: 50,
+  starfall: 200,
+  echoes: 500
+};
 
-  const games = [
-    { id: "snake", title: "Snake", icon: "🐍", description: "Sammle Punkte und werde immer länger.", unlock: 0 },
-    { id: "reaction", title: "Reaction Rush", icon: "⚡", description: "Wie schnell kannst du reagieren?", unlock: 0 },
-    { id: "memory", title: "Memory", icon: "🧠", description: "Finde alle passenden Kartenpaare.", unlock: 0 },
-    { id: "runner", title: "Endless Runner", icon: "🏃", description: "Springe über Hindernisse und halte durch.", unlock: 3 },
-    { id: "adventure", title: "Mini Adventure", icon: "🗺️", description: "Erkunde Level, sammle Münzen und weiche Hindernissen aus.", unlock: 5 }
-  ];
+const REDUCED_MOTION = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+const HIGH_SCORE_KEY = "zunoArcadeHighscores";
+
+const games = [
+  {
+    id: "snake",
+    title: "Snake",
+    icon: "🐍",
+    description: "Sammle Punkte und werde immer länger.",
+    unlock: 0
+  },
+  {
+    id: "reaction",
+    title: "Reaction Rush",
+    icon: "⚡",
+    description: "Wie schnell kannst du reagieren?",
+    unlock: 0
+  },
+  {
+    id: "memory",
+    title: "Memory",
+    icon: "🧠",
+    description: "Finde alle passenden Kartenpaare.",
+    unlock: 0
+  },
+  {
+    id: "starfall",
+    title: "STARFALL",
+    icon: "🌠",
+    description: "Sammle Sterne und weiche Asteroiden aus.",
+    unlock: 3
+  },
+  {
+    id: "echoes",
+    title: "ECHOES OF THE VOID",
+    icon: "⚔️",
+    description: "Erkunde fünf Räume und stelle dich dem Boss.",
+    unlock: 5
+  }
+];
 
   let overlay = null;
   let activeCleanup = null;
