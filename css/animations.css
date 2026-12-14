@@ -276,7 +276,7 @@
 @media (hover: hover) and (pointer: fine) {
   .zuno-game-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 12px 30px rgba(32, 33, 42, .1);
+    box-shadow: var(--shadow-glass), var(--shadow-purple);
   }
 
   .zuno-wide-button:hover {

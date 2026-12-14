@@ -98,14 +98,12 @@
   gap: 14px;
 }
 
+/* Glas-Oberfläche, Kontur und Schatten kommen aus app.css (Liquid Glass) */
 .zuno-game-card {
   position: relative;
   padding: 20px;
   min-height: 190px;
-  background: white;
-  border: 1px solid #ecebf2;
-  border-radius: 20px;
-  box-shadow: 0 8px 24px rgba(32, 33, 42, .05);
+  color: var(--text);
 }
 
 .zuno-game-icon {
@@ -124,7 +122,7 @@
 }
 
 .zuno-game-highscore {
-  color: #6252bd;
+  color: var(--iris);
   font-size: .8rem;
   font-weight: 800;
 }
@@ -145,11 +143,6 @@
   background: #e9e7f1;
   color: #777386;
   cursor: not-allowed;
-}
-
-.zuno-game-card.locked {
-  filter: grayscale(.75);
-  opacity: .7;
 }
 
 .zuno-game-card.locked button {
@@ -783,15 +776,6 @@
 ========================================= */
 
 @media (hover: hover) and (pointer: fine) {
-  .zuno-game-card {
-    transition: transform .2s ease, box-shadow .2s ease;
-  }
-
-  .zuno-game-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 30px rgba(50, 40, 100, .12);
-  }
-
   .zuno-memory-card:not(:disabled):hover {
     transform: translateY(-2px);
   }
