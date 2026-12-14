@@ -2409,6 +2409,776 @@ window.ZUNO_DATA.de = {
     "opiniâtre": [
       { text: "Dank beharrlicher Arbeit hatte sie Erfolg.", highlight: "beharrlicher" },
       { text: "Er ist ein beharrlicher Forscher.", highlight: "beharrlicher" }
+    ],
+
+    /* Englische Unit-Wörter: deutsche Beispielsätze */
+    "the English-speaking world": [
+      { text: "Popmusik aus der englischsprachigen Welt ist in Deutschland sehr beliebt.", highlight: "englischsprachigen Welt" }
+    ],
+    "English-speaking": [
+      { text: "Kanada ist ein überwiegend englischsprachiges Land.", highlight: "englischsprachig" }
+    ],
+    fluently: [
+      { text: "Nach einem Jahr in London spricht er fließend Englisch.", highlight: "fließend" }
+    ],
+    back: [
+      { text: "Damals gab es in unserer Stadt noch kein Kino.", highlight: "Damals" }
+    ],
+    "the Dutch": [
+      { text: "Das niederländische Volk ist für seine Fahrräder bekannt.", highlight: "Das niederländische Volk" }
+    ],
+    "to be said to (+ infinitive)": [
+      { text: "Es heißt, dass es in der alten Burg spukt.", highlight: "Es heißt, dass" }
+    ],
+    "I can't help (+ -ing)": [
+      { text: "Ich kann nicht anders, als über das Video zu lachen.", highlight: "Ich kann nicht anders, als" }
+    ],
+    "to have sth done": [
+      { text: "Wir lassen unser Fahrrad in der Werkstatt reparieren.", highlight: "lassen" }
+    ],
+    "to trample (on)": [
+      { text: "Die Kühe trampelten auf das frische Gras.", highlight: "trampelten auf" }
+    ],
+    "to resent sb/sth": [
+      { text: "Er nimmt es seinem Bruder übel, dass er sein Tagebuch gelesen hat.", highlight: "nimmt ... übel" }
+    ],
+    "to place": [
+      { text: "Platziere die Gläser vorsichtig auf dem Tisch.", highlight: "Platziere" }
+    ],
+    "to clear a case": [
+      { text: "Die Kommissarin konnte den Fall nach zwei Jahren aufklären.", highlight: "Fall nach zwei Jahren aufklären" }
+    ],
+    "to trace back": [
+      { text: "Wir konnten unsere Familie bis ins 18. Jahrhundert zurückverfolgen.", highlight: "zurückverfolgen" }
+    ],
+    since: [
+      { text: "Seit der Grundschule kenne ich Tom.", highlight: "Seit" }
+    ],
+    "Australia": [
+      { text: "Australien ist der kleinste Kontinent der Welt.", highlight: "Australien" }
+    ],
+    "Australian": [
+      { text: "Unsere neue Nachbarin ist Australierin.", highlight: "Australier" }
+    ],
+    barbie: [
+      { text: "Heute Abend machen wir ein Grillfest am Strand.", highlight: "Grillfest" }
+    ],
+    "Aboriginal": [
+      { text: "Die Kunst der Aborigines ist voller Punkte und Linien.", highlight: "Aborigine" }
+    ],
+    "Aboriginal people": [
+      { text: "Die australischen Ureinwohner leben seit über 50.000 Jahren in Australien.", highlight: "Die australischen Ureinwohner" }
+    ],
+    seashell: [
+      { text: "Am Strand habe ich eine schöne Muschel gefunden.", highlight: "Muschel" }
+    ],
+    bloke: [
+      { text: "Er ist echt ein netter Typ.", highlight: "Typ" }
+    ],
+    "air ambulance": [
+      { text: "Der Rettungshubschrauber brachte den Kletterer ins Krankenhaus.", highlight: "Rettungshubschrauber" }
+    ],
+    satellite: [
+      { text: "Der Satellit schickt Bilder zur Erde.", highlight: "Satellit" }
+    ],
+    "to beware": [
+      { text: "Nimm dich vor dem Hund in Acht!", highlight: "Acht" }
+    ],
+    comforting: [
+      { text: "Ihre Worte waren sehr tröstend.", highlight: "tröstend" }
+    ],
+    "That's fair enough.": [
+      { text: "„Ich bin zu müde.“ – „Das ist durchaus verständlich.“", highlight: "Das ist durchaus verständlich." }
+    ],
+    deadly: [
+      { text: "Manche Schlangen in Australien sind tödlich.", highlight: "tödlich" }
+    ],
+    spider: [
+      { text: "Im Badezimmer sitzt eine riesige Spinne.", highlight: "Spinne" }
+    ],
+    "way back": [
+      { text: "Vor langer Zeit arbeitete meine Oma in einem Laden.", highlight: "Vor langer Zeit" }
+    ],
+    folks: [
+      { text: "Meine Eltern kommen zum Schulkonzert.", highlight: "Eltern" }
+    ],
+    application: [
+      { text: "Ich habe meine Bewerbung für den Ferienjob abgeschickt.", highlight: "Bewerbung" }
+    ],
+    emigrant: [
+      { text: "Viele Auswanderer verließen Europa in Richtung Amerika.", highlight: "Auswanderer" }
+    ],
+    settlement: [
+      { text: "Die erste Siedlung entstand am Fluss.", highlight: "Siedlung" }
+    ],
+    "to move": [
+      { text: "Letztes Jahr sind wir nach Hamburg umgezogen.", highlight: "umgezogen" }
+    ],
+    "to arrive": [
+      { text: "Der Zug kam zehn Minuten zu spät an.", highlight: "kam zehn Minuten zu spät an" }
+    ],
+    "to leave": [
+      { text: "Wir haben die Party um Mitternacht verlassen.", highlight: "verlassen" }
+    ],
+    "to be born": [
+      { text: "Ich wurde in Berlin geboren.", highlight: "geboren" }
+    ],
+    land: [
+      { text: "Die Bauern bewirtschaften das Land jeden Tag.", highlight: "Land" }
+    ],
+    tradition: [
+      { text: "Sonntags Pfannkuchen zu essen ist bei uns Tradition.", highlight: "Tradition" }
+    ],
+    spiritual: [
+      { text: "Der Uluru ist für viele Menschen ein spiritueller Ort.", highlight: "spirituell" }
+    ],
+    connection: [
+      { text: "Die Verbindung zum Internet ist heute sehr langsam.", highlight: "Verbindung" }
+    ],
+    respect: [
+      { text: "Wir sollten alle Menschen mit Respekt behandeln.", highlight: "Respekt" }
+    ],
+    nature: [
+      { text: "Ich gehe gern in der Natur spazieren.", highlight: "Natur" }
+    ],
+    "Californian": [
+      { text: "Die kalifornische Küste ist wunderschön.", highlight: "kalifornisch" }
+    ],
+    smooth: [
+      { text: "Der Stein ist glatt und kalt.", highlight: "glatt" }
+    ],
+    transition: [
+      { text: "Der Übergang von der Grundschule aufs Gymnasium kann schwer sein.", highlight: "Übergang" }
+    ],
+    "Hawaiian": [
+      { text: "Im Urlaub haben wir ein hawaiianisches Hemd gekauft.", highlight: "hawaiianisch" }
+    ],
+    "to conclude": [
+      { text: "Sie schloss ihre Rede mit einem Witz ab.", highlight: "schloss ihre Rede mit einem Witz ab" }
+    ],
+    conclusion: [
+      { text: "Welche Schlussfolgerung ziehst du aus dem Diagramm?", highlight: "Schlussfolgerung" }
+    ],
+    "to organize": [
+      { text: "Unsere Klasse hat einen Spendenlauf organisiert.", highlight: "organisiert" }
+    ],
+    walk: [
+      { text: "Man erkennt ihn an seinem lustigen Gang.", highlight: "Gang" }
+    ],
+    "Miss": [
+      { text: "„Guten Morgen, Fräulein Schmidt“, sagte man früher.", highlight: "Fräulein" }
+    ],
+    "primary school": [
+      { text: "Meine kleine Schwester geht in die Grundschule.", highlight: "Grundschule" }
+    ],
+    turtle: [
+      { text: "Eine Schildkröte legte ihre Eier am Strand ab.", highlight: "Schildkröte" }
+    ],
+    "to catch sb (+ -ing)": [
+      { text: "Mama hat mich erwischt, wie ich vor dem Essen Schokolade gegessen habe.", highlight: "erwischt" }
+    ],
+    previous: [
+      { text: "In der vorherigen Stunde haben wir über Australien gesprochen.", highlight: "vorherig" }
+    ],
+    "to cling (to sb/sth)": [
+      { text: "Der kleine Junge hielt sich an der Hand seiner Mutter fest.", highlight: "hielt sich an der Hand seiner Mutter fest" }
+    ],
+    confusion: [
+      { text: "Über die Uhrzeit des Treffens gab es Verwirrung.", highlight: "Verwirrung" }
+    ],
+    bubble: [
+      { text: "Das Baby lachte über die Seifenblasen.", highlight: "blase" }
+    ],
+    ceiling: [
+      { text: "An der Zimmerdecke sitzt eine Spinne.", highlight: "Zimmerdecke" }
+    ],
+    fan: [
+      { text: "Es war so heiß, dass wir den Ventilator anmachten.", highlight: "Ventilator" }
+    ],
+    armchair: [
+      { text: "Opa ist in seinem Sessel eingeschlafen.", highlight: "Sessel" }
+    ],
+    feature: [
+      { text: "Ihre Augen sind ihr schönster Gesichtszug.", highlight: "Gesichtszug" }
+    ],
+    darling: [
+      { text: "Komm her, Liebling!", highlight: "Liebling" }
+    ],
+    guilty: [
+      { text: "Das Gericht sprach ihn schuldig.", highlight: "schuldig" }
+    ],
+    "to pop home": [
+      { text: "Ich gehe schnell zu Hause vorbei und hole meine Jacke.", highlight: "schnell zu Hause vorbei" }
+    ],
+    "art print": [
+      { text: "Über dem Sofa hängt ein Kunstdruck von Monet.", highlight: "Kunstdruck" }
+    ],
+    shut: [
+      { text: "Sonntags ist der Laden geschlossen.", highlight: "geschlossen" }
+    ],
+    grateful: [
+      { text: "Ich bin dir für deine Hilfe sehr dankbar.", highlight: "dankbar" }
+    ],
+    "to dare": [
+      { text: "Niemand wagte es, etwas zu sagen.", highlight: "wagte" }
+    ],
+    "Maori": [
+      { text: "Die Māori kamen mit Kanus nach Neuseeland.", highlight: "Māori" }
+    ],
+    kiwi: [
+      { text: "Der Kiwi ist ein Vogel, der nicht fliegen kann.", highlight: "Kiwi" }
+    ],
+    "to breed": [
+      { text: "Auf ihrem Hof züchten sie Pferde.", highlight: "züchten" }
+    ],
+    "to limit (to)": [
+      { text: "Die Zahl der Besucher ist auf 200 begrenzt.", highlight: "begrenzt" }
+    ],
+    boost: [
+      { text: "Der Sieg gab der Mannschaft richtig Auftrieb.", highlight: "Auftrieb" }
+    ],
+    dairy: [
+      { text: "Wir kaufen unsere Milch direkt bei der Molkerei.", highlight: "Molkerei" }
+    ],
+    "Kiwi (infml)": [
+      { text: "Unsere neue Lehrerin ist Neuseeländerin.", highlight: "Neuseeländer" }
+    ],
+    "i.e.": [
+      { text: "Bring deine Sportsachen mit, das heißt Hose, T-Shirt und Turnschuhe.", highlight: "das heißt" }
+    ],
+    "to separate": [
+      { text: "Am Bahnhof trennten sich die beiden Freunde.", highlight: "trennten" }
+    ],
+    "to profit": [
+      { text: "Die Geschäfte profitieren von den Touristen.", highlight: "profitieren" }
+    ],
+    "to export": [
+      { text: "Neuseeland exportiert viel Butter.", highlight: "exportiert" }
+    ],
+    profitable: [
+      { text: "Im Sommer ist der Verkauf von Eis profitabel.", highlight: "profitabel" }
+    ],
+    machinery: [
+      { text: "Der Hof arbeitet mit modernen Maschinen.", highlight: "Maschinen" }
+    ],
+    proportion: [
+      { text: "Ein großer Anteil der Schüler geht zu Fuß zur Schule.", highlight: "Anteil" }
+    ],
+    "governor-general": [
+      { text: "Der Generalgouverneur vertritt den König in Neuseeland.", highlight: "Generalgouverneur" }
+    ],
+    ethnicity: [
+      { text: "In dieser Stadt leben Menschen jeder ethnischen Zugehörigkeit.", highlight: "ethnischen Zugehörigkeit" }
+    ],
+    geographic: [
+      { text: "Die Karte zeigt die geografischen Regionen Australiens.", highlight: "geografisch" }
+    ],
+    "one-sided": [
+      { text: "Der Artikel war sehr einseitig.", highlight: "einseitig" }
+    ],
+    nun: [
+      { text: "Die Nonne lebt in einem Kloster.", highlight: "Nonne" }
+    ],
+    host: [
+      { text: "Der Gastgeber begrüßte seine Gäste an der Tür.", highlight: "Gastgeber" }
+    ],
+    regional: [
+      { text: "Wir haben regionale Gerichte probiert.", highlight: "regional" }
+    ],
+    screen: [
+      { text: "Mein Handybildschirm ist kaputt.", highlight: "bildschirm" }
+    ],
+    indeed: [
+      { text: "Es war in der Tat ein sehr guter Film.", highlight: "in der Tat" }
+    ],
+    "generic term": [
+      { text: "„Obst“ ist der Oberbegriff für Äpfel, Birnen und Bananen.", highlight: "Oberbegriff" }
+    ],
+    "to indicate": [
+      { text: "Der Pfeil zeigt den Ausgang an.", highlight: "zeigt den Ausgang an" }
+    ],
+    ideal: [
+      { text: "Fairness ist im Sport ein wichtiges Ideal.", highlight: "Ideal" }
+    ],
+    "to incorporate": [
+      { text: "Wir haben eure Ideen in den Plan integriert.", highlight: "integriert" }
+    ],
+    needle: [
+      { text: "Ich brauche eine Nadel und einen Faden.", highlight: "Nadel" }
+    ],
+    ink: [
+      { text: "Mein Füller hat keine Tinte mehr.", highlight: "Tinte" }
+    ],
+    unlike: [
+      { text: "Im Gegensatz zu ihrer Schwester liebt sie Fußball.", highlight: "Im Gegensatz zu" }
+    ],
+    "gap year": [
+      { text: "Nach dem Abitur macht er ein Jahr Auszeit in Australien.", highlight: "Auszeit" }
+    ],
+    mainstream: [
+      { text: "Diese Musik ist für die breite Masse gemacht.", highlight: "Masse" }
+    ],
+    nowadays: [
+      { text: "Heutzutage hat fast jeder ein Smartphone.", highlight: "Heutzutage" }
+    ],
+    "to condemn": [
+      { text: "Die Regierung verurteilte den Angriff.", highlight: "verurteilte" }
+    ],
+    point: [
+      { text: "Das ist ein gutes Argument.", highlight: "Argument" }
+    ],
+    bone: [
+      { text: "Der Hund kaut auf einem Knochen.", highlight: "Knochen" }
+    ],
+    entire: [
+      { text: "Die gesamte Klasse fuhr mit auf die Reise.", highlight: "gesamt" }
+    ],
+    "to dress up": [
+      { text: "Die Kinder haben sich als Piraten verkleidet.", highlight: "verkleidet" }
+    ],
+    "amount (of)": [
+      { text: "Im Meer wurde eine große Menge Müll gefunden.", highlight: "Menge" }
+    ],
+    "Japanese": [
+      { text: "Ich mag japanisches Essen sehr.", highlight: "japanisch" }
+    ],
+    "to strive (for/to)": [
+      { text: "Wir streben immer das beste Ergebnis an.", highlight: "streben" }
+    ],
+    effort: [
+      { text: "Danke für deine Mühe!", highlight: "Mühe" }
+    ],
+    "to aim to do sth": [
+      { text: "Wir streben an, das Projekt bis Freitag fertig zu haben.", highlight: "streben an" }
+    ],
+    "to put forward": [
+      { text: "Sie hat einen guten Vorschlag vorgebracht.", highlight: "vorgebracht" }
+    ],
+    "to intend": [
+      { text: "Ich beabsichtige, Medizin zu studieren.", highlight: "beabsichtige" }
+    ],
+    objective: [
+      { text: "Versuche, eine objektive Meinung abzugeben.", highlight: "objektiv" }
+    ],
+    complex: [
+      { text: "Das Problem ist komplexer, als wir dachten.", highlight: "komplexe" }
+    ],
+    imagery: [
+      { text: "Das Gedicht ist voller schöner Bilder.", highlight: "Bilder" }
+    ],
+    quote: [
+      { text: "Der Aufsatz beginnt mit einem Zitat von Shakespeare.", highlight: "Zitat" }
+    ],
+    "at the end of the day": [
+      { text: "Unterm Strich ist es deine Entscheidung.", highlight: "Unterm Strich" }
+    ],
+    label: [
+      { text: "Lies das Etikett, bevor du das Hemd wäschst.", highlight: "Etikett" }
+    ],
+    "to grant": [
+      { text: "Die Schule gewährte uns einen zusätzlichen freien Tag.", highlight: "gewährte" }
+    ],
+    "to acquire sth": [
+      { text: "Er hat sich auf der Reise viel Wissen angeeignet.", highlight: "angeeignet" }
+    ],
+    desire: [
+      { text: "Sie hatte den großen Wunsch zu reisen.", highlight: "Wunsch" }
+    ],
+    purse: [
+      { text: "Ich habe meinen Geldbeutel zu Hause vergessen.", highlight: "Geldbeutel" }
+    ],
+    "to suffer (from)": [
+      { text: "Viele Menschen leiden unter Heuschnupfen.", highlight: "leiden unter" }
+    ],
+    trauma: [
+      { text: "Der Krieg hinterließ bei vielen Menschen ein Trauma.", highlight: "Trauma" }
+    ],
+    "to deny": [
+      { text: "Er leugnete, das Fenster eingeschlagen zu haben.", highlight: "leugnete" }
+    ],
+    sensible: [
+      { text: "Das ist eine sehr vernünftige Idee.", highlight: "vernünftig" }
+    ],
+    flesh: [
+      { text: "Das Fleisch der Mango ist süß und orange.", highlight: "Fleisch" }
+    ],
+    weary: [
+      { text: "Nach der langen Wanderung waren wir müde.", highlight: "müde" }
+    ],
+    regret: [
+      { text: "Er zeigte echte Reue für seinen Fehler.", highlight: "Reue" }
+    ],
+    "to identify": [
+      { text: "Kannst du den Mann auf dem Foto identifizieren?", highlight: "identifizieren" }
+    ],
+    meaningful: [
+      { text: "Wir hatten ein bedeutsames Gespräch.", highlight: "bedeutsam" }
+    ],
+    "to adapt to sth": [
+      { text: "Ich brauchte einen Monat, um mich der neuen Schule anzupassen.", highlight: "anzupassen" }
+    ],
+    "to integrate": [
+      { text: "Die neuen Schüler haben sich schnell integriert.", highlight: "integriert" }
+    ],
+    tight: [
+      { text: "Diese Jeans ist zu eng.", highlight: "eng" }
+    ],
+    "to date": [
+      { text: "Sie geht seit einem Jahr mit ihm aus.", highlight: "geht seit einem Jahr mit ihm aus" }
+    ],
+    race: [
+      { text: "Diskriminierung aufgrund der Rasse ist verboten.", highlight: "Rasse" }
+    ],
+    shallow: [
+      { text: "Das Wasser ist hier flach.", highlight: "flach" }
+    ],
+    judgement: [
+      { text: "Fälle kein schnelles Urteil über andere Menschen.", highlight: "Urteil" }
+    ],
+    "to be prejudiced against sb/sth": [
+      { text: "Manche Menschen sind voreingenommen gegenüber Tattoos.", highlight: "voreingenommen" }
+    ],
+    gender: [
+      { text: "Im Formular wird nach Alter und Geschlecht gefragt.", highlight: "Geschlecht" }
+    ],
+    "to provoke": [
+      { text: "Der Kommentar hat eine wütende Reaktion hervorgerufen.", highlight: "hervorgerufen" }
+    ],
+    willingly: [
+      { text: "Sie hat ihrem Nachbarn gern geholfen.", highlight: "gern" }
+    ],
+    "to offend": [
+      { text: "Ich wollte dich nicht beleidigen.", highlight: "beleidigen" }
+    ],
+    minority: [
+      { text: "Nur eine Minderheit hat gegen den Plan gestimmt.", highlight: "Minderheit" }
+    ],
+    "pedestrian zone": [
+      { text: "In der Fußgängerzone gibt es viele Geschäfte.", highlight: "Fußgängerzone" }
+    ],
+    kiss: [
+      { text: "Der Film endet mit einem Kuss.", highlight: "Kuss" }
+    ],
+    respectful: [
+      { text: "Bitte sei respektvoll zu deinen Mitschülern.", highlight: "respektvoll" }
+    ],
+    "to judge a book by its cover": [
+      { text: "Man sollte niemanden nach dem Äußeren beurteilen.", highlight: "nach dem Äußeren beurteilen" }
+    ],
+    "to draw the line (at)": [
+      { text: "Bei Beleidigungen ziehe ich die Grenze.", highlight: "Grenze" }
+    ],
+    "It's none of our business!": [
+      { text: "Mit wem sie ausgeht? Das geht uns nichts an!", highlight: "Das geht uns nichts an!" }
+    ],
+    "same-sex": [
+      { text: "In vielen Ländern ist die gleichgeschlechtliche Ehe erlaubt.", highlight: "gleichgeschlechtlich" }
+    ],
+    lesbian: [
+      { text: "Der Film erzählt von einem lesbischen Paar.", highlight: "lesbisch" }
+    ],
+    "straight (infml)": [
+      { text: "Er ist heterosexuell, sein bester Freund ist schwul.", highlight: "heterosexuell" }
+    ],
+    "to come out": [
+      { text: "Mit sechzehn hat er sich bei seinen Eltern geoutet.", highlight: "geoutet" }
+    ],
+    problematic: [
+      { text: "Die Situation ist für alle schwierig.", highlight: "schwierig" }
+    ],
+    "to embarrass": [
+      { text: "Mein Vater bringt mich vor meinen Freunden immer in Verlegenheit.", highlight: "Verlegenheit" }
+    ],
+    "to take sth the wrong way": [
+      { text: "Bitte fass das nicht falsch auf.", highlight: "fass das nicht falsch auf" }
+    ],
+    communication: [
+      { text: "Gute Kommunikation ist in jedem Team wichtig.", highlight: "Kommunikation" }
+    ],
+    language: [
+      { text: "Englisch ist eine Sprache, die auf der ganzen Welt gesprochen wird.", highlight: "Sprache" }
+    ],
+    "native speaker": [
+      { text: "Unsere Englischlehrerin ist Muttersprachlerin aus Irland.", highlight: "Muttersprachler" }
+    ],
+    "official language": [
+      { text: "In Kanada ist Französisch eine Amtssprache.", highlight: "Amtssprache" }
+    ],
+    translation: [
+      { text: "Die Übersetzung des Buches hat zwei Jahre gedauert.", highlight: "Übersetzung" }
+    ],
+    accent: [
+      { text: "Er spricht Englisch mit einem leichten deutschen Akzent.", highlight: "Akzent" }
+    ],
+    "to pronounce": [
+      { text: "Wie spricht man dieses Wort richtig aus?", highlight: "spricht man dieses Wort richtig aus" }
+    ],
+    pronunciation: [
+      { text: "Ihre Aussprache ist fast perfekt.", highlight: "Aussprache" }
+    ],
+    vocabulary: [
+      { text: "Durch Lesen wird dein Wortschatz größer.", highlight: "Wortschatz" }
+    ],
+    fluent: [
+      { text: "Nach dem Austausch war ihr Englisch fließend.", highlight: "fließend" }
+    ],
+    "to apply (to)": [
+      { text: "Diese Regel gilt für alle Schüler.", highlight: "für" }
+    ],
+    "civil rights": [
+      { text: "Martin Luther King kämpfte für die Bürgerrechte.", highlight: "Bürgerrechte" }
+    ],
+    segregation: [
+      { text: "Die Rassentrennung in Bussen wurde 1956 verboten.", highlight: "Rassentrennung" }
+    ],
+    "to be in progress": [
+      { text: "Die Bauarbeiten sind noch im Gange.", highlight: "Gange" }
+    ],
+    "to pass (on)": [
+      { text: "Kannst du die Nachricht an Tom weitergeben?", highlight: "weitergeben" }
+    ],
+    "to bring up": [
+      { text: "Sie hat das Thema in der Klassenstunde angesprochen.", highlight: "angesprochen" }
+    ],
+    responsibility: [
+      { text: "Ein Haustier ist eine große Verantwortung.", highlight: "Verantwortung" }
+    ],
+    "to take responsibility": [
+      { text: "Wer einen Fehler macht, sollte Verantwortung übernehmen.", highlight: "Verantwortung übernehmen" }
+    ],
+    "to be responsible for": [
+      { text: "Ich bin für die Getränke verantwortlich.", highlight: "verantwortlich" }
+    ],
+    "to apply for": [
+      { text: "Sie bewirbt sich um einen Ferienjob im Zoo.", highlight: "um" }
+    ],
+    "the outback": [
+      { text: "Im Outback gibt es kilometerweit keine Stadt.", highlight: "Outback" }
+    ],
+    "G'day!": [
+      { text: "„Hallo, wie geht's?“, rief der Farmer uns zu.", highlight: "Hallo" }
+    ],
+    "Australia Day": [
+      { text: "Am Australientag feiern viele Menschen mit einem Grillfest.", highlight: "Australientag" }
+    ],
+    mate: [
+      { text: "Er ist mein bester Kumpel.", highlight: "Kumpel" }
+    ],
+    barbecue: [
+      { text: "Am Samstag machen wir ein Grillfest im Garten.", highlight: "Grillfest" }
+    ],
+    "the day after tomorrow": [
+      { text: "Übermorgen schreiben wir die Mathearbeit.", highlight: "Übermorgen" }
+    ],
+    terrace: [
+      { text: "Wir frühstücken auf der Terrasse.", highlight: "Terrasse" }
+    ],
+    hopefully: [
+      { text: "Hoffentlich regnet es morgen nicht.", highlight: "Hoffentlich" }
+    ],
+    "box jellyfish": [
+      { text: "Die Würfelqualle ist eines der giftigsten Tiere der Welt.", highlight: "Würfelqualle" }
+    ],
+    shark: [
+      { text: "Vor der Küste wurde ein Hai gesichtet.", highlight: "Hai" }
+    ],
+    "rip current": [
+      { text: "Eine Brandungsrückströmung kann Schwimmer aufs Meer hinausziehen.", highlight: "Brandungsrückströmung" }
+    ],
+    "to sweep": [
+      { text: "Nach der Party haben wir den Boden gefegt.", highlight: "gefegt" }
+    ],
+    opal: [
+      { text: "Der Opal glänzt in allen Farben.", highlight: "Opal" }
+    ],
+    heatwave: [
+      { text: "Während der Hitzewelle blieben wir im Schatten.", highlight: "Hitzewelle" }
+    ],
+    plain: [
+      { text: "Die weite Ebene reicht bis zum Horizont.", highlight: "Ebene" }
+    ],
+    immigrant: [
+      { text: "Viele Einwanderer kamen mit dem Schiff nach Australien.", highlight: "Einwanderer" }
+    ],
+    immigration: [
+      { text: "Die Einwanderung hat das Land stark verändert.", highlight: "Einwanderung" }
+    ],
+    migration: [
+      { text: "Die Migration von Vögeln im Herbst ist beeindruckend.", highlight: "Migration" }
+    ],
+    generation: [
+      { text: "Die junge Generation nutzt das Internet ganz selbstverständlich.", highlight: "Generation" }
+    ],
+    background: [
+      { text: "Die Schüler in meiner Klasse haben ganz unterschiedliche Herkunft.", highlight: "Herkunft" }
+    ],
+    ancestor: [
+      { text: "Meine Vorfahren kamen aus Polen.", highlight: "Vorfahr" }
+    ],
+    ownership: [
+      { text: "Der Streit ging um den Besitz des Landes.", highlight: "Besitz" }
+    ],
+    "to own": [
+      { text: "Meine Eltern besitzen ein kleines Ferienhaus.", highlight: "besitzen" }
+    ],
+    traditional: [
+      { text: "Wir haben ein traditionelles Gericht gekocht.", highlight: "traditionell" }
+    ],
+    culture: [
+      { text: "Wir lernen viel über die Kultur Australiens.", highlight: "Kultur" }
+    ],
+    custom: [
+      { text: "Es ist ein alter Brauch, an Ostern Eier zu bemalen.", highlight: "Brauch" }
+    ],
+    belief: [
+      { text: "Jeder hat das Recht auf seinen eigenen Glauben.", highlight: "Glaube" }
+    ],
+    sacred: [
+      { text: "Der Berg ist für die Ureinwohner heilig.", highlight: "heilig" }
+    ],
+    community: [
+      { text: "Die ganze Gemeinschaft half nach dem Sturm.", highlight: "Gemeinschaft" }
+    ],
+    history: [
+      { text: "Geschichte ist mein Lieblingsfach.", highlight: "Geschichte" }
+    ],
+    handout: [
+      { text: "Die Lehrerin verteilte ein Arbeitsblatt.", highlight: "Arbeitsblatt" }
+    ],
+    chart: [
+      { text: "Die Tabelle zeigt die Ergebnisse der Umfrage.", highlight: "Tabelle" }
+    ],
+    graph: [
+      { text: "Das Diagramm zeigt, wie die Temperatur steigt.", highlight: "Diagramm" }
+    ],
+    presentation: [
+      { text: "Morgen halte ich meine Präsentation über Sydney.", highlight: "Präsentation" }
+    ],
+    "to present": [
+      { text: "Wir präsentieren unser Projekt vor der Klasse.", highlight: "präsentieren" }
+    ],
+    "to introduce": [
+      { text: "Darf ich dir meine Freundin vorstellen?", highlight: "vorstellen" }
+    ],
+    "to summarize": [
+      { text: "Fasse den Text in drei Sätzen zusammen.", highlight: "Fasse den Text in drei Sätzen zusammen" }
+    ],
+    "to make eye contact": [
+      { text: "Beim Vortrag solltest du Blickkontakt mit dem Publikum herstellen.", highlight: "Blickkontakt mit dem Publikum herstellen" }
+    ],
+    responsible: [
+      { text: "Sie ist sehr verantwortungsvoll mit ihrem Geld.", highlight: "verantwortungsvoll" }
+    ],
+    overview: [
+      { text: "Die Karte gibt einen guten Überblick über die Stadt.", highlight: "Überblick" }
+    ],
+    "to enable sb to do sth": [
+      { text: "Das Stipendium ermöglicht ihr, im Ausland zu studieren.", highlight: "ermöglicht" }
+    ],
+    determined: [
+      { text: "Sie war fest entschlossen, das Rennen zu gewinnen.", highlight: "fest entschlossen" }
+    ],
+    upright: [
+      { text: "Sitz bitte aufrecht!", highlight: "aufrecht" }
+    ],
+    desperate: [
+      { text: "Nach dem Sturm waren die Menschen verzweifelt.", highlight: "verzweifelt" }
+    ],
+    "to frown": [
+      { text: "Der Lehrer runzelte die Stirn, als er meine Antwort las.", highlight: "runzelte" }
+    ],
+    "to sink": [
+      { text: "Das alte Schiff sank in wenigen Minuten.", highlight: "sank" }
+    ],
+    "to keep in mind": [
+      { text: "Behalte im Gedächtnis, dass morgen die Bibliothek geschlossen ist.", highlight: "Gedächtnis" }
+    ],
+    wool: [
+      { text: "Der Pullover ist aus reiner Wolle.", highlight: "Wolle" }
+    ],
+    passion: [
+      { text: "Musik ist ihre große Leidenschaft.", highlight: "Leidenschaft" }
+    ],
+    gradual: [
+      { text: "Es gab eine allmähliche Veränderung des Klimas.", highlight: "allmählich" }
+    ],
+    distant: [
+      { text: "Wir hörten in der entfernten Stadt die Glocken.", highlight: "entfernt" }
+    ],
+    temperate: [
+      { text: "Deutschland hat ein gemäßigtes Klima.", highlight: "gemäßigt" }
+    ],
+    predator: [
+      { text: "Der Löwe ist ein gefährliches Raubtier.", highlight: "Raubtier" }
+    ],
+    parrot: [
+      { text: "Der Papagei kann zehn Wörter sagen.", highlight: "Papagei" }
+    ],
+    wealthy: [
+      { text: "Die Familie ist sehr wohlhabend.", highlight: "wohlhabend" }
+    ],
+    agriculture: [
+      { text: "Viele Menschen auf dem Land leben von der Landwirtschaft.", highlight: "Landwirtschaft" }
+    ],
+    renewable: [
+      { text: "Wind und Sonne sind erneuerbare Energien.", highlight: "erneuerbar" }
+    ],
+    heritage: [
+      { text: "Die alte Stadt gehört zum Erbe der Menschheit.", highlight: "Erbe" }
+    ],
+    "to mourn": [
+      { text: "Das ganze Dorf trauerte um den alten Fischer.", highlight: "trauerte" }
+    ],
+    funeral: [
+      { text: "Zur Beerdigung kamen viele Freunde.", highlight: "Beerdigung" }
+    ],
+    "to release": [
+      { text: "Die Band hat ein neues Album veröffentlicht.", highlight: "veröffentlicht" }
+    ],
+    "fairy tale": [
+      { text: "Meine Oma erzählt mir abends ein Märchen.", highlight: "Märchen" }
+    ],
+    concise: [
+      { text: "Deine Zusammenfassung sollte kurz und präzise sein.", highlight: "präzise" }
+    ],
+    scientific: [
+      { text: "Für den Test gibt es eine wissenschaftliche Erklärung.", highlight: "wissenschaftlich" }
+    ],
+    miracle: [
+      { text: "Es ist ein Wunder, dass niemand verletzt wurde.", highlight: "Wunder" }
+    ],
+    identical: [
+      { text: "Die beiden Zwillinge sehen identisch aus.", highlight: "identisch" }
+    ],
+    rare: [
+      { text: "Dieser Vogel ist sehr selten.", highlight: "selten" }
+    ],
+    handsome: [
+      { text: "Der Schauspieler sieht sehr gut aus.", highlight: "gut" }
+    ],
+    tolerance: [
+      { text: "Toleranz bedeutet, andere Meinungen zu respektieren.", highlight: "Toleranz" }
+    ],
+    prejudice: [
+      { text: "Vorurteile entstehen oft aus Unwissen.", highlight: "Vorurteil" }
+    ],
+    stereotype: [
+      { text: "Nicht alle Engländer trinken Tee – das ist ein Klischee.", highlight: "Klischee" }
+    ],
+    diversity: [
+      { text: "Die Vielfalt der Kulturen macht unsere Schule bunt.", highlight: "Vielfalt" }
+    ],
+    privacy: [
+      { text: "Jeder Mensch hat ein Recht auf Privatsphäre.", highlight: "Privatsphäre" }
+    ],
+    curious: [
+      { text: "Die Kinder waren neugierig auf das Geschenk.", highlight: "neugierig" }
+    ],
+    sensitive: [
+      { text: "Das ist ein heikles Thema.", highlight: "heikles" }
+    ],
+    rumour: [
+      { text: "An unserer Schule geht ein Gerücht um.", highlight: "Gerücht" }
     ]
   }
 };

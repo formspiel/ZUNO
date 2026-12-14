@@ -37,6 +37,8 @@ assets/icons/           app icon (app-icon.png is the full-size original, not lo
 
 baseline/               data-integrity check (see baseline/README.md)
 tools/import-vocab.mjs  imports vocabulary JSON from the OCR prompt into data/fr-units.js
+tools/check-examples.mjs checks every word: real example sentence, word highlighted,
+                        German sentence, all spellings of the answer accepted
 docs/                   documentation; docs/prompts/ has the prompt for reading vocabulary from book photos
 .github/                deploy workflow and its scripts
 ```
@@ -93,6 +95,8 @@ After changing data, run the data check (see `baseline/README.md`) with
 
 1. checks the files (`.github/scripts/check-site.mjs`): all scripts parse,
    every loaded file exists and is in the offline list of `sw.js`,
+   and reports words without a real example sentence or highlight
+   (`tools/check-examples.mjs`, does not stop the deploy),
 2. copies `index.html`, `sw.js`, `css/`, `data/`, `js/` and `assets/`
    (without the full-size icon) into the site,
 3. writes the build number, date and commit into `js/version.js` and a

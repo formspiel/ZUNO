@@ -36,6 +36,12 @@ jobs:
       - name: Check files
         run: node .github/scripts/check-site.mjs
 
+      # Beispielsätze, Markierung und Antworten aller Wörter.
+      # Meldet nur, hält die Veröffentlichung nicht auf.
+      - name: Check example sentences
+        continue-on-error: true
+        run: node tools/check-examples.mjs --list
+
       - name: Assemble site
         run: |
           mkdir _site

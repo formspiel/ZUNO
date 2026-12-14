@@ -1160,7 +1160,6 @@ function startStarfall() {
   let player = { x: W / 2, y: H - 55, r: 12, speed: 4.2 };
   let stars = [];
   let asteroids = [];
-  let particles = [];
   let keys = {};
   let score = 0;
   let lives = 3;
@@ -1562,7 +1561,6 @@ function startEchoes() {
   let keys = {};
   let running = true;
   let paused = false;
-  let completed = false;
   let interval = null;
   let attackFlash = 0;
   let touchTarget = null;

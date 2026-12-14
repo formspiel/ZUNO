@@ -2634,6 +2634,648 @@ zealous|eifrig|C2`,
     zealous: [
       "She is a zealous supporter of the club.",
       "The zealous guard checked every bag."
+    ],
+
+    /* Unit-Wörter: echte Beispielsätze statt Platzhalter */
+    "the English-speaking world": [
+      "Pop music from the English-speaking world is popular in Germany.",
+      "Our teacher has lived in many parts of the English-speaking world."
+    ],
+    "English-speaking": [
+      "Canada is a mostly English-speaking country.",
+      "We met a group of English-speaking tourists at the station."
+    ],
+    fluently: [
+      "My cousin speaks Spanish fluently.",
+      "After a year abroad, she could chat fluently with everyone."
+    ],
+    back: [
+      "Back in 1990, my parents still lived in Leipzig.",
+      "Back then, nobody had a smartphone."
+    ],
+    "the Dutch": [
+      "The Dutch are famous for their bikes.",
+      "The Dutch built many windmills to drain their land."
+    ],
+    "to be said to (+ infinitive)": [
+      "The old castle is said to be haunted.",
+      "He is said to be the best player in the team."
+    ],
+    "I can't help (+ -ing)": [
+      "I can't help laughing when I see that video.",
+      "I can't help thinking about the test tomorrow."
+    ],
+    "to have sth done": [
+      "We had our kitchen painted last week.",
+      "She has her hair cut every two months."
+    ],
+    "to trample (on)": [
+      "Please don't trample on the flowers.",
+      "The cows trampled the grass near the river."
+    ],
+    "to resent sb/sth": [
+      "She resented her brother for reading her diary.",
+      "Many workers resent the new rules."
+    ],
+    "to place": [
+      "Place the glasses carefully on the table.",
+      "The teacher placed the new student next to me."
+    ],
+    "to clear a case": [
+      "The detective finally cleared the case.",
+      "It took the police two years to clear the case."
+    ],
+    "to trace back": [
+      "We traced our family back to the 18th century.",
+      "The problem can be traced back to a broken cable."
+    ],
+    since: [
+      "Since it was raining, we stayed inside.",
+      "I have known Tom since primary school."
+    ],
+    "Australia": [
+      "Australia is the smallest continent.",
+      "My uncle moved to Australia ten years ago."
+    ],
+    "Australian": [
+      "The Australian team won the match.",
+      "Our new neighbour is Australian."
+    ],
+    barbie: [
+      "Let's have a barbie on the beach tonight.",
+      "Dad put the sausages on the barbie."
+    ],
+    "Aboriginal": [
+      "Aboriginal art often uses dots and lines.",
+      "She told us an old Aboriginal story."
+    ],
+    "Aboriginal people": [
+      "Aboriginal people have lived in Australia for over 50,000 years.",
+      "Many Aboriginal people fight for their land rights."
+    ],
+    seashell: [
+      "My little sister collects seashells.",
+      "I found a beautiful seashell on the beach."
+    ],
+    bloke: [
+      "He's a really nice bloke.",
+      "Some bloke asked me for directions."
+    ],
+    "air ambulance": [
+      "The air ambulance flew the injured climber to hospital.",
+      "In the outback, the air ambulance can save lives."
+    ],
+    satellite: [
+      "The satellite sends pictures back to Earth.",
+      "We watch TV via satellite."
+    ],
+    "to beware": [
+      "Beware of the dog!",
+      "Swimmers should beware of strong currents."
+    ],
+    comforting: [
+      "Her words were very comforting.",
+      "It's comforting to know that you are here."
+    ],
+    "That's fair enough.": [
+      "\"I'm too tired to come.\" – \"That's fair enough.\"",
+      "You want to stay home? That's fair enough."
+    ],
+    deadly: [
+      "Some snakes in Australia are deadly.",
+      "The disease was deadly in the past."
+    ],
+    spider: [
+      "There's a huge spider in the bathroom!",
+      "The spider built its web in the corner."
+    ],
+    "way back": [
+      "Way back in the 1950s, my grandma worked in a shop.",
+      "We met way back when we were kids."
+    ],
+    folks: [
+      "My folks are coming to the school concert.",
+      "Hi folks, welcome to the show!"
+    ],
+    application: [
+      "I sent my application for the summer job.",
+      "Her application was accepted."
+    ],
+    emigrant: [
+      "Many emigrants left Europe for America.",
+      "The emigrant wrote letters home every week."
+    ],
+    settlement: [
+      "The first settlement was built near the river.",
+      "The small settlement grew into a big city."
+    ],
+    "to move": [
+      "We moved to Hamburg last year.",
+      "My best friend is moving to another town."
+    ],
+    "to arrive": [
+      "The train arrived ten minutes late.",
+      "When did you arrive in Sydney?"
+    ],
+    "to leave": [
+      "We left the party at midnight.",
+      "She leaves the house at seven every morning."
+    ],
+    "to be born": [
+      "I was born in Berlin.",
+      "My little brother was born in 2015."
+    ],
+    land: [
+      "The farmers work the land every day.",
+      "They bought a piece of land by the lake."
+    ],
+    tradition: [
+      "Eating pancakes on Sunday is a family tradition.",
+      "The festival is an old tradition in our village."
+    ],
+    spiritual: [
+      "Uluru is a spiritual place for many people.",
+      "The monk lives a very spiritual life."
+    ],
+    connection: [
+      "There is a strong connection between sleep and health.",
+      "The internet connection is very slow today."
+    ],
+    respect: [
+      "We should treat everyone with respect.",
+      "She has a lot of respect for her teacher."
+    ],
+    nature: [
+      "I love walking in nature.",
+      "Nature is full of surprises."
+    ],
+    "Californian": [
+      "We tasted some Californian wine.",
+      "The Californian coast is beautiful."
+    ],
+    smooth: [
+      "The stone is smooth and cold.",
+      "We had a smooth flight to London."
+    ],
+    transition: [
+      "The transition from primary to secondary school can be hard.",
+      "The country made a peaceful transition to democracy."
+    ],
+    "Hawaiian": [
+      "We bought a Hawaiian shirt on holiday.",
+      "Hawaiian music often uses the ukulele."
+    ],
+    "to conclude": [
+      "She concluded her speech with a joke.",
+      "The police concluded that the man was innocent."
+    ],
+    conclusion: [
+      "What conclusion can we draw from the graph?",
+      "In conclusion, the plan worked well."
+    ],
+    "to organize": [
+      "Our class organized a charity run.",
+      "Can you help me organize the party?"
+    ],
+    walk: [
+      "You can recognize him by his funny walk.",
+      "She has a very elegant walk."
+    ],
+    "Miss": [
+      "Good morning, Miss Smith!",
+      "Miss Brown is our new music teacher."
+    ],
+    "primary school": [
+      "My little sister goes to primary school.",
+      "I still remember my first day at primary school."
+    ],
+    turtle: [
+      "A turtle laid its eggs on the beach.",
+      "Sea turtles can live for a very long time."
+    ],
+    "to catch sb (+ -ing)": [
+      "Mum caught me eating chocolate before dinner.",
+      "The teacher caught him copying from his neighbour."
+    ],
+    previous: [
+      "In the previous lesson we talked about Australia.",
+      "The previous owner of the house was a painter."
+    ],
+    "to cling (to sb/sth)": [
+      "The little boy clung to his mother's hand.",
+      "She clung to the rope with all her strength."
+    ],
+    confusion: [
+      "There was some confusion about the time of the meeting.",
+      "In the confusion, I lost my bag."
+    ],
+    bubble: [
+      "The baby laughed at the soap bubbles.",
+      "A bubble of air rose to the surface."
+    ],
+    ceiling: [
+      "There's a spider on the ceiling.",
+      "The room has a very high ceiling."
+    ],
+    fan: [
+      "It was so hot that we turned on the fan.",
+      "The fan on the ceiling was very noisy."
+    ],
+    armchair: [
+      "Grandpa fell asleep in his armchair.",
+      "The cat loves sleeping in the old armchair."
+    ],
+    feature: [
+      "Her eyes are her most beautiful feature.",
+      "He has the same features as his father."
+    ],
+    darling: [
+      "Come here, darling!",
+      "Thank you, darling, that's very kind."
+    ],
+    guilty: [
+      "The jury found him guilty.",
+      "I feel guilty because I forgot her birthday."
+    ],
+    "to pop home": [
+      "I'll just pop home and get my jacket.",
+      "She popped home at lunchtime to feed the cat."
+    ],
+    "art print": [
+      "There's an art print of a Monet above the sofa.",
+      "She bought an art print at the museum shop."
+    ],
+    shut: [
+      "The shop is shut on Sundays.",
+      "Keep the door shut, please."
+    ],
+    grateful: [
+      "I'm really grateful for your help.",
+      "We are grateful that nobody was hurt."
+    ],
+    "to dare": [
+      "Nobody dared to say a word.",
+      "I wouldn't dare to jump from that rock."
+    ],
+    "Maori": [
+      "The Maori arrived in New Zealand by canoe.",
+      "We watched a Maori dance called the haka."
+    ],
+    kiwi: [
+      "The kiwi is a bird that cannot fly.",
+      "I had a kiwi and a banana for breakfast."
+    ],
+    "to breed": [
+      "They breed horses on their farm.",
+      "The zoo breeds rare animals."
+    ],
+    "to limit (to)": [
+      "Please limit your talk to five minutes.",
+      "The number of visitors is limited to 200."
+    ],
+    boost: [
+      "The win gave the team a real boost.",
+      "Tourism is a boost for the local economy."
+    ],
+    dairy: [
+      "We buy our milk directly from the dairy.",
+      "Cheese and yoghurt are dairy products."
+    ],
+    "Kiwi (infml)": [
+      "Our new teacher is a Kiwi from Auckland.",
+      "Kiwis are proud of their rugby team."
+    ],
+    "i.e.": [
+      "We need a volunteer, i.e. someone who works for free.",
+      "Bring your PE kit, i.e. shorts, a T-shirt and trainers."
+    ],
+    "to separate": [
+      "Separate the eggs before you start.",
+      "The two friends separated at the station."
+    ],
+    "to profit": [
+      "Local shops profit from the tourists.",
+      "Everyone will profit from the new park."
+    ],
+    "to export": [
+      "New Zealand exports a lot of butter.",
+      "The company exports cars to China."
+    ],
+    profitable: [
+      "Selling ice cream is profitable in summer.",
+      "The business became profitable after two years."
+    ],
+    machinery: [
+      "The farm uses modern machinery.",
+      "The factory bought new machinery."
+    ],
+    proportion: [
+      "A large proportion of the students walk to school.",
+      "The proportion of girls in the club is growing."
+    ],
+    "governor-general": [
+      "The governor-general represents the King in New Zealand.",
+      "The new governor-general gave a speech."
+    ],
+    ethnicity: [
+      "The survey asked about age and ethnicity.",
+      "People of every ethnicity live in this city."
+    ],
+    geographic: [
+      "The map shows the geographic regions of Australia.",
+      "Our geographic knowledge improved on the trip."
+    ],
+    "one-sided": [
+      "The article was very one-sided.",
+      "It was a one-sided match: we won 6–0."
+    ],
+    nun: [
+      "The nun lives in a convent.",
+      "A nun taught my grandma to read."
+    ],
+    host: [
+      "The host welcomed his guests at the door.",
+      "She is the host of a popular talk show."
+    ],
+    regional: [
+      "We tried some regional dishes.",
+      "The regional train stops in every village."
+    ],
+    screen: [
+      "Don't sit too close to the screen.",
+      "My phone screen is broken."
+    ],
+    indeed: [
+      "It was indeed a very good film.",
+      "\"Is it cold outside?\" – \"Yes, indeed.\""
+    ],
+    "generic term": [
+      "\"Fruit\" is a generic term for apples, pears and bananas.",
+      "\"Vehicle\" is the generic term for cars and buses."
+    ],
+    "to indicate": [
+      "The arrow indicates the way out.",
+      "The results indicate that the plan works."
+    ],
+    ideal: [
+      "Fairness is an important ideal in sport.",
+      "He has always lived by his ideals."
+    ],
+    "to incorporate": [
+      "We incorporated your ideas into the plan.",
+      "The new building incorporates the old wall."
+    ],
+    needle: [
+      "I need a needle and thread.",
+      "The doctor used a very thin needle."
+    ],
+    ink: [
+      "My pen has run out of ink.",
+      "The letter was written in blue ink."
+    ],
+    unlike: [
+      "Unlike her sister, she loves football.",
+      "This town is unlike any place I've seen."
+    ],
+    "gap year": [
+      "She spent her gap year working in Australia.",
+      "Many students take a gap year after school."
+    ],
+    mainstream: [
+      "The band is not very mainstream.",
+      "The idea has become mainstream."
+    ],
+    nowadays: [
+      "Nowadays almost everyone has a smartphone.",
+      "Nowadays we buy most things online."
+    ],
+    "to condemn": [
+      "The government condemned the attack.",
+      "Everyone condemned the violence."
+    ],
+    point: [
+      "That's a good point.",
+      "What's the point of this exercise?"
+    ],
+    bone: [
+      "The dog is chewing a bone.",
+      "He broke a bone in his foot."
+    ],
+    entire: [
+      "The entire class went on the trip.",
+      "We spent the entire day at the beach."
+    ],
+    "to dress up": [
+      "The children dressed up as pirates.",
+      "You don't need to dress up for the party."
+    ],
+    "amount (of)": [
+      "A large amount of rubbish was found in the sea.",
+      "You only need a small amount of sugar."
+    ],
+    "Japanese": [
+      "I love Japanese food.",
+      "She is learning Japanese at school."
+    ],
+    "to strive (for/to)": [
+      "We always strive for the best result.",
+      "She strives to be a good friend."
+    ],
+    effort: [
+      "Thank you for your effort.",
+      "It takes a lot of effort to learn a language."
+    ],
+    "to aim to do sth": [
+      "We aim to finish the project by Friday.",
+      "The club aims to help young people."
+    ],
+    "to put forward": [
+      "She put forward a good idea.",
+      "The students put forward some suggestions."
+    ],
+    "to intend": [
+      "I intend to study medicine.",
+      "We didn't intend to hurt anyone."
+    ],
+    objective: [
+      "Try to give an objective opinion.",
+      "A judge must stay objective."
+    ],
+    complex: [
+      "The problem is more complex than we thought.",
+      "The human brain is very complex."
+    ],
+    imagery: [
+      "The poem is full of beautiful imagery.",
+      "The song uses imagery of the sea."
+    ],
+    quote: [
+      "The essay starts with a quote from Shakespeare.",
+      "Can you find a quote that supports your idea?"
+    ],
+    "at the end of the day": [
+      "At the end of the day, it's your decision.",
+      "At the end of the day, we all want the same thing."
+    ],
+    label: [
+      "Read the label before you wash the shirt.",
+      "Put a label with your name on your bag."
+    ],
+    "to grant": [
+      "The school granted us an extra day off.",
+      "Her wish was granted."
+    ],
+    "to acquire sth": [
+      "He acquired a lot of knowledge during his trip.",
+      "The museum acquired a famous painting."
+    ],
+    desire: [
+      "She had a strong desire to travel.",
+      "He felt a desire to be alone."
+    ],
+    purse: [
+      "She keeps her coins in a small purse.",
+      "I left my purse at home."
+    ],
+    "to suffer (from)": [
+      "Many people suffer from hay fever.",
+      "The plants suffered during the hot summer."
+    ],
+    trauma: [
+      "The war left many people with trauma.",
+      "It took her years to get over the trauma."
+    ],
+    "to deny": [
+      "He denied breaking the window.",
+      "She denied everything."
+    ],
+    sensible: [
+      "That's a very sensible idea.",
+      "Be sensible and wear a helmet."
+    ],
+    flesh: [
+      "The flesh of the mango is sweet and orange.",
+      "It was only a flesh wound."
+    ],
+    weary: [
+      "After the long walk we were weary.",
+      "She gave a weary smile."
+    ],
+    regret: [
+      "I have no regrets about leaving.",
+      "She expressed her regret for the mistake."
+    ],
+    "to identify": [
+      "Can you identify the man in the photo?",
+      "Many teenagers identify with the main character."
+    ],
+    meaningful: [
+      "We had a meaningful conversation.",
+      "Volunteering gives her a meaningful task."
+    ],
+    "to adapt to sth": [
+      "It took me a month to adapt to the new school.",
+      "Animals adapt to their environment."
+    ],
+    "to integrate": [
+      "The new students integrated quickly.",
+      "We want to integrate everyone into the team."
+    ],
+    tight: [
+      "These jeans are too tight.",
+      "The schedule is very tight."
+    ],
+    "to date": [
+      "She has been dating him for a year.",
+      "Are you dating anyone at the moment?"
+    ],
+    race: [
+      "Discrimination because of race is illegal.",
+      "People of every race and religion live here."
+    ],
+    shallow: [
+      "The water is shallow here, so we can stand.",
+      "The film was fun but shallow."
+    ],
+    judgement: [
+      "In my judgement, the plan is too risky.",
+      "Don't make a quick judgement about people."
+    ],
+    "to be prejudiced against sb/sth": [
+      "Some people are prejudiced against tattoos.",
+      "He was prejudiced against the new neighbours."
+    ],
+    gender: [
+      "The job is open to people of any gender.",
+      "The form asks for your age and gender."
+    ],
+    "to provoke": [
+      "Don't provoke the dog.",
+      "The comment provoked an angry reaction."
+    ],
+    willingly: [
+      "She willingly helped her neighbour.",
+      "He didn't go willingly."
+    ],
+    "to offend": [
+      "I didn't mean to offend you.",
+      "His joke offended many people."
+    ],
+    minority: [
+      "Only a minority of students voted against the plan.",
+      "The law protects ethnic minorities."
+    ],
+    "pedestrian zone": [
+      "The pedestrian zone is full of shops.",
+      "Bikes are not allowed in the pedestrian zone."
+    ],
+    kiss: [
+      "She gave her grandma a kiss.",
+      "The film ends with a kiss."
+    ],
+    respectful: [
+      "Please be respectful to your classmates.",
+      "They had a respectful discussion."
+    ],
+    "to judge a book by its cover": [
+      "Don't judge a book by its cover – he's really nice.",
+      "You shouldn't judge a book by its cover."
+    ],
+    "to draw the line (at)": [
+      "I like jokes, but I draw the line at insults.",
+      "We have to draw the line somewhere."
+    ],
+    "It's none of our business!": [
+      "Who she dates? It's none of our business!",
+      "Stop asking about their money – it's none of our business!"
+    ],
+    "same-sex": [
+      "Same-sex marriage is legal in many countries.",
+      "They are a same-sex couple."
+    ],
+    lesbian: [
+      "Her aunt is lesbian and lives with her partner.",
+      "The film tells the story of a lesbian couple."
+    ],
+    "straight (infml)": [
+      "He's straight, but his best friend is gay.",
+      "It doesn't matter if you are gay or straight."
+    ],
+    "to come out": [
+      "He came out to his parents when he was sixteen.",
+      "It took her a long time to come out."
+    ],
+    problematic: [
+      "The situation is problematic for everyone.",
+      "Some of the jokes in the film are problematic."
+    ],
+    "to embarrass": [
+      "My dad always embarrasses me in front of my friends.",
+      "I didn't want to embarrass you."
+    ],
+    "to take sth the wrong way": [
+      "Please don't take this the wrong way.",
+      "She took my comment the wrong way."
     ]
   }
 };
