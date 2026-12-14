@@ -801,3 +801,96 @@ p {
     background: var(--panel-solid);
   }
 }
+
+/* =========================================================
+   ZUNO · SOFT ATMOSPHERIC BACKGROUND
+   ========================================================= */
+
+html {
+  min-height: 100%;
+  background: #faf9fc;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: transparent !important;
+  isolation: isolate;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 48% 38% at 8% 12%,
+      rgba(125, 105, 232, 0.13),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 42% 48% at 92% 18%,
+      rgba(99, 81, 199, 0.10),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 55% 40% at 50% 100%,
+      rgba(125, 105, 232, 0.09),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 24% 22% at 78% 72%,
+      rgba(201, 239, 154, 0.17),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 20% 18% at 15% 78%,
+      rgba(201, 239, 154, 0.10),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 35% 30% at 48% 35%,
+      rgba(125, 105, 232, 0.045),
+      transparent 100%
+    ),
+    #faf9fc;
+
+  filter: blur(55px);
+  transform: translateZ(0);
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  html {
+    background: #111116;
+  }
+
+  body::before {
+    background:
+      radial-gradient(
+        ellipse 48% 38% at 8% 12%,
+        rgba(125, 105, 232, 0.22),
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 42% 48% at 92% 18%,
+        rgba(99, 81, 199, 0.18),
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 55% 40% at 50% 100%,
+        rgba(125, 105, 232, 0.14),
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 24% 22% at 78% 72%,
+        rgba(201, 239, 154, 0.10),
+        transparent 100%
+      ),
+      #111116;
+  }
+}
