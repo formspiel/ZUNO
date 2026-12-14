@@ -86,7 +86,207 @@ throughout|während|B1
 though|obwohl|B1
 various|verschieden|B1
 wonder|sich fragen|B1
-wonderful|wunderbar|B1`,
+wonderful|wunderbar|B1
+apple|Apfel|A1
+bread|Brot|A1
+breakfast|Frühstück|A1
+brother|Bruder|A1
+cheap|billig|A1
+chair|Stuhl|A1
+city|Stadt|A1
+clean|sauber|A1
+cold|kalt|A1
+colour|Farbe|A1
+cook|kochen|A1
+day|Tag|A1
+dog|Hund|A1
+door|Tür|A1
+drink|trinken|A1
+early|früh|A1
+easy|einfach|A1
+family|Familie|A1
+friend|Freund|A1
+garden|Garten|A1
+happy|glücklich|A1
+help|helfen|A1
+holiday|Urlaub|A1
+hungry|hungrig|A1
+kitchen|Küche|A1
+late|spät|A1
+listen|zuhören|A1
+morning|Morgen|A1
+music|Musik|A1
+open|öffnen|A1
+quiet|leise|A1
+rain|Regen|A1
+sleep|schlafen|A1
+small|klein|A1
+teacher|Lehrer; Lehrerin|A1
+tired|müde|A1
+today|heute|A1
+shoe|Schuh|A1
+water|Wasser|A1
+weekend|Wochenende|A1
+borrow|ausleihen|A2
+careful|vorsichtig|A2
+celebrate|feiern|A2
+comfortable|bequem|A2
+dangerous|gefährlich|A2
+different|anders|A2
+direction|Richtung|A2
+dream|Traum|A2
+enjoy|genießen|A2
+invite|einladen|A2
+famous|berühmt|A2
+forget|vergessen|A2
+future|Zukunft|A2
+guess|raten|A2
+healthy|gesund|A2
+journey|Reise|A2
+lose|verlieren|A2
+luggage|Gepäck|A2
+neighbour|Nachbar|A2
+noisy|laut|A2
+pay|bezahlen|A2
+plan|planen|A2
+popular|beliebt|A2
+promise|versprechen|A2
+quickly|schnell|A2
+remember|sich erinnern|A2
+rent|mieten|A2
+repair|reparieren|A2
+safe|sicher|A2
+send|schicken|A2
+spend|ausgeben|A2
+strange|seltsam|A2
+surprise|Überraschung|A2
+team|Mannschaft|A2
+ticket|Fahrkarte|A2
+traffic|Verkehr|A2
+village|Dorf|A2
+weather|Wetter|A2
+worry|sich Sorgen machen|A2
+wrong|falsch|A2
+abandon|aufgeben|B2
+accurate|genau|B2
+acknowledge|anerkennen|B2
+adequate|angemessen|B2
+anticipate|erwarten; vorhersehen|B2
+assess|beurteilen|B2
+assumption|Annahme|B2
+awareness|Bewusstsein|B2
+bias|Voreingenommenheit|B2
+consequence|Folge|B2
+controversial|umstritten|B2
+crucial|entscheidend|B2
+decline|zurückgehen|B2
+reveal|enthüllen; verraten|B2
+distinguish|unterscheiden|B2
+emphasize|betonen|B2
+evidence|Beweis|B2
+expand|erweitern|B2
+feasible|machbar|B2
+flexible|flexibel|B2
+genuine|echt|B2
+hesitate|zögern|B2
+implement|umsetzen|B2
+inevitable|unvermeidlich|B2
+investigate|untersuchen|B2
+justify|rechtfertigen|B2
+negotiate|verhandeln|B2
+obvious|offensichtlich|B2
+outcome|Ausgang; Ergebnis|B2
+persuade|überreden|B2
+precise|präzise|B2
+reluctant|widerwillig|B2
+rely on|sich verlassen auf|B2
+significant|bedeutend|B2
+sustainable|nachhaltig|B2
+tend|neigen|B2
+threat|Bedrohung|B2
+undergo|durchmachen|B2
+valid|gültig|B2
+widespread|weit verbreitet|B2
+abundant|reichlich|C1
+accountable|verantwortlich|C1
+advocate|befürworten|C1
+ambiguous|mehrdeutig|C1
+arbitrary|willkürlich|C1
+coherent|schlüssig|C1
+compelling|überzeugend|C1
+comprehensive|umfassend|C1
+conceive|sich ausdenken|C1
+constrain|einschränken|C1
+convey|vermitteln|C1
+deteriorate|sich verschlechtern|C1
+diminish|abnehmen|C1
+discrepancy|Diskrepanz|C1
+elaborate|ausführlich|C1
+endorse|gutheißen|C1
+exploit|ausnutzen|C1
+fluctuate|schwanken|C1
+foster|fördern|C1
+hinder|behindern|C1
+implication|Auswirkung|C1
+incentive|Anreiz|C1
+indispensable|unverzichtbar|C1
+inherent|inhärent; innewohnend|C1
+integrity|Integrität|C1
+meticulous|sorgfältig|C1
+mitigate|abmildern|C1
+notion|Vorstellung|C1
+plausible|plausibel|C1
+prevalent|vorherrschend|C1
+profound|tiefgreifend|C1
+pursue|verfolgen|C1
+reconcile|versöhnen|C1
+resilient|widerstandsfähig|C1
+scrutiny|genaue Prüfung|C1
+subtle|subtil|C1
+substantial|beträchtlich|C1
+tentative|vorläufig|C1
+undermine|untergraben|C1
+viable|tragfähig|C1
+acquiesce|einwilligen|C2
+alleviate|lindern|C2
+assuage|besänftigen|C2
+candid|offen; aufrichtig|C2
+cogent|stichhaltig|C2
+conundrum|Rätsel|C2
+corroborate|bestätigen|C2
+culminate|gipfeln|C2
+dearth|Mangel|C2
+debilitate|schwächen|C2
+deference|Achtung; Ehrerbietung|C2
+disparate|grundverschieden|C2
+egregious|ungeheuerlich|C2
+elicit|hervorrufen|C2
+ephemeral|vergänglich|C2
+equivocal|zweideutig|C2
+exacerbate|verschärfen|C2
+exonerate|entlasten|C2
+fastidious|pingelig|C2
+idiosyncratic|eigenwillig|C2
+impetus|Anstoß|C2
+incongruous|unpassend|C2
+inexorable|unaufhaltsam|C2
+innocuous|harmlos|C2
+juxtapose|gegenüberstellen|C2
+laconic|wortkarg|C2
+magnanimous|großmütig|C2
+nonchalant|lässig|C2
+obfuscate|verschleiern|C2
+paradigm|Paradigma|C2
+pervasive|allgegenwärtig|C2
+precarious|prekär|C2
+recalcitrant|widerspenstig|C2
+reticent|zurückhaltend|C2
+scrupulous|gewissenhaft|C2
+serendipity|glücklicher Zufall|C2
+tenuous|dürftig|C2
+venerable|ehrwürdig|C2
+wane|schwinden|C2
+zealous|eifrig|C2`,
 
   /* Schulbuch-Units (Grundbestand). Weitere Units und Nachträge stehen weiter unten. */
   units: {
@@ -1340,6 +1540,1100 @@ wonderful|wunderbar|B1`,
     rumour: [
       "A rumour spread quickly around the school.",
       "The story turned out to be just a rumour."
+    ],
+
+    /* Allgemeiner Wortschatz A1–C2: Beispielsätze */
+    ancient: [
+      "We visited an ancient castle in Scotland.",
+      "The ancient Greeks built amazing temples."
+    ],
+    annoy: [
+      "It really annoys me when people are late.",
+      "The loud music annoyed the neighbours."
+    ],
+    appear: [
+      "A strange man appeared at the door.",
+      "The stars appear when it gets dark."
+    ],
+    approach: [
+      "The boat slowly approached the island.",
+      "Winter is approaching fast."
+    ],
+    argue: [
+      "My brother and I often argue about the TV.",
+      "She argued that school should start later."
+    ],
+    avoid: [
+      "Try to avoid sugary drinks.",
+      "We took a side road to avoid the traffic."
+    ],
+    behave: [
+      "The children behaved very well on the trip.",
+      "Please behave yourself at the party."
+    ],
+    belong: [
+      "Does this bag belong to you?",
+      "These books belong to the library."
+    ],
+    benefit: [
+      "One benefit of cycling is that it keeps you fit.",
+      "The new park is a benefit for everyone."
+    ],
+    challenge: [
+      "Climbing the mountain was a real challenge.",
+      "She loves a new challenge."
+    ],
+    claim: [
+      "He claims that he saw a ghost.",
+      "The company claims its product is the best."
+    ],
+    consider: [
+      "We are considering a trip to Ireland.",
+      "Please consider my offer."
+    ],
+    contain: [
+      "This drink contains a lot of sugar.",
+      "The box contained old photos."
+    ],
+    convince: [
+      "She convinced me to try sushi.",
+      "I am not convinced by his story."
+    ],
+    create: [
+      "The students created a short film.",
+      "The artist created a huge painting."
+    ],
+    damage: [
+      "The storm damaged many houses.",
+      "Too much sun can damage your skin."
+    ],
+    decide: [
+      "I can't decide what to wear.",
+      "They decided to stay at home."
+    ],
+    demand: [
+      "The workers demand higher wages.",
+      "The customer demanded his money back."
+    ],
+    describe: [
+      "Can you describe the man you saw?",
+      "She described her holiday in detail."
+    ],
+    develop: [
+      "The town has developed a lot.",
+      "Scientists are developing a new vaccine."
+    ],
+    discover: [
+      "They discovered a cave behind the waterfall.",
+      "I discovered a great new band."
+    ],
+    effect: [
+      "The medicine had a quick effect.",
+      "Music has a calming effect on me."
+    ],
+    encourage: [
+      "My parents encourage me to read.",
+      "The coach encouraged the team at half-time."
+    ],
+    environment: [
+      "We must protect the environment.",
+      "Plastic is bad for the environment."
+    ],
+    experience: [
+      "She has a lot of experience with children.",
+      "The trip was an amazing experience."
+    ],
+    fail: [
+      "He failed his driving test.",
+      "Our plan failed completely."
+    ],
+    figure: [
+      "The museum has a figure of a famous king.",
+      "She drew a small figure in the corner."
+    ],
+    foreign: [
+      "Do you speak a foreign language?",
+      "Many foreign tourists visit Berlin."
+    ],
+    freedom: [
+      "Teenagers want more freedom.",
+      "The bird flew away to freedom."
+    ],
+    imagine: [
+      "Imagine a world without cars.",
+      "I can't imagine life without music."
+    ],
+    improve: [
+      "I want to improve my English.",
+      "The weather improved in the afternoon."
+    ],
+    include: [
+      "The price includes breakfast.",
+      "Don't forget to include your name."
+    ],
+    increase: [
+      "The number of students increased this year.",
+      "They increased the price of the tickets."
+    ],
+    instead: [
+      "We didn't take the bus. We walked instead.",
+      "Can I have tea instead of coffee?"
+    ],
+    involve: [
+      "The job involves a lot of travelling.",
+      "The project involves the whole class."
+    ],
+    issue: [
+      "Climate change is an important issue.",
+      "We discussed the issue in class."
+    ],
+    knowledge: [
+      "Her knowledge of history is impressive.",
+      "Reading increases your knowledge."
+    ],
+    likely: [
+      "It is likely to rain tomorrow.",
+      "She is likely to win the race."
+    ],
+    manage: [
+      "Did you manage to finish your homework?",
+      "We managed to catch the last train."
+    ],
+    mention: [
+      "She didn't mention the party.",
+      "He mentioned your name yesterday."
+    ],
+    notice: [
+      "Did you notice her new haircut?",
+      "I noticed a mistake in the text."
+    ],
+    offer: [
+      "He offered me a piece of cake.",
+      "The hotel offers free Wi-Fi."
+    ],
+    opinion: [
+      "In my opinion, the film was too long.",
+      "Everyone has a right to their own opinion."
+    ],
+    opportunity: [
+      "This trip is a great opportunity to learn French.",
+      "Don't miss this opportunity!"
+    ],
+    perform: [
+      "The surgeon performed a difficult operation.",
+      "The robot can perform simple tasks."
+    ],
+    perhaps: [
+      "Perhaps we can meet tomorrow.",
+      "Perhaps she missed the bus."
+    ],
+    prevent: [
+      "A helmet can prevent serious injuries.",
+      "The rain prevented us from going out."
+    ],
+    purpose: [
+      "What is the purpose of your visit?",
+      "The purpose of the meeting is to plan the trip."
+    ],
+    realize: [
+      "I suddenly realized that I had lost my phone.",
+      "She didn't realize how late it was."
+    ],
+    receive: [
+      "Did you receive my email?",
+      "She received a prize for her poem."
+    ],
+    reduce: [
+      "We should reduce our plastic waste.",
+      "The shop reduced its prices."
+    ],
+    refuse: [
+      "He refused to answer the question.",
+      "She refused the invitation politely."
+    ],
+    relationship: [
+      "They have a very good relationship.",
+      "The relationship between the two countries is improving."
+    ],
+    remain: [
+      "Please remain in your seats.",
+      "Only a few tickets remain."
+    ],
+    remind: [
+      "Remind me to buy milk.",
+      "This song reminds me of last summer."
+    ],
+    require: [
+      "The job requires good English.",
+      "This recipe requires three eggs."
+    ],
+    respond: [
+      "She didn't respond to my message.",
+      "How did he respond to the question?"
+    ],
+    result: [
+      "The result of the test was good.",
+      "We are waiting for the results."
+    ],
+    risk: [
+      "There is a risk of rain this afternoon.",
+      "He took a big risk."
+    ],
+    seem: [
+      "You seem tired today.",
+      "The test seemed easy at first."
+    ],
+    several: [
+      "I have read the book several times.",
+      "Several students were absent."
+    ],
+    share: [
+      "Can I share your umbrella?",
+      "We share a room with my sister."
+    ],
+    similar: [
+      "Our dresses are very similar.",
+      "My brother has a similar bike."
+    ],
+    society: [
+      "Technology changes our society.",
+      "Everyone should have a place in society."
+    ],
+    solution: [
+      "We need a solution to this problem.",
+      "She found a clever solution."
+    ],
+    suggest: [
+      "I suggest that we meet at six.",
+      "She suggested a walk in the park."
+    ],
+    support: [
+      "My friends always support me.",
+      "Many fans came to support the team."
+    ],
+    suppose: [
+      "I suppose you are right.",
+      "What do you suppose will happen?"
+    ],
+    throughout: [
+      "It rained throughout the night.",
+      "She was calm throughout the exam."
+    ],
+    though: [
+      "It was cold. We had fun, though.",
+      "Though she was tired, she kept going."
+    ],
+    various: [
+      "The shop sells various kinds of tea.",
+      "We talked about various topics."
+    ],
+    wonder: [
+      "I wonder what she is doing now.",
+      "He wondered why nobody had called."
+    ],
+    wonderful: [
+      "We had a wonderful day at the beach.",
+      "What a wonderful idea!"
+    ],
+    apple: [
+      "I eat an apple every morning.",
+      "This apple is very sweet."
+    ],
+    bread: [
+      "We buy fresh bread at the bakery.",
+      "Can you pass me the bread, please?"
+    ],
+    breakfast: [
+      "We have breakfast at seven o'clock.",
+      "Breakfast is my favourite meal."
+    ],
+    brother: [
+      "My brother is two years older than me.",
+      "Her little brother loves football."
+    ],
+    cheap: [
+      "This T-shirt was really cheap.",
+      "The bus is cheaper than the train."
+    ],
+    chair: [
+      "Please sit on this chair.",
+      "The chair in my room is very old."
+    ],
+    city: [
+      "London is a very big city.",
+      "We live in the centre of the city."
+    ],
+    clean: [
+      "My room is clean now.",
+      "Please use a clean glass."
+    ],
+    cold: [
+      "It is very cold outside today.",
+      "My hands are cold."
+    ],
+    colour: [
+      "Blue is my favourite colour.",
+      "What colour is your bike?"
+    ],
+    cook: [
+      "My dad likes to cook pasta.",
+      "We cook dinner together on Sundays."
+    ],
+    day: [
+      "Have a nice day!",
+      "There are seven days in a week."
+    ],
+    dog: [
+      "Our dog loves to play in the park.",
+      "The dog is sleeping under the table."
+    ],
+    door: [
+      "Please close the door.",
+      "Someone is knocking at the door."
+    ],
+    drink: [
+      "I drink a glass of water.",
+      "What would you like to drink?"
+    ],
+    early: [
+      "I get up early on school days.",
+      "We arrived early at the station."
+    ],
+    easy: [
+      "The first exercise was easy.",
+      "English is easy for her."
+    ],
+    family: [
+      "My family lives in Hamburg.",
+      "We go on holiday as a family."
+    ],
+    friend: [
+      "Tom is my best friend.",
+      "I meet my friends after school."
+    ],
+    garden: [
+      "There are flowers in our garden.",
+      "The children are playing in the garden."
+    ],
+    happy: [
+      "She is very happy today.",
+      "The happy dog wagged its tail."
+    ],
+    help: [
+      "Can you help me, please?",
+      "I help my mum in the kitchen."
+    ],
+    holiday: [
+      "We are going on holiday to Spain.",
+      "The summer holiday starts next week."
+    ],
+    hungry: [
+      "I am hungry after football.",
+      "The hungry cat waited by the door."
+    ],
+    kitchen: [
+      "The kitchen is next to the living room.",
+      "Mum is cooking in the kitchen."
+    ],
+    late: [
+      "Sorry, I am late.",
+      "It is too late to go out now."
+    ],
+    listen: [
+      "Please listen to the teacher.",
+      "I like to listen to music."
+    ],
+    morning: [
+      "I take a shower in the morning.",
+      "Good morning, everyone!"
+    ],
+    music: [
+      "My sister loves pop music.",
+      "We listen to music in the car."
+    ],
+    open: [
+      "Can you open the window, please?",
+      "The shop opens at nine."
+    ],
+    quiet: [
+      "Please be quiet in the library.",
+      "The street is very quiet at night."
+    ],
+    rain: [
+      "The rain stopped after an hour.",
+      "We stayed at home because of the rain."
+    ],
+    sleep: [
+      "I sleep eight hours every night.",
+      "The baby is sleeping now."
+    ],
+    small: [
+      "We have a small flat.",
+      "The kitten is very small."
+    ],
+    teacher: [
+      "Our teacher is very nice.",
+      "The teacher explains the new words."
+    ],
+    tired: [
+      "I am tired after the long day.",
+      "The tired children went to bed."
+    ],
+    today: [
+      "Today is my birthday.",
+      "What are you doing today?"
+    ],
+    shoe: [
+      "These shoes are too small for me.",
+      "I need new shoes for school."
+    ],
+    water: [
+      "Can I have a glass of water?",
+      "The water in the lake is cold."
+    ],
+    weekend: [
+      "What are you doing at the weekend?",
+      "We visit our grandparents every weekend."
+    ],
+    borrow: [
+      "Can I borrow your pencil?",
+      "She borrowed three books from the library."
+    ],
+    careful: [
+      "Be careful when you cross the road.",
+      "He is a very careful driver."
+    ],
+    celebrate: [
+      "We celebrate my birthday with a big cake.",
+      "The fans celebrated the victory all night."
+    ],
+    comfortable: [
+      "This sofa is really comfortable.",
+      "Wear comfortable shoes for the hike."
+    ],
+    dangerous: [
+      "It is dangerous to swim here.",
+      "Some snakes are very dangerous."
+    ],
+    different: [
+      "My new school is very different.",
+      "We have different hobbies."
+    ],
+    direction: [
+      "Which direction is the station?",
+      "We walked in the wrong direction."
+    ],
+    dream: [
+      "I had a strange dream last night.",
+      "Her dream is to become a pilot."
+    ],
+    enjoy: [
+      "I really enjoy the summer holidays.",
+      "Did you enjoy the concert?"
+    ],
+    invite: [
+      "I want to invite you to my party.",
+      "She invited the whole class."
+    ],
+    famous: [
+      "She wants to be a famous singer.",
+      "Paris is famous for the Eiffel Tower."
+    ],
+    forget: [
+      "Don't forget your keys!",
+      "I always forget her birthday."
+    ],
+    future: [
+      "Nobody knows the future.",
+      "What do you want to do in the future?"
+    ],
+    guess: [
+      "Guess what happened at school today!",
+      "Can you guess my age?"
+    ],
+    healthy: [
+      "Fruit and vegetables are healthy.",
+      "She leads a very healthy life."
+    ],
+    journey: [
+      "The journey to Italy took ten hours.",
+      "Have a good journey!"
+    ],
+    lose: [
+      "I often lose my keys.",
+      "Our team lost the match yesterday."
+    ],
+    luggage: [
+      "Our luggage was very heavy.",
+      "Please don't leave your luggage alone."
+    ],
+    neighbour: [
+      "Our neighbour has a big dog.",
+      "The neighbours had a party last night."
+    ],
+    noisy: [
+      "The classroom was very noisy.",
+      "We live next to a noisy road."
+    ],
+    pay: [
+      "Can I pay by card?",
+      "My parents paid for the tickets."
+    ],
+    plan: [
+      "We plan a trip to the mountains.",
+      "She planned the party very well."
+    ],
+    popular: [
+      "Football is very popular in Germany.",
+      "He is a popular teacher."
+    ],
+    promise: [
+      "I promise to call you tomorrow.",
+      "She promised to help me."
+    ],
+    quickly: [
+      "Please come quickly!",
+      "He finished his homework quickly."
+    ],
+    remember: [
+      "I remember my first day at school.",
+      "Do you remember her name?"
+    ],
+    rent: [
+      "We rented bikes for the day.",
+      "They rent a small flat in the city."
+    ],
+    repair: [
+      "Can you repair my bike?",
+      "The man repaired the broken window."
+    ],
+    safe: [
+      "Is it safe to walk here at night?",
+      "Keep your passport in a safe place."
+    ],
+    send: [
+      "I will send you a message later.",
+      "She sent a postcard from Rome."
+    ],
+    spend: [
+      "I spend too much money on sweets.",
+      "How much did you spend on the trip?"
+    ],
+    strange: [
+      "I heard a strange noise.",
+      "That is a strange idea."
+    ],
+    surprise: [
+      "The party was a big surprise.",
+      "What a nice surprise!"
+    ],
+    team: [
+      "Our team won the match.",
+      "She plays in the school team."
+    ],
+    ticket: [
+      "I need a ticket to Berlin.",
+      "Don't forget your ticket!"
+    ],
+    traffic: [
+      "There is a lot of traffic in the morning.",
+      "The traffic was terrible today."
+    ],
+    village: [
+      "My grandparents live in a small village.",
+      "The village has only one shop."
+    ],
+    weather: [
+      "The weather is lovely today.",
+      "What will the weather be like tomorrow?"
+    ],
+    worry: [
+      "Don't worry, everything will be fine.",
+      "My mum worries when I am late."
+    ],
+    wrong: [
+      "Sorry, that answer is wrong.",
+      "We took the wrong bus."
+    ],
+    abandon: [
+      "They had to abandon the plan because of the storm.",
+      "The village was abandoned years ago."
+    ],
+    accurate: [
+      "The weather forecast was surprisingly accurate.",
+      "Please give an accurate description."
+    ],
+    acknowledge: [
+      "She acknowledged that the idea was good.",
+      "The company acknowledged its mistake."
+    ],
+    adequate: [
+      "The room has adequate space for ten people.",
+      "Is the salary adequate for the job?"
+    ],
+    anticipate: [
+      "We anticipate a large number of visitors.",
+      "Nobody anticipated such a strong reaction."
+    ],
+    assess: [
+      "Teachers assess the projects at the end of term.",
+      "It is hard to assess the damage."
+    ],
+    assumption: [
+      "Your assumption is completely wrong.",
+      "We worked on the assumption that it would rain."
+    ],
+    awareness: [
+      "The campaign raised awareness of plastic waste.",
+      "There is growing awareness of mental health."
+    ],
+    bias: [
+      "The report shows a clear bias against young people.",
+      "Try to read the news without bias."
+    ],
+    consequence: [
+      "Every decision has consequences.",
+      "The flood was a consequence of heavy rain."
+    ],
+    controversial: [
+      "The new law is very controversial.",
+      "She made a controversial comment on TV."
+    ],
+    crucial: [
+      "Sleep is crucial for learning.",
+      "This is a crucial moment in the game."
+    ],
+    decline: [
+      "The number of birds has declined sharply.",
+      "Sales began to decline last year."
+    ],
+    reveal: [
+      "The study revealed surprising results.",
+      "She refused to reveal her secret."
+    ],
+    distinguish: [
+      "Can you distinguish between the two sounds?",
+      "It is hard to distinguish the twins."
+    ],
+    emphasize: [
+      "The coach emphasized the importance of teamwork.",
+      "She emphasized every word."
+    ],
+    evidence: [
+      "There is no evidence that he was there.",
+      "The police found new evidence."
+    ],
+    expand: [
+      "The company wants to expand into Asia.",
+      "Reading helps you expand your vocabulary."
+    ],
+    feasible: [
+      "Is it feasible to finish the project by Friday?",
+      "The plan sounds feasible."
+    ],
+    flexible: [
+      "My working hours are quite flexible.",
+      "You need to be flexible when you travel."
+    ],
+    genuine: [
+      "Is this a genuine leather bag?",
+      "She showed genuine interest in the topic."
+    ],
+    hesitate: [
+      "Don't hesitate to ask questions.",
+      "He hesitated before he answered."
+    ],
+    implement: [
+      "The school will implement the new rules in May.",
+      "It took months to implement the idea."
+    ],
+    inevitable: [
+      "Some mistakes are inevitable.",
+      "A delay seemed inevitable."
+    ],
+    investigate: [
+      "The police are investigating the accident.",
+      "Scientists investigated the effects of the drug."
+    ],
+    justify: [
+      "How can you justify such a high price?",
+      "She tried to justify her decision."
+    ],
+    negotiate: [
+      "The workers negotiated a better salary.",
+      "We need to negotiate the price."
+    ],
+    obvious: [
+      "The answer was obvious.",
+      "It was obvious that she was tired."
+    ],
+    outcome: [
+      "Nobody could predict the outcome of the election.",
+      "We are happy with the outcome."
+    ],
+    persuade: [
+      "She persuaded me to join the club.",
+      "It was hard to persuade my parents."
+    ],
+    precise: [
+      "Please give me precise instructions.",
+      "The measurements must be precise."
+    ],
+    reluctant: [
+      "He was reluctant to talk about the problem.",
+      "She gave a reluctant smile."
+    ],
+    "rely on": [
+      "You can always rely on me.",
+      "Many farmers rely on the rain."
+    ],
+    significant: [
+      "There was a significant increase in prices.",
+      "This is a significant day for our town."
+    ],
+    sustainable: [
+      "We need more sustainable energy.",
+      "Is this fashion brand sustainable?"
+    ],
+    tend: [
+      "I tend to get nervous before exams.",
+      "Prices tend to rise in summer."
+    ],
+    threat: [
+      "Climate change is a serious threat.",
+      "The animals are under threat."
+    ],
+    undergo: [
+      "The town has undergone many changes.",
+      "She had to undergo an operation."
+    ],
+    valid: [
+      "Your ticket is valid for one week.",
+      "Is my passport still valid?"
+    ],
+    widespread: [
+      "The use of smartphones is widespread.",
+      "There was widespread support for the idea."
+    ],
+    abundant: [
+      "Fresh water is abundant in this region.",
+      "The garden produced an abundant harvest."
+    ],
+    accountable: [
+      "Politicians must be held accountable for their decisions.",
+      "Who is accountable for the delay?"
+    ],
+    advocate: [
+      "Many doctors advocate a healthier diet.",
+      "She has always advocated equal rights."
+    ],
+    ambiguous: [
+      "The question was ambiguous.",
+      "His answer was deliberately ambiguous."
+    ],
+    arbitrary: [
+      "The rules seemed completely arbitrary.",
+      "The decision was arbitrary and unfair."
+    ],
+    coherent: [
+      "Her essay presents a coherent argument.",
+      "He was too tired to give a coherent answer."
+    ],
+    compelling: [
+      "The lawyer presented compelling evidence.",
+      "It is a compelling story about friendship."
+    ],
+    comprehensive: [
+      "The book gives a comprehensive overview.",
+      "We need a comprehensive plan."
+    ],
+    conceive: [
+      "She conceived the idea during a train journey.",
+      "It is hard to conceive of a world without music."
+    ],
+    constrain: [
+      "Our choices are constrained by the budget.",
+      "Lack of time constrained the research."
+    ],
+    convey: [
+      "The painting conveys a sense of peace.",
+      "It is hard to convey emotions in a text message."
+    ],
+    deteriorate: [
+      "His health deteriorated quickly.",
+      "Relations between the two countries have deteriorated."
+    ],
+    diminish: [
+      "The pain diminished after a few days.",
+      "Her enthusiasm never diminished."
+    ],
+    discrepancy: [
+      "There is a discrepancy between the two reports.",
+      "We noticed a discrepancy in the figures."
+    ],
+    elaborate: [
+      "She made an elaborate plan for the trip.",
+      "Can you give a more elaborate explanation?"
+    ],
+    endorse: [
+      "The committee endorsed the proposal.",
+      "I cannot endorse such behaviour."
+    ],
+    exploit: [
+      "The company exploited its workers.",
+      "We should exploit this opportunity."
+    ],
+    fluctuate: [
+      "Prices fluctuate from month to month.",
+      "Her mood fluctuated during the day."
+    ],
+    foster: [
+      "The school fosters creativity.",
+      "Sport can foster a sense of community."
+    ],
+    hinder: [
+      "Bad weather hindered the rescue.",
+      "Noise can hinder concentration."
+    ],
+    implication: [
+      "What are the implications of this decision?",
+      "The study has important implications for schools."
+    ],
+    incentive: [
+      "Lower prices are an incentive to buy.",
+      "There is no incentive to work harder."
+    ],
+    indispensable: [
+      "A good dictionary is indispensable.",
+      "She became indispensable to the team."
+    ],
+    inherent: [
+      "Every sport has inherent risks.",
+      "There is an inherent conflict in the plan."
+    ],
+    integrity: [
+      "She is a woman of great integrity.",
+      "The scandal damaged his integrity."
+    ],
+    meticulous: [
+      "He keeps meticulous notes.",
+      "The artist is meticulous about details."
+    ],
+    mitigate: [
+      "Trees can mitigate the effects of heat.",
+      "The measures should mitigate the damage."
+    ],
+    notion: [
+      "I had no notion of what to expect.",
+      "The notion of free time has changed."
+    ],
+    plausible: [
+      "Her explanation sounds plausible.",
+      "It is plausible that he forgot."
+    ],
+    prevalent: [
+      "This opinion is prevalent among teenagers.",
+      "The disease is more prevalent in winter."
+    ],
+    profound: [
+      "The internet has had a profound effect on society.",
+      "The book made a profound impression on me."
+    ],
+    pursue: [
+      "She wants to pursue a career in medicine.",
+      "They pursued their goal with great energy."
+    ],
+    reconcile: [
+      "The two friends were finally reconciled.",
+      "It is hard to reconcile work and family."
+    ],
+    resilient: [
+      "Children are often more resilient than adults.",
+      "The plants are resilient to drought."
+    ],
+    scrutiny: [
+      "The plan did not survive close scrutiny.",
+      "The government is under scrutiny."
+    ],
+    subtle: [
+      "There is a subtle difference between the words.",
+      "Her humour is very subtle."
+    ],
+    substantial: [
+      "They received a substantial amount of money.",
+      "There has been substantial progress."
+    ],
+    tentative: [
+      "We made tentative plans for the summer.",
+      "The results are only tentative."
+    ],
+    undermine: [
+      "Constant criticism can undermine confidence.",
+      "The scandal undermined trust in the party."
+    ],
+    viable: [
+      "Is this business idea viable?",
+      "We need a viable alternative to coal."
+    ],
+    acquiesce: [
+      "After a long debate, she finally acquiesced.",
+      "He acquiesced to their demands without protest."
+    ],
+    alleviate: [
+      "The medicine helped to alleviate the pain.",
+      "New roads could alleviate traffic problems."
+    ],
+    assuage: [
+      "Nothing could assuage her anger.",
+      "He tried to assuage their fears."
+    ],
+    candid: [
+      "She gave a candid interview about her illness.",
+      "To be candid, I don't like the plan."
+    ],
+    cogent: [
+      "He presented a cogent argument for reform.",
+      "The report offers cogent reasons for change."
+    ],
+    conundrum: [
+      "How to pay for it remains a conundrum.",
+      "The case presents a real conundrum for the police."
+    ],
+    corroborate: [
+      "A witness corroborated her story.",
+      "New data corroborate the theory."
+    ],
+    culminate: [
+      "The festival culminates in a huge firework display.",
+      "Years of research culminated in a discovery."
+    ],
+    dearth: [
+      "There is a dearth of good housing in the city.",
+      "The dearth of evidence made the case difficult."
+    ],
+    debilitate: [
+      "The illness debilitated him for months.",
+      "High inflation debilitated the economy."
+    ],
+    deference: [
+      "They bowed in deference to the queen.",
+      "In deference to her wishes, we stayed quiet."
+    ],
+    disparate: [
+      "The book brings together disparate ideas.",
+      "They come from disparate backgrounds."
+    ],
+    egregious: [
+      "It was an egregious error.",
+      "The referee made an egregious decision."
+    ],
+    elicit: [
+      "The joke elicited loud laughter.",
+      "Her question elicited no response."
+    ],
+    ephemeral: [
+      "Fame is often ephemeral.",
+      "The beauty of the blossom is ephemeral."
+    ],
+    equivocal: [
+      "The minister gave an equivocal reply.",
+      "The results of the study are equivocal."
+    ],
+    exacerbate: [
+      "The drought exacerbated the food shortage.",
+      "Stress can exacerbate the symptoms."
+    ],
+    exonerate: [
+      "The new evidence exonerated the suspect.",
+      "The report exonerated the pilot."
+    ],
+    fastidious: [
+      "He is fastidious about cleanliness.",
+      "She is a fastidious editor."
+    ],
+    idiosyncratic: [
+      "The author has an idiosyncratic style.",
+      "His idiosyncratic habits amuse his friends."
+    ],
+    impetus: [
+      "The report gave new impetus to the debate.",
+      "Her visit provided the impetus for change."
+    ],
+    incongruous: [
+      "The modern building looks incongruous in the old town.",
+      "His joke seemed incongruous at the funeral."
+    ],
+    inexorable: [
+      "The inexorable rise of prices worried everyone.",
+      "Time moves on with inexorable speed."
+    ],
+    innocuous: [
+      "The question seemed innocuous at first.",
+      "Most spiders are completely innocuous."
+    ],
+    juxtapose: [
+      "The exhibition juxtaposes old and new photographs.",
+      "The author juxtaposes two very different lives."
+    ],
+    laconic: [
+      "Her laconic reply ended the discussion.",
+      "He is a laconic man who rarely smiles."
+    ],
+    magnanimous: [
+      "She was magnanimous in victory.",
+      "It was magnanimous of him to forgive them."
+    ],
+    nonchalant: [
+      "He gave a nonchalant shrug.",
+      "She seemed nonchalant about the exam."
+    ],
+    obfuscate: [
+      "The report obfuscates the real problem.",
+      "Politicians sometimes obfuscate the facts."
+    ],
+    paradigm: [
+      "The discovery led to a new paradigm in physics.",
+      "This school is a paradigm of modern education."
+    ],
+    pervasive: [
+      "Advertising is pervasive in modern life.",
+      "There was a pervasive smell of smoke."
+    ],
+    precarious: [
+      "Many artists live in precarious conditions.",
+      "The ladder was in a precarious position."
+    ],
+    recalcitrant: [
+      "The teacher dealt calmly with the recalcitrant pupil.",
+      "The recalcitrant horse refused to jump."
+    ],
+    reticent: [
+      "He is reticent about his private life.",
+      "She was reticent at first but then opened up."
+    ],
+    scrupulous: [
+      "She is scrupulous about checking her facts.",
+      "The accountant was scrupulous and honest."
+    ],
+    serendipity: [
+      "They met by pure serendipity.",
+      "Many discoveries are the result of serendipity."
+    ],
+    tenuous: [
+      "The link between the two events is tenuous.",
+      "His argument rests on tenuous evidence."
+    ],
+    venerable: [
+      "The venerable old church dates from 1200.",
+      "He is a venerable figure in the village."
+    ],
+    wane: [
+      "Interest in the topic began to wane.",
+      "His popularity waned after the scandal."
+    ],
+    zealous: [
+      "She is a zealous supporter of the club.",
+      "The zealous guard checked every bag."
     ]
   }
 };
