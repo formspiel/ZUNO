@@ -377,7 +377,7 @@ const games = [
           <p class="zuno-game-highscore">${highscoreLabel(game.id)}</p>
           ${
             unlocked
-              ? `<button type="button" data-game="${game.id}">Spielen · ${COST} XP</button>`
+              ? `<button type="button" data-game="${game.id}">Spielen · ${GAME_COSTS[game.id]} XP</button>`
               : `<button type="button" disabled>Noch gesperrt</button>`
           }
         </article>
@@ -433,14 +433,14 @@ const games = [
           <div>
             <h2>Bereit?</h2>
             <p>${game.description}</p>
-            <p><strong>${COST} XP</strong> pro Spielrunde</p>
+            <p><strong>${GAME_COSTS[game.id]} XP</strong> pro Spielrunde</p>
             <p>${highscoreLabel(game.id)}</p>
           </div>
         </div>
 
         <div class="zuno-game-info" id="zunoGameInfo"></div>
         <div class="zuno-game-actions" id="zunoGameActions">
-          <button type="button" id="zunoStartGame">Spiel starten · ${COST} XP</button>
+          <button type="button" id="zunoStartGame">Spiel starten · ${GAME_COSTS[game.id]} XP</button>
         </div>
         <p class="zuno-game-message" id="zunoGameMessage"></p>
       </div>
@@ -561,10 +561,10 @@ const games = [
     renderGameCards();
 
     if (id === "snake") startSnake();
-    if (id === "reaction") startReaction();
-    if (id === "memory") startMemory();
-    if (id === "runner") startRunner();
-    if (id === "adventure") startAdventure();
+if (id === "reaction") startReaction();
+if (id === "memory") startMemory();
+if (id === "starfall") startStarfall();
+if (id === "echoes") startEchoes();
   }
 
   /* =========================================
