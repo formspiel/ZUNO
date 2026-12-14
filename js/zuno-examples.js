@@ -569,23 +569,33 @@
   }
 
   function makeHighlightPatterns(word) {
-    let phrase = normalizeKey(word);
+    let base = normalizeKey(word);
 
-    phrase = phrase.replace(/^to\s+/, "");
-    phrase = phrase.replace(/\s*\(\s*(for|to|in|from|at|on)\s*\)/g, " $1");
-    phrase = phrase.replace(/\bsth\b/g, "something");
-    phrase = phrase.replace(/\bsb\b/g, "somebody");
-    phrase = phrase.replace(/\s+/g, " ").trim();
+    base = base.replace(/^to\s+/, "");
+    base = base.replace(/\bsth\b/g, "something");
+    base = base.replace(/\bsb\b/g, "somebody");
 
-    const patterns = [phrase];
+    /* Klammerteile sind optional: „trample (on)“ passt auf
+       „trample on“ und auf „trampled the grass“. */
+    const phrases = [
+      base.replace(/\s*\(\s*(for|to|in|from|at|on)\s*\)/g, " $1"),
+      base.replace(/\s*\([^)]*\)/g, " ")
+    ].map(phrase => phrase.replace(/\s+/g, " ").trim());
 
-    if (phrase.startsWith("be ")) {
-      const rest = phrase.slice(3);
+    const patterns = [];
 
-      ["am", "is", "are", "was", "were", "been", "being"].forEach(form => {
-        patterns.push(form + " " + rest);
-      });
-    } else {
+    phrases.forEach(phrase => {
+      patterns.push(phrase);
+
+      if (phrase.startsWith("be ")) {
+        const rest = phrase.slice(3);
+
+        ["am", "is", "are", "was", "were", "been", "being"].forEach(form => {
+          patterns.push(form + " " + rest);
+        });
+        return;
+      }
+
       const match = phrase.match(/^([a-z']+)(.*)$/);
 
       if (match) {
@@ -596,7 +606,7 @@
           patterns.push(form + rest);
         });
       }
-    }
+    });
 
     return [...new Set(patterns)]
       .filter(Boolean)
