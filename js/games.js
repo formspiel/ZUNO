@@ -515,7 +515,7 @@
 
     stopActiveGame();
 
-    if (!window.ZUNOProgress.startGame()) {
+    if (!window.ZUNOProgress.startGame(id)) {
       renderGameCards();
       return;
     }
