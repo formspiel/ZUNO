@@ -580,12 +580,6 @@ function startGame(id) {
   startFunction();
 }
 
-
-    if (id === "snake") startSnake();
-if (id === "reaction") startReaction();
-if (id === "memory") startMemory();
-if (id === "starfall") startStarfall();
-if (id === "echoes") startEchoes();
   }
 
   /* =========================================
