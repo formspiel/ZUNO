@@ -856,7 +856,7 @@ body::before {
       transparent 75%
     );
 
-  filter: blur(48px);
+  filter: blur(24px);
   transform: rotate(-12deg);
 }
 
@@ -880,7 +880,7 @@ body::after {
     );
 
   border-radius: 42% 58% 65% 35%;
-  filter: blur(65px);
+  filter: blur(36px);
   transform: rotate(-18deg) scale(1.1);
   opacity: .9;
 }
@@ -889,11 +889,11 @@ body::after {
 @media (max-width: 760px) {
   body::before {
     inset: -35%;
-    filter: blur(55px);
+    filter: blur(27px);
   }
 
   body::after {
     inset: -40%;
-    filter: blur(70px);
+    filter: blur(35px);
   }
 }
