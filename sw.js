@@ -7,7 +7,7 @@
    Neue Datei in der App? -> unten in FILES eintragen.
 ========================================= */
 
-const CACHE = "zuno-v2";
+const CACHE = "zuno-v3";
 
 const FILES = [
   "./",

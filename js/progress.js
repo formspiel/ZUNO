@@ -5,7 +5,13 @@
 (() => {
   "use strict";
 
-  const GAME_COST = 50;
+  const GAME_COSTS = Object.freeze({
+  snake: 50,
+  reaction: 50,
+  memory: 50,
+  starfall: 200,
+  echoes: 500
+});
   const LAST_LESSON_KEY = "zuno_last_lesson_day";
   const STREAK_PASS_RATE = 0.70;
 
@@ -195,40 +201,75 @@
       return getXP();
     },
 
-    get gameCost() {
-      return GAME_COST;
-    },
+    get gameCosts() {
+
+  return GAME_COSTS;
+
+},
+
+get gameCost() {
+
+  return GAME_COSTS.snake;
+
+},
 
     get streakPassRate() {
       return STREAK_PASS_RATE;
     },
 
-    get unlockedGames() {
-      const streak = getStreak();
+   get unlockedGames() {
 
-      return {
-        snake: true,
-        reaction: true,
-        memory: true,
-        runner: streak >= 3,
-        adventure: streak >= 5
-      };
-    },
+  const streak = getStreak();
 
-    startGame() {
-      const currentXP = getXP();
+  return {
 
-      if (currentXP < GAME_COST) {
-        alert(`Du brauchst ${GAME_COST} XP für eine Spielrunde.`);
-        return false;
-      }
+    snake: true,
 
-      state.xp = currentXP - GAME_COST;
+    reaction: true,
 
-      persistProgress();
+    memory: true,
 
-      return true;
-    }
+    // Alte Schlüssel bleiben aus Kompatibilitätsgründen erhalten.
+
+    runner: streak >= 3,
+
+    adventure: streak >= 5,
+
+    starfall: streak >= 3,
+
+    echoes: streak >= 5
+
+  };
+
+},
+
+    startGame(gameId) {
+
+  const cost = GAME_COSTS[gameId];
+
+  if (!Number.isSafeInteger(cost) || cost < 0) {
+
+    console.error("ZUNO: Ungültige Spielkosten.", gameId);
+
+    return false;
+
+  }
+
+  const currentXP = getXP();
+
+  if (currentXP < cost) {
+
+    alert(`Du brauchst ${cost} XP für diese Spielrunde.`);
+
+    return false;
+
+  }
+
+  state.xp = currentXP - cost;
+
+  persistProgress();
+
+  return true;}
   };
 
   /* =========================================
