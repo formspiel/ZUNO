@@ -5,7 +5,13 @@
 (() => {
   "use strict";
 
-  const GAME_COST = 50;
+  const GAME_COSTS = Object.freeze({
+  snake: 50,
+  reaction: 50,
+  memory: 50,
+  starfall: 200,
+  echoes: 500
+});
   const LAST_LESSON_KEY = "zuno_last_lesson_day";
   const STREAK_PASS_RATE = 0.70;
 
