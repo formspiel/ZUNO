@@ -5,6 +5,7 @@
    Brand: Iris Purple + Lime
    ========================================================= */
 
+
 /* ---------- 1. DESIGN TOKENS: LIGHT ---------- */
 
 :root {
@@ -18,48 +19,48 @@
 
   /* Surfaces */
   --bg: #f5f5f8;
-  --panel: rgba(255, 255, 255, 0.50);
+  --panel: rgba(255, 255, 255, .30);
   --panel-solid: #ffffff;
-  --panel-soft: #eeedf4;
-  --panel-hover: #f0eff7;
+  --panel-soft: rgba(255, 255, 255, .24);
+  --panel-hover: rgba(255, 255, 255, .44);
 
-  /* Glass */
-  --glass-bg: rgba(255, 255, 255, 0.20);
-  --glass-strong: rgba(255, 255, 255, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.72);
-  --glass-highlight: rgba(255, 255, 255, 0.9);
+  /* Liquid Glass */
+  --glass-bg: rgba(255, 255, 255, .30);
+  --glass-strong: rgba(255, 255, 255, .40);
+  --glass-border: rgba(255, 255, 255, .78);
+  --glass-highlight: rgba(255, 255, 255, .85);
   --glass-blur: 24px;
 
   /* Text */
   --text: #20212a;
-  --muted: #777987;
-  --subtle: #a0a1ad;
+  --muted: #656779;
+  --subtle: #9293a2;
 
   /* Borders */
-  --line: rgba(38, 35, 61, 0.075);
-  --line-strong: rgba(38, 35, 61, 0.12);
+  --line: rgba(45, 39, 75, .12);
+  --line-strong: rgba(45, 39, 75, .19);
 
   /* Feedback */
-  --good: #eaf7e5;
+  --good: rgba(100, 180, 95, .18);
   --good-text: #286b34;
-  --bad: #ffeceb;
+  --bad: rgba(230, 100, 95, .16);
   --bad-text: #a43d37;
 
   /* Shadows */
   --shadow:
-    0 2px 8px rgba(32, 33, 42, 0.025),
-    0 12px 32px rgba(32, 33, 42, 0.055);
+    0 2px 8px rgba(32, 33, 42, .025),
+    0 12px 32px rgba(32, 33, 42, .055);
 
   --shadow-float:
-    0 8px 24px rgba(32, 33, 42, 0.07),
-    0 24px 60px rgba(32, 33, 42, 0.07);
+    0 8px 24px rgba(32, 33, 42, .07),
+    0 24px 60px rgba(32, 33, 42, .07);
 
   --shadow-glass:
-    0 8px 32px rgba(32, 33, 42, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 8px 32px rgba(32, 33, 42, .07),
+    inset 0 1px 0 var(--glass-highlight);
 
   --shadow-purple:
-    0 12px 32px rgba(99, 81, 199, 0.18);
+    0 12px 32px rgba(99, 81, 199, .18);
 
   /* Shape */
   --radius-xs: 9px;
@@ -70,9 +71,20 @@
   --radius-pill: 999px;
 
   /* Motion */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(.2, .8, .2, 1);
   --transition: 220ms var(--ease);
+
+  /* Atmospheric background */
+  --bg-iris: rgba(125, 105, 232, .56);
+  --bg-purple: rgba(99, 81, 199, .48);
+  --bg-lime: rgba(201, 239, 154, .58);
+  --bg-lavender: rgba(172, 157, 255, .27);
+  --bg-center: rgba(220, 214, 255, .8);
+  --bg-flow-iris: rgba(125, 105, 232, .24);
+  --bg-flow-lime: rgba(201, 239, 154, .32);
+  --bg-flow-purple: rgba(99, 81, 199, .28);
 }
+
 
 
 /* ---------- 2. DARK MODE ---------- */
@@ -81,45 +93,62 @@
   :root {
     color-scheme: dark;
 
-    --bg: #111116;
-    --panel: rgba(35, 34, 44, 0.82);
-    --panel-solid: #23222c;
-    --panel-soft: #2b2936;
-    --panel-hover: #343142;
+    --bg: #111019;
 
-    --glass-bg: rgba(35, 34, 44, 0.68);
-    --glass-strong: rgba(35, 34, 44, 0.86);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-highlight: rgba(255, 255, 255, 0.13);
+    --panel: rgba(35, 32, 49, .32);
+    --panel-solid: #242230;
+    --panel-soft: rgba(255, 255, 255, .07);
+    --panel-hover: rgba(255, 255, 255, .12);
 
+    /* Liquid Glass */
+    --glass-bg: rgba(35, 32, 49, .32);
+    --glass-strong: rgba(35, 32, 49, .42);
+    --glass-border: rgba(255, 255, 255, .20);
+    --glass-highlight: rgba(255, 255, 255, .13);
+
+    /* Text */
     --text: #f4f2fa;
-    --muted: #aaa8b8;
-    --subtle: #777586;
+    --muted: #c0bdcf;
+    --subtle: #9290a3;
 
-    --line: rgba(255, 255, 255, 0.075);
-    --line-strong: rgba(255, 255, 255, 0.13);
+    /* Borders */
+    --line: rgba(255, 255, 255, .13);
+    --line-strong: rgba(255, 255, 255, .20);
 
-    --good: rgba(77, 143, 75, 0.2);
-    --good-text: #a9e3a1;
-    --bad: rgba(180, 70, 65, 0.2);
-    --bad-text: #ffaaa5;
+    /* Feedback */
+    --good: rgba(77, 143, 75, .22);
+    --good-text: #b7e9ae;
+    --bad: rgba(180, 70, 65, .22);
+    --bad-text: #ffb8b2;
 
+    /* Shadows */
     --shadow:
-      0 2px 8px rgba(0, 0, 0, 0.12),
-      0 12px 32px rgba(0, 0, 0, 0.2);
+      0 2px 8px rgba(0, 0, 0, .12),
+      0 12px 32px rgba(0, 0, 0, .20);
 
     --shadow-float:
-      0 12px 32px rgba(0, 0, 0, 0.25),
-      0 28px 60px rgba(0, 0, 0, 0.2);
+      0 12px 32px rgba(0, 0, 0, .25),
+      0 28px 60px rgba(0, 0, 0, .20);
 
     --shadow-glass:
-      0 8px 32px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      0 8px 32px rgba(0, 0, 0, .22),
+      inset 0 1px 0 rgba(255, 255, 255, .13);
 
     --shadow-purple:
-      0 12px 32px rgba(99, 81, 199, 0.24);
+      0 12px 32px rgba(99, 81, 199, .24);
+
+    /* Dark atmospheric background */
+    --bg-iris: rgba(125, 105, 232, .30);
+    --bg-purple: rgba(99, 81, 199, .34);
+    --bg-lime: rgba(201, 239, 154, .17);
+    --bg-lavender: rgba(172, 157, 255, .16);
+    --bg-center: rgba(75, 65, 110, .25);
+    --bg-flow-iris: rgba(125, 105, 232, .20);
+    --bg-flow-lime: rgba(201, 239, 154, .12);
+    --bg-flow-purple: rgba(99, 81, 199, .22);
   }
 }
+
 
 
 /* ---------- 3. RESET & GLOBAL ---------- */
@@ -228,13 +257,11 @@ header {
 
   padding: 14px clamp(18px, 4vw, 44px);
 
-  background: var(--glass-bg);
-  border-bottom: 1px solid var(--line);
-
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-
-  box-shadow: 0 4px 20px rgba(32, 33, 42, 0.025);
+  background: transparent;
+border-bottom: 1px solid transparent;
+-webkit-backdrop-filter: none;
+backdrop-filter: none;
+box-shadow: none;
 }
 
 .logo {
@@ -419,18 +446,57 @@ p {
 }
 
 
-/* ---------- 8. PANELS / SURFACES ---------- */
 
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
+/* ---------- 8. PANELS / LIQUID GLASS ---------- */
+
+.panel,
+.stat,
+.option,
+.pill,
+.secondary-btn,
+.example,
+.zuno-info-card,
+.zuno-admin-card,
+.zuno-streak-card,
+.zuno-selection-panel,
+.zuno-game-card,
+.zuno-game-window {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+
+  -webkit-backdrop-filter:
+    blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter:
+    blur(var(--glass-blur)) saturate(160%);
+
+  box-shadow: var(--shadow-glass);
 }
 
 .panel {
   padding: 26px;
   margin: 20px 0;
+  border-radius: var(--radius-lg);
+}
+
+.stat,
+.option,
+.zuno-info-card,
+.zuno-admin-card,
+.zuno-streak-card,
+.zuno-selection-panel,
+.zuno-game-card {
+  border-radius: var(--radius);
+}
+
+.option {
+  color: var(--text);
+  text-align: left;
+}
+
+.option:hover:not(:disabled),
+.secondary-btn:hover:not(:disabled) {
+  background: var(--panel-hover);
+  border-color: var(--line-strong);
 }
 
 
@@ -802,14 +868,14 @@ p {
   }
 }
 
-/* =========================================================
-   ZUNO · SOFT ATMOSPHERIC BACKGROUND
-   ========================================================= */
 
+/* =========================================================
+   ZUNO · ADAPTIVE ATMOSPHERIC BACKGROUND
+   ========================================================= */
 
 html {
   min-height: 100%;
-  background: #f7f6fb;
+  background: var(--bg);
 }
 
 body {
@@ -821,7 +887,8 @@ body {
   overflow-x: hidden;
 }
 
-/* Große, fließende Farbflächen */
+/* Soft flowing color fields */
+
 body::before {
   content: "";
   position: fixed;
@@ -832,27 +899,27 @@ body::before {
   background:
     radial-gradient(
       ellipse 48% 42% at 18% 22%,
-      rgba(125, 105, 232, .56),
+      var(--bg-iris),
       transparent 56%
     ),
     radial-gradient(
       ellipse 50% 48% at 82% 18%,
-      rgba(99, 81, 199, .48),
+      var(--bg-purple),
       transparent 53%
     ),
     radial-gradient(
       ellipse 42% 55% at 70% 85%,
-      rgba(201, 239, 154, .58),
+      var(--bg-lime),
       transparent 58%
     ),
     radial-gradient(
       ellipse 45% 38% at 12% 85%,
-      rgba(172, 157, 255, .27),
+      var(--bg-lavender),
       transparent 40%
     ),
     radial-gradient(
       ellipse 35% 45% at 50% 48%,
-      rgba(220, 214, 255, .8),
+      var(--bg-center),
       transparent 75%
     );
 
@@ -860,7 +927,8 @@ body::before {
   transform: rotate(-12deg);
 }
 
-/* Abstrakte, überlagerte Wallpaper-Form */
+/* Organic flowing overlay */
+
 body::after {
   content: "";
   position: fixed;
@@ -872,10 +940,10 @@ body::after {
     conic-gradient(
       from 210deg at 50% 50%,
       transparent 0deg,
-      rgba(125, 105, 232, .24) 55deg,
-      rgba(201, 239, 154, .32) 115deg,
+      var(--bg-flow-iris) 55deg,
+      var(--bg-flow-lime) 115deg,
       transparent 165deg,
-      rgba(99, 81, 199, .28) 230deg,
+      var(--bg-flow-purple) 230deg,
       transparent 300deg
     );
 
@@ -885,7 +953,6 @@ body::after {
   opacity: .9;
 }
 
-/* Kleinere Displays */
 @media (max-width: 760px) {
   body::before {
     inset: -35%;
