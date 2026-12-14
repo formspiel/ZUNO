@@ -92,13 +92,10 @@ body { padding-left: 250px; }
   font-size: 11px;
 }
 
-/* Header: keine sichtbare Leiste */
+/* Header: auf dem Desktop keine sichtbare Leiste (transparent aus app.css) */
 body > header {
   padding-left: 34px;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
+  border: 0;
 }
 
 /* Hauptinhalt */
@@ -325,10 +322,12 @@ body > main {
     width: 100%;
     height: 68px;
     padding: 6px 5px;
-    border: 0;
     display: block;
-    background: transparent;
-    backdrop-filter: none;
+    background: var(--glass-strong);
+    border: 0;
+    border-top: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
   }
 
   .zuno-sidebar-logo,
@@ -366,7 +365,14 @@ body > main {
     font-size: 18px;
   }
 
-  body > header { padding: 13px 15px; }
+  /* Mobil scrollt Inhalt unter Kopfzeile und Navigation: Glas statt transparent */
+  body > header {
+    padding: 13px 15px;
+    background: var(--glass-strong);
+    border-bottom: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  }
   body > main { padding: 0 15px; margin-top: 20px; }
 
   .zuno-info-grid,
