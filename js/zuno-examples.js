@@ -219,89 +219,12 @@
   });
 
   /* =========================================
-     6. EXAMPLE GENERATORS
+     6. KEINE PLATZHALTER
+     Früher wurden für Wörter ohne Satz Schablonensätze erzeugt
+     („The class discovered that … means …“). Jetzt hat jedes Wort
+     echte Sätze; fehlt einmal einer, zeigt die App keinen Satz an.
+     tools/check-examples.mjs meldet solche Wörter.
   ========================================= */
-
-  const adjectiveWords = new Set([
-    "actual", "ancient", "foreign", "fluent", "determined",
-    "upright", "desperate", "previous", "guilty", "grateful",
-    "shut", "gradual", "distant", "temperate", "wealthy",
-    "profitable", "renewable", "geographic", "one-sided",
-    "regional", "ideal", "mainstream", "entire", "objective",
-    "complex", "plain", "concise", "scientific", "identical",
-    "rare", "handsome", "sensible", "weary", "meaningful",
-    "various", "tight", "shallow", "respectful", "curious",
-    "sensitive", "problematic", "traditional", "spiritual",
-    "sacred", "smooth", "responsible", "deadly", "comforting"
-  ]);
-
-  function cleanWord(word) {
-    return String(word ?? "")
-      .replace(/^to\s+/i, "")
-      .replace(/\s*\([^)]*\)/g, "")
-      .replace(/\bsth\b/gi, "something")
-      .replace(/\bsb\b/gi, "someone")
-      .trim();
-  }
-
-  function getEnglishExamples(word, translation = "") {
-    const clean = cleanWord(word);
-    const key = normalizeKey(word);
-
-    if (key.startsWith("to ")) {
-      return [
-        "During the school project, we had to " + clean + ".",
-        "The guide showed us how to " + clean + " in that situation."
-      ];
-    }
-
-    if (adjectiveWords.has(key)) {
-      return [
-        "The " + clean + " decision changed the course of the project.",
-        "Everyone noticed how " + clean + " the situation had become."
-      ];
-    }
-
-    if (
-      key.includes("tion") ||
-      key.endsWith("ment") ||
-      key.endsWith("ity") ||
-      key.endsWith("ness") ||
-      key.endsWith("ship")
-    ) {
-      return [
-        "The " + clean + " played an important role in the discussion.",
-        "We learned how the " + clean + " affected the local community."
-      ];
-    }
-
-    if (translation) {
-      return [
-        "The class discovered that " + clean + " means " + translation + ".",
-        "The guide used " + clean + " while explaining the topic."
-      ];
-    }
-
-    return [
-      'The word "' + clean + '" appears in the text.',
-      'She used "' + clean + '" in her sentence.'
-    ];
-  }
-
-  function getFrenchExamples(word) {
-    const clean = String(word || "").trim();
-
-    /*
-      These are grammatically safe example contexts.
-      The vocabulary item is quoted so that nouns, verbs,
-      expressions and complete phrases all work.
-    */
-
-    return [
-      "Dans le texte, le mot « " + clean + " » apparaît dans une phrase importante.",
-      "La professeure explique le mot « " + clean + " » avec un exemple."
-    ];
-  }
 
   /* =========================================
      7. NORMALIZE ENGLISH EXAMPLES
@@ -334,38 +257,8 @@
     exampleSentences[normalizeKey(word)] = examples.slice(0, 2);
   });
 
-  vocabulary.en.forEach((item, key) => {
-    if (
-      !exampleSentences[key] ||
-      exampleSentences[key].length < 2
-    ) {
-      const generated = getEnglishExamples(
-        item.word,
-        item.translation
-      );
-
-      exampleSentences[key] = [
-        ...(exampleSentences[key] || []),
-        ...generated
-      ].slice(0, 2);
-    }
-  });
-
-  Object.keys(exampleSentences).forEach(key => {
-    if (!Array.isArray(exampleSentences[key])) {
-      exampleSentences[key] = [];
-    }
-
-    if (exampleSentences[key].length < 2) {
-      exampleSentences[key] = [
-        ...exampleSentences[key],
-        ...getEnglishExamples(key)
-      ].slice(0, 2);
-    }
-  });
-
   /* =========================================
-     8. GUARANTEE TWO FRENCH EXAMPLES
+     8. FRENCH EXAMPLES
   ========================================= */
 
   Object.entries(frenchExampleSentences).forEach(([key, examples]) => {
@@ -378,29 +271,6 @@
       .map(String)
       .filter(Boolean)
       .slice(0, 2);
-  });
-
-  vocabulary.fr.forEach((item, key) => {
-    if (
-      !frenchExampleSentences[key] ||
-      frenchExampleSentences[key].length < 2
-    ) {
-      const generated = getFrenchExamples(item.word);
-
-      frenchExampleSentences[key] = [
-        ...(frenchExampleSentences[key] || []),
-        ...generated
-      ].slice(0, 2);
-    }
-  });
-
-  Object.keys(frenchExampleSentences).forEach(key => {
-    if (frenchExampleSentences[key].length < 2) {
-      frenchExampleSentences[key] = [
-        ...frenchExampleSentences[key],
-        ...getFrenchExamples(key)
-      ].slice(0, 2);
-    }
   });
 
   frenchUnitSentences.forEach((sentence, key) => {
@@ -435,25 +305,6 @@
 
   const germanRotations = {};
 
-  function generateGermanExamples(word) {
-    const translation = String(word.translation || "")
-      .split(";")[0]
-      .trim();
-
-    if (!translation) return [];
-
-    return [
-      {
-        text: "Im Unterricht haben wir gelernt, was " + translation + " bedeutet.",
-        highlight: translation
-      },
-      {
-        text: "Das Wort " + translation + " kam in unserem letzten Text vor.",
-        highlight: translation
-      }
-    ];
-  }
-
   window.getGermanExample = function(input) {
     const word = typeof input === "object"
       ? input
@@ -470,14 +321,14 @@
         ? window.ZUNOFrench.germanVariants(word.translation)
         : [String(word.translation || "")];
 
-      return {
-        text,
-        highlight: window.ZUNOFrench ? window.ZUNOFrench.findHighlight(text, variants) : ""
-      };
-    }
+      /* Kein deutsches Wort gefunden („Landschaft im Grand Est“)?
+         Dann steht oft der französische Name im Satz („Champagne“). */
+      const highlight = window.ZUNOFrench
+        ? window.ZUNOFrench.findHighlight(text, variants) ||
+          window.ZUNOFrench.findHighlight(text, window.ZUNOFrench.frenchVariants(word.word))
+        : "";
 
-    if (!germanExamples[key]) {
-      germanExamples[key] = generateGermanExamples(word);
+      return { text, highlight };
     }
 
     const examples = germanExamples[key] || [];
@@ -569,23 +420,33 @@
   }
 
   function makeHighlightPatterns(word) {
-    let phrase = normalizeKey(word);
+    let base = normalizeKey(word);
 
-    phrase = phrase.replace(/^to\s+/, "");
-    phrase = phrase.replace(/\s*\(\s*(for|to|in|from|at|on)\s*\)/g, " $1");
-    phrase = phrase.replace(/\bsth\b/g, "something");
-    phrase = phrase.replace(/\bsb\b/g, "somebody");
-    phrase = phrase.replace(/\s+/g, " ").trim();
+    base = base.replace(/^to\s+/, "").replace(/[!?.]+$/, "");
+    base = base.replace(/\bsth\b/g, "something");
+    base = base.replace(/\bsb\b/g, "somebody");
 
-    const patterns = [phrase];
+    /* Klammerteile sind optional: „trample (on)“ passt auf
+       „trample on“ und auf „trampled the grass“. */
+    const phrases = [
+      base.replace(/\s*\(\s*(for|to|in|from|at|on)\s*\)/g, " $1"),
+      base.replace(/\s*\([^)]*\)/g, " ")
+    ].map(phrase => phrase.replace(/\s+/g, " ").trim());
 
-    if (phrase.startsWith("be ")) {
-      const rest = phrase.slice(3);
+    const patterns = [];
 
-      ["am", "is", "are", "was", "were", "been", "being"].forEach(form => {
-        patterns.push(form + " " + rest);
-      });
-    } else {
+    phrases.forEach(phrase => {
+      patterns.push(phrase);
+
+      if (phrase.startsWith("be ")) {
+        const rest = phrase.slice(3);
+
+        ["am", "is", "are", "was", "were", "been", "being"].forEach(form => {
+          patterns.push(form + " " + rest);
+        });
+        return;
+      }
+
       const match = phrase.match(/^([a-z']+)(.*)$/);
 
       if (match) {
@@ -596,22 +457,33 @@
           patterns.push(form + rest);
         });
       }
-    }
+    });
 
-    return [...new Set(patterns)]
-      .filter(Boolean)
-      .sort((a, b) => b.length - a.length)
-      .map(pattern => {
-        const tokens = pattern.split(/\s+/).map(token => {
-          if (token === "something" || token === "somebody") {
-            return "[\\p{L}\\p{N}'’-]+";
-          }
+    const toRegex = (pattern, gap) => {
+      const tokens = pattern.split(/\s+/).map(token => {
+        if (token === "something" || token === "somebody") {
+          return "[\\p{L}\\p{N}'’-]+";
+        }
 
-          return escapeRegex(token);
-        });
-
-        return new RegExp(tokens.join("\\s+"), "iu");
+        return escapeRegex(token);
       });
+
+      /* „keep … in mind“: bis zu drei Wörter nach dem Verb */
+      const joined = gap && tokens.length > 1
+        ? tokens[0] + "(?:\\s+[\\p{L}\\p{N}'’-]+){1,3}\\s+" + tokens.slice(1).join("\\s+")
+        : tokens.join("\\s+");
+
+      return new RegExp(joined, "iu");
+    };
+
+    const unique = [...new Set(patterns)]
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length);
+
+    return [
+      ...unique.map(pattern => toRegex(pattern, false)),
+      ...unique.filter(pattern => /\s/.test(pattern)).map(pattern => toRegex(pattern, true))
+    ];
   }
 
   window.highlightWord = function(sentence, word) {
@@ -632,8 +504,9 @@
       );
     }
 
-    /* Französische Wörter: Varianten und Wortstamm („illuminer qc“ → „illumine“) */
-    if (window.ZUNOFrench && frenchVocabulary.has(normalizeKey(word))) {
+    /* Sonst über Wortstamm und gebeugte Formen (js/french-units.js):
+       „illuminer qc“ → „illumine“, „to sweep“ → „swept“ */
+    if (window.ZUNOFrench) {
       const found = window.ZUNOFrench.findHighlight(
         text,
         window.ZUNOFrench.frenchVariants(word)
@@ -717,35 +590,17 @@
 
   /* =========================================
      12. DIAGNOSTICS
+     Nur melden, wenn einem Wort ein Satz fehlt
+     (ausführlich: node tools/check-examples.mjs).
   ========================================= */
 
-  const englishInvalid = [...vocabulary.en.entries()]
-    .filter(([key]) =>
-      !exampleSentences[key] ||
-      exampleSentences[key].length !== 2
-    );
+  const missing = [
+    ...[...vocabulary.en.keys()].filter(key => !(exampleSentences[key] || []).length),
+    ...[...vocabulary.fr.keys()].filter(key => !(frenchExampleSentences[key] || []).length)
+  ];
 
-  const frenchInvalid = [...vocabulary.fr.entries()]
-    .filter(([key]) => !frenchUnitSentences.has(key))
-    .filter(([key]) =>
-      !frenchExampleSentences[key] ||
-      frenchExampleSentences[key].length !== 2
-    );
-
-  console.log("ZUNO Examples v3.0 loaded.");
-  console.log("English vocabulary:", vocabulary.en.size);
-  console.log("French vocabulary:", vocabulary.fr.size);
-  console.log("English examples:", Object.keys(exampleSentences).length);
-  console.log("French examples:", Object.keys(frenchExampleSentences).length);
-  console.log("German examples:", Object.keys(germanExamples).length);
-
-  if (englishInvalid.length || frenchInvalid.length) {
-    console.warn("Missing or incomplete examples:", {
-      english: englishInvalid,
-      french: frenchInvalid
-    });
-  } else {
-    console.log("All registered English and French words have two examples.");
+  if (missing.length) {
+    console.warn("ZUNO: " + missing.length + " Wörter ohne Beispielsatz:", missing);
   }
 
 })();

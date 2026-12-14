@@ -234,4 +234,30 @@
   }
 }
 
+/* =========================================
+   MASKOTTCHEN
+   Schwebt sanft auf und ab. Bewusst mit 24 Bildern pro Sekunde
+   (steps): weniger Neuberechnungen für die Glaskarten dahinter,
+   gemessen ohne spürbare Last. Sinus-Stützpunkte mit je 10
+   Schritten = 80 Bilder in 3,2 s.
+========================================= */
+
+@keyframes zunoFloat {
+  0%    { transform: translateY(0); }
+  12.5% { transform: translateY(-0.88px); }
+  25%   { transform: translateY(-3px); }
+  37.5% { transform: translateY(-5.12px); }
+  50%   { transform: translateY(-6px); }
+  62.5% { transform: translateY(-5.12px); }
+  75%   { transform: translateY(-3px); }
+  87.5% { transform: translateY(-0.88px); }
+  100%  { transform: translateY(0); }
+}
+
+#dashboardMascot,
+#exerciseMascot,
+#resultMascot {
+  animation: zunoFloat 3.2s steps(10, end) infinite;
+}
+
 /* Reduzierte Bewegung: zentral in app.css */

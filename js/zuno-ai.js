@@ -195,38 +195,55 @@
     return irregularVerbs[verb] || regularVerbForms(verb);
   }
 
-  function getHeadwordForms(word) {
-    let phrase = normalize(word);
+  /* Schreibweisen aus dem Buch: Klammern sind optional, Schrägstriche
+     trennen Varianten („to head (for/to)“ → head, head for, head to;
+     „I can't help (+ -ing)“ → I can't help). Die Klammern müssen vor
+     normalize() aufgelöst werden, weil normalize() sie entfernt. */
+  function headwordSpellings(word) {
+    const raw = String(word ?? "");
+    const spellings = [raw];
 
-    phrase = phrase.replace(/^to\s+/, "");
-    phrase = phrase.replace(/\s*\(\s*(for|to|in|from|at|on)\s*\)/g, " $1");
-    phrase = phrase.replace(/\s*\(\+\s*-ing\)/g, "");
-
-    const result = [normalize(word), phrase];
-
-    if (!phrase) return unique(result);
-
-    if (phrase.startsWith("be ")) {
-      const remainder = phrase.slice(3);
-
-      ["am", "is", "are", "was", "were", "been", "being"].forEach(form => {
-        result.push(form + " " + remainder);
-      });
-
-      return unique(result);
+    if (window.ZUNOFrench) {
+      spellings.push(...window.ZUNOFrench.frenchVariants(raw));
+    } else {
+      spellings.push(raw.replace(/\s*\([^)]*\)/g, " "));
     }
 
-    const match = phrase.match(/^([a-z']+)(.*)$/);
-    if (!match) return unique(result);
+    return unique(spellings.map(normalize).filter(Boolean));
+  }
 
-    const verb = match[1];
-    const remainder = match[2] || "";
+  function getHeadwordForms(word) {
+    const result = [];
 
-    getVerbForms(verb).forEach(form => {
-      result.push(form + remainder);
+    headwordSpellings(word).forEach(spelling => {
+      const phrase = spelling.replace(/^to\s+/, "");
+
+      result.push(spelling, phrase);
+
+      if (!phrase) return;
+
+      if (phrase.startsWith("be ")) {
+        const remainder = phrase.slice(3);
+
+        ["am", "is", "are", "was", "were", "been", "being"].forEach(form => {
+          result.push(form + " " + remainder);
+        });
+
+        return;
+      }
+
+      const match = phrase.match(/^([a-z']+)(.*)$/);
+      if (!match) return;
+
+      const verb = match[1];
+      const remainder = match[2] || "";
+
+      getVerbForms(verb).forEach(form => {
+        result.push(form + remainder);
+      });
     });
 
-    return unique(result);
+    return unique(result.filter(Boolean));
   }
 
   /* =========================================
@@ -443,7 +460,9 @@
           add(word, translation);
         })
       );
-    } catch (_) {}
+    } catch (_) {
+      /* Daten fehlen (z. B. in einem Test): nur mit dem bisher Gesammelten weiter */
+    }
 
     knownAnswers = known;
     return known;

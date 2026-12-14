@@ -245,7 +245,8 @@ function renderQuestion() {
   const example = document.getElementById('exampleSentence');
   const mascot = document.getElementById('exerciseMascot');
 
-  mascot.src = 'assets/mascot/study.png';
+  /* Bild nur einmal setzen: ein schneller Wechsel bricht den ersten Download ab */
+  mascot.src = mode === 'input' ? 'assets/mascot/study.png' : 'assets/mascot/think.png';
 
   if (mode === 'reverse') {
     const language = word.language === 'fr'
@@ -271,8 +272,6 @@ function renderQuestion() {
       example.classList.add('hidden');
     }
 
-    mascot.src = 'assets/mascot/think.png';
-
   } else {
     document.getElementById('modeLabel').textContent =
       mode === 'choice'
@@ -281,7 +280,9 @@ function renderQuestion() {
 
     target.textContent = word.word;
 
-    const sentence = getExample(word.word);
+    /* Wortobjekt übergeben: Wörter, die es auf Englisch und
+       Französisch gibt („direction“), bekommen den Satz der richtigen Sprache */
+    const sentence = getExample(word);
 
     if (sentence) {
       example.innerHTML = highlightWord(
@@ -293,10 +294,6 @@ function renderQuestion() {
     } else {
       example.textContent = '';
       example.classList.add('hidden');
-    }
-
-    if (mode === 'choice') {
-      mascot.src = 'assets/mascot/think.png';
     }
   }
 
@@ -666,7 +663,7 @@ function finishSession() {
   document.getElementById('resultCorrect').textContent = state.correct;
   document.getElementById('resultWrong').textContent = state.wrong;
   document.getElementById('resultXP').textContent = state.correct * 10;
-  document.getElementById('resultMascot').src = state.correct === total ? 'assets/mascot/celebrate.png' : 'assets/mascot/celebrate.png';
+  document.getElementById('resultMascot').src = 'assets/mascot/celebrate.png';
   const sessions = Number(localStorage.getItem('zuno_sessions') || 0) + 1;
   localStorage.setItem('zuno_sessions', String(sessions));
   showOnly('result');

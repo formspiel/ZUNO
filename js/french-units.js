@@ -130,13 +130,301 @@
     return [...new Set(variants)];
   }
 
-  /* Die Stelle im Satz, an der das Wort vorkommt (für die Markierung).
-     Erst wörtlich, dann über den Wortstamm („beleuchten“ → „beleuchtet“). */
+  /* =========================================
+     Markierung: die Stelle im Satz, an der das Wort vorkommt.
+     Gilt für Französisch, Deutsch und (als Rückfall) Englisch.
+     1. wörtlich
+     2. alle Inhaltswörter in Reihenfolge („fait partie“, „Ziel angekommen“)
+     3. trennbare Verben („findet … statt“, „stellt … her“)
+     4. das längste Inhaltswort allein
+     Ein Wort im Satz passt, wenn es mit einer gebeugten Form beginnt
+     (Tabelle unten) oder genug mit dem Wortstamm gemeinsam hat
+     („disparaître“ → „disparu“, „Kampf“ → „Kämpfe“).
+  ========================================= */
+
+  /* Akzente und Umlaute für den Vergleich weglassen, Länge bleibt gleich */
+  function fold(text) {
+    let out = "";
+
+    for (const unit of String(text).split("")) {
+      const base = unit.normalize("NFD").charAt(0).toLowerCase();
+      out += base.length === 1 ? base : unit;
+    }
+
+    return out;
+  }
+
+  const STOPWORDS = new Set((
+    "le la les l un une des du de d à a au aux en et ou qc qn se s me m te t nous vous y ne pas " +
+    "der die das den dem des ein eine einen einem einer etw jdn jdm jds sich zu und oder hier von im am " +
+    "the an to of sb sth somebody something someone be"
+  ).split(" "));
+
+  /* Gebeugte Formen: „Grundform: Form Form …“ (gilt auch für Zusammensetzungen
+     wie „apprendre“, „permettre“, „reconnaître“) */
+  const IRREGULAR = {};
+
+  [
+    "être: suis es est sommes êtes sont été étais était serai",
+    "avoir: ai as a avons avez ont eu avais avait aurai",
+    "faire: fais fait faisons faites font fera faisais",
+    "aller: vais vas va allons allez vont allé ira allais",
+    "dire: dis dit disons dites disent disais",
+    "lire: lis lit lisons lisez lisent lu",
+    "écrire: écris écrit écrivons écrivent",
+    "mettre: mets met mettons mettez mettent mis",
+    "savoir: sais sait savons savez savent su saurai",
+    "voir: vois voit voyons voyez voient vu verrai",
+    "cevoir: çois çoit cevons çoivent çu",
+    "plaire: plais plaît plu",
+    "naître: nais naît né",
+    "connaître: connais connaît connu",
+    "craindre: crains craint craignons craignent",
+    "eindre: eins eint eignons eignent",
+    "battre: bats bat battons battent battu",
+    "sentir: sens sent sentons senti",
+    "sortir: sors sort sortons sorti",
+    "partir: pars part partons parti",
+    "servir: sers sert servons servi",
+    "dormir: dors dort dormons dormi",
+    "agir: agis agit agissons agissent agi",
+    "offrir: offre offres offrons offert",
+    "ouvrir: ouvre ouvres ouvrons ouvert",
+    "venir: viens vient venons venez viennent venu viendr",
+    "tenir: tiens tient tenons tiennent tenu tiendr",
+    "prendre: prends prend prenons prenez prennent pris",
+    "pouvoir: peux peut pouvons pouvez peuvent pu pourr",
+    "vouloir: veux veut voulons voulez veulent voulu voudr",
+    "devoir: dois doit devons devez doivent dû devr",
+    "boire: bois boit buvons boivent bu",
+    "croire: crois croit croyons croient cru",
+    "vivre: vis vit vivons vivent vécu",
+    "courir: cours court courons couru",
+    "mourir: meurs meurt mourons meurent mort",
+    "suivre: suis suit suivons suivent suivi",
+    "résoudre: résous résout résolvons résolu",
+    "mouvoir: meus meut mouvons meuvent mu",
+    "faux: fausse fausses",
+    "doux: douce douces",
+    "eux: euse euses",
+    "essayer: essaie essaies essaye essay",
+    "ayer: aie aies ay",
+    "oyer: oie oies oy",
+    /* Deutsch */
+    "gehen: geht ging gegangen",
+    "kommen: kommt kam gekommen",
+    "nehmen: nimmt nahm genommen",
+    "geben: gibt gab gegeben",
+    "sehen: sieht sah gesehen",
+    "schließen: schließt schloss geschlossen",
+    "finden: findet fand gefunden",
+    "sprechen: spricht sprach gesprochen",
+    "treffen: trifft traf getroffen",
+    "halten: hält hielt gehalten",
+    "lassen: lässt ließ gelassen",
+    "tun: tut tat getan",
+    "sein: ist sind war waren gewesen",
+    "haben: hat hatte gehabt",
+    "werden: wird wurde geworden",
+    "ziehen: zieht zog gezogen",
+    "sinken: sinkt sank gesunken",
+    "trinken: trinkt trank getrunken",
+    "kennen: kennt kannte gekannt kannt",
+    "bringen: bringt brachte gebracht",
+    "denken: denkt dachte gedacht",
+    "schreiben: schreibt schrieb geschrieben",
+    "bleiben: bleibt blieb geblieben",
+    "fliehen: flieht floh geflohen",
+    "helfen: hilft half geholfen",
+    "werfen: wirft warf geworfen",
+    "fahren: fährt fuhr gefahren",
+    "tragen: trägt trug getragen",
+    "fallen: fällt fiel gefallen",
+    /* Englisch */
+    "sweep: swept",
+    "lose: lost losing",
+    "pay: paid",
+    "have: has had having",
+    "send: sent",
+    "spend: spent",
+    "lend: lent",
+    "build: built",
+    "cling: clung",
+    "strive: strove striven",
+    "draw: drew drawn",
+    "drive: drove driven",
+    "rise: rose risen",
+    "arise: arose arisen",
+    "begin: began begun",
+    "swim: swam swum",
+    "sing: sang sung",
+    "ring: rang rung",
+    "drink: drank drunk",
+    "give: gave given",
+    "forgive: forgave forgiven",
+    "forget: forgot forgotten",
+    "get: got gotten",
+    "hold: held",
+    "tell: told",
+    "sell: sold",
+    "stand: stood",
+    "understand: understood",
+    "teach: taught",
+    "seek: sought",
+    "fight: fought",
+    "think: thought",
+    "bring: brought",
+    "buy: bought",
+    "catch: caught",
+    "fly: flew flown flies",
+    "grow: grew grown",
+    "know: knew known",
+    "throw: threw thrown",
+    "show: showed shown",
+    "wear: wore worn",
+    "tear: tore torn",
+    "bear: bore borne born",
+    "swear: swore sworn",
+    "steal: stole stolen",
+    "speak: spoke spoken",
+    "break: broke broken",
+    "choose: chose chosen",
+    "freeze: froze frozen",
+    "wake: woke woken",
+    "hide: hid hidden",
+    "bite: bit bitten",
+    "ride: rode ridden",
+    "write: wrote written",
+    "fall: fell fallen",
+    "feel: felt",
+    "keep: kept",
+    "sleep: slept",
+    "leave: left",
+    "mean: meant",
+    "meet: met",
+    "lead: led",
+    "feed: fed",
+    "bleed: bled",
+    "flee: fled",
+    "shoot: shot",
+    "light: lit",
+    "sit: sat",
+    "win: won",
+    "dig: dug",
+    "stick: stuck",
+    "strike: struck",
+    "hang: hung",
+    "shine: shone",
+    "find: found",
+    "bind: bound",
+    "wind: wound",
+    "lie: lay lain lying",
+    "lay: laid",
+    "say: said",
+    "make: made",
+    "go: went gone goes",
+    "do: did done does",
+    "see: saw seen",
+    "eat: ate eaten",
+    "come: came",
+    "become: became",
+    "run: ran",
+    "take: took taken",
+    "shake: shook shaken",
+    "undertake: undertook undertaken",
+    "overcome: overcame",
+    "withdraw: withdrew withdrawn",
+    "seek: sought"
+  ].forEach(line => {
+    const [base, forms] = line.split(":");
+    IRREGULAR[fold(base.trim())] = forms.trim().split(/\s+/).map(fold);
+  });
+
+  const SEPARABLE = [
+    "zurück", "zusammen", "voran", "vorbei", "weiter", "heraus", "herein", "hinaus",
+    "statt", "teil", "fest", "frei", "fort", "los", "nach", "vor", "weg", "mit",
+    "auf", "aus", "ein", "her", "hin", "ab", "an", "bei", "zu", "dar", "durch", "um"
+  ];
+
+  /* Grundform ohne typische Endung: „disparaître“ → „dispar“, „finden“ → „find“ */
+  function stemOf(base) {
+    for (const ending of ["aître", "oître", "aitre", "ndre", "oir", "ire", "re", "er", "ir", "en", "ern", "eln", "el", "e"]) {
+      const folded = fold(ending);
+      if (base.endsWith(folded) && base.length - folded.length >= 3) {
+        return base.slice(0, -folded.length);
+      }
+    }
+
+    return base;
+  }
+
+  function commonPrefix(a, b) {
+    let i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    return i;
+  }
+
+  /* Passt das Satzwort (gefaltet) zur Grundform (gefaltet)? */
+  function tokenMatches(token, base) {
+    if (!token || !base) return false;
+    if (token === base) return true;
+    if (base.length >= 3 && token.startsWith(base) && token.length - base.length <= 4) return true;
+
+    for (const [key, forms] of Object.entries(IRREGULAR)) {
+      if (!base.endsWith(key)) continue;
+      const prefix = base.slice(0, base.length - key.length);
+      if (forms.some(form => {
+        const full = prefix + form;
+        return token === full || (full.length >= 3 && token.startsWith(full) && token.length - full.length <= 2);
+      })) return true;
+    }
+
+    const stem = stemOf(base);
+    if (token.length >= 3 && commonPrefix(token, stem) >= Math.min(5, stem.length)) return true;
+
+    /* deutsches Partizip mit „ge“ und Infinitiv mit „zu“:
+       „angekommen“, „gekämpft“, „anzupassen“ */
+    for (const prefix of ["", ...SEPARABLE]) {
+      if (!base.startsWith(prefix)) continue;
+
+      for (const infix of ["ge", "zu"]) {
+        if (!token.startsWith(prefix + infix)) continue;
+        const rest = prefix + token.slice(prefix.length + infix.length);
+        if (rest !== token && (rest === base || commonPrefix(rest, stem) >= Math.min(5, stem.length))) return true;
+      }
+    }
+
+    return false;
+  }
+
+  function sentenceTokens(text) {
+    const folded = fold(text);
+    const tokens = [];
+    const pattern = /[\p{L}\p{N}-]+/gu;
+    let match;
+
+    while ((match = pattern.exec(folded))) {
+      tokens.push({ start: match.index, end: match.index + match[0].length, word: match[0].replace(/-+$/, "") });
+    }
+
+    return tokens;
+  }
+
+  function contentWords(variant) {
+    return (fold(variant).match(/[\p{L}\p{N}-]+/gu) || [])
+      .map(word => word.replace(/^-+|-+$/g, ""))
+      .filter(word => word.length >= 2 && !STOPWORDS.has(word));
+  }
+
   function findHighlight(sentence, variants) {
     const text = String(sentence || "");
     const lower = text.toLowerCase();
-    const sorted = [...variants].sort((a, b) => b.length - a.length);
+    const sorted = [...new Set(variants || [])]
+      .map(String)
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length);
 
+    /* 1. wörtlich */
     for (const variant of sorted) {
       const index = lower.indexOf(variant.toLowerCase());
       if (variant.length >= 3 && index >= 0) {
@@ -144,14 +432,53 @@
       }
     }
 
+    const tokens = sentenceTokens(text);
+    const span = (from, to) => text.slice(tokens[from].start, tokens[to].end);
+
+    /* 2. alle Inhaltswörter in Reihenfolge, höchstens 8 Wörter Abstand */
     for (const variant of sorted) {
-      const last = variant.split(" ").pop();
-      const stem = last.toLowerCase().slice(0, Math.max(4, last.length - 2));
+      const words = contentWords(variant);
+      if (words.length < 2) continue;
 
-      if (stem.length < 4) continue;
+      for (let first = 0; first < tokens.length; first++) {
+        if (!tokenMatches(tokens[first].word, words[0])) continue;
 
-      const match = text.match(new RegExp("[\\p{L}'-]*" + stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\\p{L}-]*", "iu"));
-      if (match) return match[0];
+        let position = first;
+        let ok = true;
+
+        for (const word of words.slice(1)) {
+          let next = position + 1;
+          while (next < tokens.length && next - position <= 4 && !tokenMatches(tokens[next].word, word)) next++;
+          if (next >= tokens.length || next - position > 4) { ok = false; break; }
+          position = next;
+        }
+
+        if (ok && position - first <= 8) return span(first, position);
+      }
+    }
+
+    /* 3. und 4. einzelne Inhaltswörter, das längste zuerst */
+    const words = [...new Set(sorted.flatMap(contentWords))]
+      .sort((a, b) => b.length - a.length);
+
+    for (const word of words) {
+      /* trennbares Verb: „stattfinden“ → „findet … statt“ */
+      const prefix = SEPARABLE.map(fold).find(item => word.startsWith(item) && word.length - item.length >= 4);
+
+      if (prefix) {
+        const rest = word.slice(prefix.length);
+
+        for (let i = 0; i < tokens.length; i++) {
+          if (!tokenMatches(tokens[i].word, rest)) continue;
+          for (let j = i + 1; j < tokens.length && j - i <= 8; j++) {
+            if (tokens[j].word === prefix) return span(i, j);
+          }
+        }
+      }
+
+      for (let i = 0; i < tokens.length; i++) {
+        if (tokenMatches(tokens[i].word, word)) return span(i, i);
+      }
     }
 
     return "";
