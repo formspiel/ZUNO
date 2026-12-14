@@ -7,7 +7,7 @@
    Neue Datei in der App? -> unten in FILES eintragen.
 ========================================= */
 
-const CACHE = "zuno-v3";
+const CACHE = "zuno-v4";
 
 const FILES = [
   "./",
@@ -31,6 +31,8 @@ const FILES = [
   "js/progress.js",
   "js/games.js",
   "js/offline.js",
+  "assets/background/waves-light.svg",
+  "assets/background/waves-dark.svg",
   "assets/icons/icon-32.png",
   "assets/icons/icon-180.png",
   "assets/mascot/welcome.png",

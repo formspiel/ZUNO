@@ -51,7 +51,6 @@ body { padding-left: 250px; }
   font-size: 14px;
   font-weight: 650;
   text-align: left;
-  transition: color .2s ease;
 }
 
 .zuno-nav button::after {
@@ -64,7 +63,7 @@ body { padding-left: 250px; }
   background: #7d69e8;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform .22s ease;
+  transition: transform var(--transition);
 }
 
 .zuno-nav button:hover,
@@ -92,14 +91,10 @@ body { padding-left: 250px; }
   font-size: 11px;
 }
 
-/* Header: Inhalt scrollt darunter durch, daher Glas statt transparent */
+/* Header: keine sichtbare Leiste, scrollt mit der Seite */
 body > header {
   padding-left: 34px;
-  background: var(--glass-strong);
   border: 0;
-  border-bottom: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
 }
 
 /* Hauptinhalt */
@@ -209,7 +204,8 @@ body > main {
   cursor: pointer;
 }
 
-.zuno-language-card:hover {
+/* :not(:disabled) wie die allgemeine Button-Regel in app.css, sonst gewinnt deren -1px */
+.zuno-language-card:hover:not(:disabled) {
   transform: translateY(-3px);
   box-shadow: var(--shadow-glass), var(--shadow-purple);
 }
