@@ -539,26 +539,47 @@ const games = [
      JEDE RUNDE KOSTET 50 XP
   ========================================= */
 
-  function startGame(id) {
-    const game = games.find(item => item.id === id);
-    if (!game || !isUnlocked(game)) return;
+  
 
-    if (
-      !window.ZUNOProgress ||
-      typeof window.ZUNOProgress.startGame !== "function"
-    ) {
-      message("Das XP-System konnte nicht geladen werden.");
-      return;
-    }
+function startGame(id) {
+  const game = games.find(item => item.id === id);
+  if (!game || !isUnlocked(game)) return;
 
-    stopActiveGame();
+  const startFunctions = {
+    snake: startSnake,
+    reaction: startReaction,
+    memory: startMemory,
+    starfall: startStarfall,
+    echoes: startEchoes
+  };
 
-    if (!window.ZUNOProgress.startGame(id)) {
-      renderGameCards();
-      return;
-    }
+  const startFunction = startFunctions[id];
 
+  // Niemals XP abziehen, wenn das Spiel nicht gestartet werden kann.
+  if (typeof startFunction !== "function") {
+    message("Dieses Spiel ist momentan nicht verfügbar.");
+    return;
+  }
+
+  if (
+    !window.ZUNOProgress ||
+    typeof window.ZUNOProgress.startGame !== "function"
+  ) {
+    message("Das XP-System konnte nicht geladen werden.");
+    return;
+  }
+
+  stopActiveGame();
+
+  if (!window.ZUNOProgress.startGame(id)) {
     renderGameCards();
+    return;
+  }
+
+  renderGameCards();
+  startFunction();
+}
+
 
     if (id === "snake") startSnake();
 if (id === "reaction") startReaction();
@@ -1115,396 +1136,879 @@ if (id === "echoes") startEchoes();
 
     activeCleanup = () => clearTimeout(timeout);
   }
+/* =========================================
+   STARFALL
+   90-second space survival
+========================================= */
 
-  /* =========================================
-     ENDLESS RUNNER
-  ========================================= */
+function startStarfall() {
+  const W = 520;
+  const H = 340;
+  const DURATION = 90;
 
-  function startRunner() {
-    stage().innerHTML = `
-      <canvas id="runnerCanvas" width="360" height="220"
-        aria-label="Endless Runner"></canvas>
-      <p class="small">Tippe oder drücke Leertaste zum Springen.</p>
-    `;
+  stage().classList.remove("zuno-snake-stage");
+  stage().innerHTML = `
+    <div class="zuno-space-game">
+      <canvas id="starfallCanvas" width="${W}" height="${H}"
+        aria-label="STARFALL Weltraumspiel"></canvas>
+      <div class="zuno-game-hint">
+        Bewege dein Schiff mit WASD, Pfeiltasten oder Touch.
+      </div>
+    </div>
+  `;
 
-    actions(`<button type="button" id="runnerJump">Springen</button>`);
+  actions(`
+    <button type="button" id="starfallPause">Pause</button>
+    <button type="button" class="secondary" id="starfallExit">Beenden</button>
+  `);
 
-    const canvas = document.getElementById("runnerCanvas");
-    const ctx = canvas.getContext("2d");
+  const canvas = document.getElementById("starfallCanvas");
+  const ctx = canvas.getContext("2d");
 
-    let playerY = 165;
-    let velocity = 0;
-    let obstacleX = 360;
-    let score = 0;
-    let running = true;
-    let interval = null;
-    let frame = 0;
+  let player = { x: W / 2, y: H - 55, r: 12, speed: 4.2 };
+  let stars = [];
+  let asteroids = [];
+  let particles = [];
+  let keys = {};
+  let score = 0;
+  let lives = 3;
+  let elapsed = 0;
+  let paused = false;
+  let ended = false;
+  let lastTime = performance.now();
+  let frame = null;
+  let pointerActive = false;
+  let target = null;
+  let invulnerable = 0;
 
-    function jump() {
-      if (playerY >= 164) velocity = -10;
-    }
+  const backgroundStars = Array.from({ length: 65 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    size: randomBetween(.5, 2),
+    speed: randomBetween(.2, .8)
+  }));
 
-    function keyHandler(event) {
-      if (event.code === "Space" || event.code === "ArrowUp") {
-        event.preventDefault();
-        jump();
-      }
-    }
-
-    window.addEventListener("keydown", keyHandler);
-    canvas.addEventListener("pointerdown", jump);
-    bindAction("runnerJump", jump);
-
-    function draw() {
-      ctx.fillStyle = "#242238";
-      ctx.fillRect(0, 0, 360, 220);
-
-      ctx.fillStyle = "rgba(255,255,255,.08)";
-
-      for (let i = 0; i < 6; i++) {
-        const x = ((i * 85 - frame * 1.2) % 420 + 420) % 420;
-        ctx.beginPath();
-        ctx.arc(x, 40 + (i % 3) * 18, 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = "#c9ef9a";
-      ctx.fillRect(0, 190, 360, 4);
-
-      ctx.shadowColor = "#c9ef9a";
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = "#c9ef9a";
-      ctx.fillRect(42, playerY, 28, 28);
-      ctx.shadowBlur = 0;
-
-      ctx.shadowColor = "#ff8b68";
-      ctx.shadowBlur = 9;
-      ctx.fillStyle = "#ff8b68";
-      ctx.fillRect(obstacleX, 166, 22, 24);
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = "white";
-      ctx.font = "16px sans-serif";
-      ctx.fillText(`Score: ${score}`, 12, 24);
-    }
-
-    function endGame() {
-      if (!running) return;
-
-      running = false;
-      clearInterval(interval);
-
-      const isRecord = saveHighscore("runner", score);
-
-      animateStage("zuno-game-shake");
-      message(`Game Over! Score: ${score}`);
-      updateRecordMessage(isRecord);
-
-      actions(`<button type="button" id="runnerAgain">Nochmal · 50 XP</button>`);
-      bindAction("runnerAgain", () => startGame("runner"));
-    }
-
-    function tick() {
-      if (!running) return;
-
-      frame++;
-
-      velocity += .55;
-      playerY += velocity;
-
-      if (playerY > 165) {
-        playerY = 165;
-        velocity = 0;
-      }
-
-      obstacleX -= 4 + Math.min(score / 15, 4);
-
-      if (obstacleX < -25) {
-        obstacleX = 360 + Math.random() * 100;
-        score++;
-        info(`Score: ${score}`);
-      }
-
-      const collision =
-        obstacleX < 70 &&
-        obstacleX > 35 &&
-        playerY > 140;
-
-      draw();
-
-      if (collision) endGame();
-    }
-
-    info("Score: 0");
-    draw();
-
-    interval = setInterval(tick, 30);
-
-    activeCleanup = () => {
-      running = false;
-      clearInterval(interval);
-      window.removeEventListener("keydown", keyHandler);
-      canvas.removeEventListener("pointerdown", jump);
-    };
+  function spawnStar() {
+    stars.push({
+      x: randomBetween(18, W - 18),
+      y: -15,
+      r: 7,
+      speed: randomBetween(2.0, 3.2)
+    });
   }
 
-  /* =========================================
-     MINI ADVENTURE
-  ========================================= */
+  function spawnAsteroid() {
+    const radius = randomBetween(10, 19);
+    asteroids.push({
+      x: randomBetween(radius, W - radius),
+      y: -radius,
+      r: radius,
+      speed: randomBetween(2.0, 3.4),
+      rotation: Math.random() * Math.PI,
+      spin: randomBetween(-.04, .04)
+    });
+  }
 
-  function startAdventure() {
-    stage().innerHTML = `
-      <canvas id="adventureCanvas" width="360" height="240"
-        aria-label="Mini Adventure"></canvas>
-      <p class="small">← → bewegen · ↑ springen</p>
-    `;
+  function drawBackground(dt) {
+    const gradient = ctx.createLinearGradient(0, 0, W, H);
+    gradient.addColorStop(0, "#111026");
+    gradient.addColorStop(1, "#21194a");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    backgroundStars.forEach(s => {
+      s.y += s.speed * dt * .06;
+      if (s.y > H) {
+        s.y = 0;
+        s.x = Math.random() * W;
+      }
+
+      ctx.globalAlpha = .35 + s.size * .2;
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPlayer() {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+
+    if (invulnerable > 0) {
+      ctx.globalAlpha = .45 + Math.sin(elapsed * 20) * .25;
+    }
+
+    ctx.shadowColor = "#c9ef9a";
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = "#c9ef9a";
+    ctx.beginPath();
+    ctx.moveTo(0, -17);
+    ctx.lineTo(13, 13);
+    ctx.lineTo(0, 8);
+    ctx.lineTo(-13, 13);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#7d69e8";
+    ctx.beginPath();
+    ctx.arc(0, 1, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAsteroid(a) {
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(a.rotation);
+    ctx.fillStyle = "#817b9b";
+    ctx.strokeStyle = "#b5aacd";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const angle = i / 9 * Math.PI * 2;
+      const radius = a.r * (i % 2 ? .82 : 1);
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStar(s) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.shadowColor = "#c9ef9a";
+    ctx.shadowBlur = 15;
+    ctx.fillStyle = "#d9ffa7";
+    ctx.beginPath();
+
+    for (let i = 0; i < 10; i++) {
+      const angle = -Math.PI / 2 + i * Math.PI / 5;
+      const radius = i % 2 === 0 ? s.r : s.r * .42;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHUD() {
+    ctx.fillStyle = "rgba(10,8,28,.65)";
+    ctx.fillRect(12, 12, 190, 48);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 15px sans-serif";
+    ctx.fillText(`STARS  ${score}`, 24, 32);
+
+    ctx.fillStyle = "#c9ef9a";
+    ctx.fillText(`LIVES  ${"♥ ".repeat(lives)}`, 24, 51);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#fff";
+    ctx.fillText(`${Math.max(0, Math.ceil(DURATION - elapsed))}s`, W - 18, 30);
+    ctx.textAlign = "left";
+  }
+
+  function finish(success) {
+    if (ended) return;
+    ended = true;
+    cancelAnimationFrame(frame);
+
+    const record = saveHighscore("starfall", score);
+    message(
+      success
+        ? `Zeit geschafft! Du hast ${score} Sterne gesammelt.`
+        : `Dein Flug ist beendet. Gesammelte Sterne: ${score}.`
+    );
+    updateRecordMessage(record);
 
     actions(`
-      <button type="button" class="secondary" id="adventureLeft">←</button>
-      <button type="button" id="adventureJump">Springen</button>
-      <button type="button" class="secondary" id="adventureRight">→</button>
+      <button type="button" id="starfallAgain">Nochmal spielen · 200 XP</button>
+      <button type="button" class="secondary" id="starfallClose">Schließen</button>
     `);
 
-    const canvas = document.getElementById("adventureCanvas");
-    const ctx = canvas.getContext("2d");
+    bindAction("starfallAgain", () => startGame("starfall"));
+    bindAction("starfallClose", closeGame);
 
-    const player = {
-      x: 25,
-      y: 170,
-      vx: 0,
-      vy: 0,
-      width: 22,
-      height: 28,
-      grounded: false
-    };
+    animateStage(success ? "zuno-game-success" : "zuno-game-shake");
+  }
 
-    const platforms = [
-      { x: 0, y: 210, w: 360, h: 30 },
-      { x: 95, y: 165, w: 65, h: 10 },
-      { x: 205, y: 125, w: 65, h: 10 }
-    ];
+  function hitPlayer() {
+    if (invulnerable > 0) return;
 
-    const coins = [
-      { x: 120, y: 140, taken: false, phase: 0 },
-      { x: 230, y: 100, taken: false, phase: 1 },
-      { x: 320, y: 185, taken: false, phase: 2 }
-    ];
+    lives--;
+    invulnerable = 1.4;
+    animateStage("zuno-game-shake");
 
-    const hazards = [
-      { x: 175, y: 194, w: 20, h: 16 }
-    ];
+    if (lives <= 0) finish(false);
+  }
 
-    const keys = {};
+  function update(dt) {
+    elapsed += dt;
+    invulnerable = Math.max(0, invulnerable - dt);
 
-    let jumpRequested = false;
-    let score = 0;
-    let running = true;
-    let interval = null;
-    let frame = 0;
+    let dx = 0;
+    let dy = 0;
 
-    function jump() {
-      if (player.grounded) {
-        player.vy = -10;
-        player.grounded = false;
+    if (keys.ArrowLeft || keys.a) dx--;
+    if (keys.ArrowRight || keys.d) dx++;
+    if (keys.ArrowUp || keys.w) dy--;
+    if (keys.ArrowDown || keys.s) dy++;
+
+    if (pointerActive && target) {
+      const vx = target.x - player.x;
+      const vy = target.y - player.y;
+      const distance = Math.hypot(vx, vy);
+
+      if (distance > 4) {
+        player.x += vx / distance * player.speed * 1.5;
+        player.y += vy / distance * player.speed * 1.5;
       }
+    } else {
+      const length = Math.hypot(dx, dy) || 1;
+      player.x += dx / length * player.speed * 60 * dt;
+      player.y += dy / length * player.speed * 60 * dt;
     }
 
-    function keyDown(event) {
-      const movementKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", " "];
+    player.x = Math.max(18, Math.min(W - 18, player.x));
+    player.y = Math.max(24, Math.min(H - 18, player.y));
 
-      if (movementKeys.includes(event.key)) event.preventDefault();
+    if (Math.random() < dt * 1.5) spawnStar();
+    if (Math.random() < dt * 1.05) spawnAsteroid();
 
-      if (
-        (event.key === "ArrowUp" || event.key === "w" || event.key === " ") &&
-        !keys[event.key]
-      ) {
-        jumpRequested = true;
-      }
-
-      keys[event.key] = true;
-    }
-
-    function keyUp(event) {
-      keys[event.key] = false;
-    }
-
-    window.addEventListener("keydown", keyDown);
-    window.addEventListener("keyup", keyUp);
-
-    bindAction("adventureLeft", () => {
-      player.x = Math.max(0, player.x - 18);
+    stars.forEach(s => s.y += s.speed * 60 * dt);
+    asteroids.forEach(a => {
+      a.y += a.speed * 60 * dt;
+      a.rotation += a.spin;
     });
 
-    bindAction("adventureRight", () => {
-      player.x = Math.min(338, player.x + 18);
+    stars = stars.filter(s => s.y < H + 20);
+    asteroids = asteroids.filter(a => a.y < H + 30);
+
+    stars = stars.filter(s => {
+      if (Math.hypot(s.x - player.x, s.y - player.y) < s.r + player.r) {
+        score += 10;
+        return false;
+      }
+      return true;
     });
 
-    bindAction("adventureJump", jump);
-
-    function draw() {
-      ctx.fillStyle = "#242238";
-      ctx.fillRect(0, 0, 360, 240);
-
-      ctx.fillStyle = "rgba(255,255,255,.55)";
-
-      for (let i = 0; i < 14; i++) {
-        const x = (i * 31 + frame * .12) % 360;
-        const y = (i * 17) % 100;
-        ctx.fillRect(x, y, 2, 2);
+    asteroids.forEach(a => {
+      if (Math.hypot(a.x - player.x, a.y - player.y) < a.r + player.r - 3) {
+        a.y = H + 100;
+        hitPlayer();
       }
+    });
 
-      platforms.forEach(platform => {
-        ctx.fillStyle = "#8fcf79";
-        ctx.fillRect(platform.x, platform.y, platform.w, platform.h);
+    if (elapsed >= DURATION) finish(true);
+  }
 
-        ctx.fillStyle = "#c9ef9a";
-        ctx.fillRect(platform.x, platform.y, platform.w, 3);
-      });
+  function draw(dt) {
+    drawBackground(dt);
+    stars.forEach(drawStar);
+    asteroids.forEach(drawAsteroid);
+    drawPlayer();
+    drawHUD();
+  }
 
-      coins.forEach(coin => {
-        if (coin.taken) return;
+  function loop(now) {
+    if (ended || paused || !canvas.isConnected) return;
 
-        const bob = REDUCED_MOTION
-          ? 0
-          : Math.sin(frame * .12 + coin.phase) * 3;
+    const dt = Math.min((now - lastTime) / 1000, .04);
+    lastTime = now;
 
-        ctx.shadowColor = "#ffcf57";
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = "#ffcf57";
+    update(dt);
+    draw(dt);
 
-        ctx.beginPath();
-        ctx.arc(coin.x, coin.y + bob, 7, 0, Math.PI * 2);
-        ctx.fill();
+    if (!ended && !paused) frame = requestAnimationFrame(loop);
+  }
 
-        ctx.shadowBlur = 0;
-      });
+  function keyDown(event) {
+    if ([
+      "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+      " ", "w", "a", "s", "d"
+    ].includes(event.key)) event.preventDefault();
 
-      hazards.forEach(hazard => {
-        ctx.fillStyle = "#ff8b68";
-        ctx.fillRect(hazard.x, hazard.y, hazard.w, hazard.h);
-      });
+    keys[event.key] = true;
+  }
 
-      ctx.shadowColor = "#c9ef9a";
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = "#c9ef9a";
-      ctx.fillRect(player.x, player.y, player.width, player.height);
-      ctx.shadowBlur = 0;
+  function keyUp(event) {
+    keys[event.key] = false;
+  }
 
-      ctx.fillStyle = "white";
-      ctx.font = "14px sans-serif";
-      ctx.fillText(`Münzen: ${score} / 3`, 12, 22);
-    }
-
-    function endGame(text, success = false) {
-      if (!running) return;
-
-      running = false;
-      clearInterval(interval);
-
-      const isRecord = saveHighscore("adventure", score);
-
-      animateStage(success ? "zuno-game-success" : "zuno-game-shake");
-      message(text);
-      updateRecordMessage(isRecord);
-
-      actions(`<button type="button" id="adventureAgain">Nochmal · 50 XP</button>`);
-      bindAction("adventureAgain", () => startGame("adventure"));
-    }
-
-    function tick() {
-      if (!running) return;
-
-      frame++;
-
-      const previousBottom = player.y + player.height;
-
-      if (keys.ArrowLeft || keys.a) {
-        player.vx = -3;
-      } else if (keys.ArrowRight || keys.d) {
-        player.vx = 3;
-      } else {
-        player.vx = 0;
-      }
-
-      if (jumpRequested) {
-        jump();
-        jumpRequested = false;
-      }
-
-      player.x += player.vx;
-      player.y += player.vy;
-      player.vy += .5;
-      player.grounded = false;
-
-      player.x = Math.max(0, Math.min(338, player.x));
-
-      platforms.forEach(platform => {
-        const newBottom = player.y + player.height;
-
-        const overlaps =
-          player.x + player.width > platform.x &&
-          player.x < platform.x + platform.w;
-
-        if (
-          overlaps &&
-          previousBottom <= platform.y &&
-          newBottom >= platform.y &&
-          player.vy >= 0
-        ) {
-          player.y = platform.y - player.height;
-          player.vy = 0;
-          player.grounded = true;
-        }
-      });
-
-      coins.forEach(coin => {
-        if (
-          !coin.taken &&
-          Math.abs(player.x + 11 - coin.x) < 16 &&
-          Math.abs(player.y + 14 - coin.y) < 18
-        ) {
-          coin.taken = true;
-          score++;
-
-          info(`Münzen: ${score} / 3`);
-          createParticles(canvas, coin.x, coin.y, "#ffcf57", 12);
-        }
-      });
-
-      const hitHazard = hazards.some(hazard =>
-        player.x + player.width > hazard.x &&
-        player.x < hazard.x + hazard.w &&
-        player.y + player.height > hazard.y &&
-        player.y < hazard.y + hazard.h
-      );
-
-      if (hitHazard || player.y > 260) {
-        endGame(`Level beendet. Münzen: ${score} / 3`);
-        return;
-      }
-
-      if (score === 3) {
-        endGame("Level geschafft! Alle Münzen gesammelt! 🏆", true);
-        return;
-      }
-
-      draw();
-    }
-
-    info("Münzen: 0 / 3");
-    draw();
-
-    interval = setInterval(tick, 30);
-
-    activeCleanup = () => {
-      running = false;
-      clearInterval(interval);
-      window.removeEventListener("keydown", keyDown);
-      window.removeEventListener("keyup", keyUp);
+  function pointerMove(event) {
+    const rect = canvas.getBoundingClientRect();
+    target = {
+      x: (event.clientX - rect.left) * W / rect.width,
+      y: (event.clientY - rect.top) * H / rect.height
     };
   }
 
-  /* =========================================
+  function pointerDown(event) {
+    pointerActive = true;
+    canvas.setPointerCapture?.(event.pointerId);
+    pointerMove(event);
+  }
+
+  function pointerUp() {
+    pointerActive = false;
+  }
+
+  function togglePause() {
+    if (ended) return;
+    paused = !paused;
+
+    const button = document.getElementById("starfallPause");
+    if (button) button.textContent = paused ? "Fortsetzen" : "Pause";
+
+    if (paused) {
+      cancelAnimationFrame(frame);
+      message("Spiel pausiert.");
+      draw(0);
+      ctx.fillStyle = "rgba(10,8,28,.72)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText("PAUSE", W / 2, H / 2);
+      ctx.textAlign = "left";
+    } else {
+      message("");
+      lastTime = performance.now();
+      frame = requestAnimationFrame(loop);
+    }
+  }
+
+  window.addEventListener("keydown", keyDown);
+  window.addEventListener("keyup", keyUp);
+  canvas.addEventListener("pointerdown", pointerDown);
+  canvas.addEventListener("pointermove", pointerMove);
+  canvas.addEventListener("pointerup", pointerUp);
+  canvas.addEventListener("pointercancel", pointerUp);
+
+  bindAction("starfallPause", togglePause);
+  bindAction("starfallExit", closeGame);
+
+  info("Sammle Sterne. Weiche Asteroiden aus.");
+  message("");
+
+  activeCleanup = () => {
+    ended = true;
+    cancelAnimationFrame(frame);
+    window.removeEventListener("keydown", keyDown);
+    window.removeEventListener("keyup", keyUp);
+    canvas.removeEventListener("pointerdown", pointerDown);
+    canvas.removeEventListener("pointermove", pointerMove);
+    canvas.removeEventListener("pointerup", pointerUp);
+    canvas.removeEventListener("pointercancel", pointerUp);
+  };
+
+  frame = requestAnimationFrame(loop);
+}
+
+
+/* =========================================
+   ECHOES OF THE VOID
+   Five-room dungeon adventure
+========================================= */
+
+function startEchoes() {
+  const W = 520;
+  const H = 340;
+
+  stage().classList.remove("zuno-snake-stage");
+  stage().innerHTML = `
+    <div class="zuno-echoes-game">
+      <canvas id="echoesCanvas" width="${W}" height="${H}"
+        aria-label="Echoes of the Void Dungeon"></canvas>
+      <div class="zuno-game-hint">
+        WASD / Pfeile: Bewegen · Leertaste: Angriff · Shift: Dash · Q: Trank
+      </div>
+    </div>
+  `;
+
+  actions(`
+    <button type="button" id="echoAttack">Angriff</button>
+    <button type="button" class="secondary" id="echoDash">Dash</button>
+    <button type="button" class="secondary" id="echoPotion">Trank · 2</button>
+    <button type="button" class="secondary" id="echoPause">Pause</button>
+  `);
+
+  const canvas = document.getElementById("echoesCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const player = {
+    x: W / 2,
+    y: H - 65,
+    r: 11,
+    hp: 100,
+    maxHp: 100,
+    speed: 2.8,
+    facing: { x: 0, y: -1 },
+    attackCooldown: 0,
+    dashCooldown: 0,
+    invulnerable: 0,
+    potions: 2
+  };
+
+  let room = 1;
+  let enemies = [];
+  let particles = [];
+  let keys = {};
+  let running = true;
+  let paused = false;
+  let completed = false;
+  let interval = null;
+  let attackFlash = 0;
+  let touchTarget = null;
+
+  const roomNames = [
+    "The Forgotten Gate",
+    "Hall of Whispers",
+    "The Hollow",
+    "Crystal Depths",
+    "The Void Throne"
+  ];
+
+  function createRoom() {
+    enemies = [];
+
+    player.x = W / 2;
+    player.y = H - 65;
+
+    if (room < 5) {
+      const count = room + 1;
+
+      for (let i = 0; i < count; i++) {
+        enemies.push({
+          x: randomBetween(70, W - 70),
+          y: randomBetween(65, 155),
+          r: 12,
+          hp: 2 + Math.floor(room / 2),
+          maxHp: 2 + Math.floor(room / 2),
+          speed: 0.65 + room * .12,
+          damage: 8,
+          boss: false,
+          hitFlash: 0
+        });
+      }
+    } else {
+      enemies.push({
+        x: W / 2,
+        y: 95,
+        r: 29,
+        hp: 18,
+        maxHp: 18,
+        speed: 0.85,
+        damage: 16,
+        boss: true,
+        hitFlash: 0
+      });
+    }
+
+    info(`Raum ${room} / 5 · ${roomNames[room - 1]}`);
+  }
+
+  function drawBackground() {
+    const gradient = ctx.createLinearGradient(0, 0, 0, H);
+    gradient.addColorStop(0, "#171329");
+    gradient.addColorStop(1, "#292044");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(201,239,154,.055)";
+    ctx.lineWidth = 1;
+
+    for (let x = 20; x < W; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+
+    for (let y = 20; y < H; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "rgba(201,239,154,.28)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(12, 12, W - 24, H - 24);
+  }
+
+  function drawHealthBar(x, y, width, hp, maxHp, color) {
+    ctx.fillStyle = "rgba(0,0,0,.5)";
+    ctx.fillRect(x - width / 2, y, width, 5);
+    ctx.fillStyle = color;
+    ctx.fillRect(x - width / 2, y, width * Math.max(0, hp / maxHp), 5);
+  }
+
+  function drawPlayer() {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+
+    if (player.invulnerable > 0) ctx.globalAlpha = .5;
+
+    ctx.shadowColor = "#c9ef9a";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#c9ef9a";
+    ctx.beginPath();
+    ctx.arc(0, 0, player.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#6351c7";
+    ctx.beginPath();
+    ctx.arc(player.facing.x * 5, player.facing.y * 5, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    drawHealthBar(
+      player.x,
+      player.y + 18,
+      38,
+      player.hp,
+      player.maxHp,
+      "#c9ef9a"
+    );
+  }
+
+  function drawEnemies() {
+    enemies.forEach(enemy => {
+      ctx.save();
+      ctx.translate(enemy.x, enemy.y);
+
+      ctx.shadowColor = enemy.boss ? "#ff8b68" : "#a99bf5";
+      ctx.shadowBlur = enemy.boss ? 20 : 10;
+      ctx.fillStyle = enemy.hitFlash > 0 ? "#fff" :
+        enemy.boss ? "#9b526d" : "#7966b8";
+
+      ctx.beginPath();
+      ctx.arc(0, 0, enemy.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(-4, -2, 2, 0, Math.PI * 2);
+      ctx.arc(4, -2, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      drawHealthBar(
+        enemy.x,
+        enemy.y - enemy.r - 10,
+        enemy.boss ? 70 : 30,
+        enemy.hp,
+        enemy.maxHp,
+        enemy.boss ? "#ff8b68" : "#a99bf5"
+      );
+    });
+  }
+
+  function drawHUD() {
+    ctx.fillStyle = "rgba(10,8,28,.75)";
+    ctx.fillRect(20, 20, 180, 36);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(`ROOM ${room} / 5`, 32, 43);
+
+    if (room === 5) {
+      ctx.fillStyle = "#ff8b68";
+      ctx.fillText("BOSS", 135, 43);
+    }
+
+    ctx.fillStyle = "#c9ef9a";
+    ctx.fillText(`POTIONS ${player.potions}`, W - 115, 43);
+  }
+
+  function draw() {
+    drawBackground();
+    drawEnemies();
+    drawPlayer();
+    drawHUD();
+
+    if (attackFlash > 0) {
+      ctx.strokeStyle = "rgba(201,239,154,.8)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(
+        player.x + player.facing.x * 25,
+        player.y + player.facing.y * 25,
+        24,
+        0,
+        Math.PI * 2
+      );
+      ctx.stroke();
+    }
+  }
+
+  function endGame(won) {
+    if (!running) return;
+
+    running = false;
+    clearInterval(interval);
+
+    const record = saveHighscore("echoes", won ? 5 : room);
+    message(
+      won
+        ? "Der Void-Boss ist besiegt. Du hast alle fünf Räume geschafft!"
+        : `Dein Abenteuer endet in Raum ${room} von 5.`
+    );
+    updateRecordMessage(record);
+
+    animateStage(won ? "zuno-game-success" : "zuno-game-shake");
+
+    actions(`
+      <button type="button" id="echoAgain">Neue Runde · 500 XP</button>
+      <button type="button" class="secondary" id="echoClose">Schließen</button>
+    `);
+
+    bindAction("echoAgain", () => startGame("echoes"));
+    bindAction("echoClose", closeGame);
+  }
+
+  function attack() {
+    if (!running || paused || player.attackCooldown > 0) return;
+
+    player.attackCooldown = .42;
+    attackFlash = .15;
+
+    let hit = false;
+
+    enemies.forEach(enemy => {
+      const dx = enemy.x - player.x;
+      const dy = enemy.y - player.y;
+      const distance = Math.hypot(dx, dy);
+
+      const dot =
+        (dx * player.facing.x + dy * player.facing.y) /
+        Math.max(1, distance);
+
+      if (distance < (enemy.boss ? 65 : 48) && dot > -.25) {
+        enemy.hp--;
+        enemy.hitFlash = .12;
+        hit = true;
+
+        for (let i = 0; i < 5; i++) {
+          particles.push({
+            x: enemy.x,
+            y: enemy.y,
+            vx: randomBetween(-2, 2),
+            vy: randomBetween(-2, 2),
+            life: .35
+          });
+        }
+      }
+    });
+
+    if (hit) animateStage("zuno-game-success");
+    enemies = enemies.filter(enemy => enemy.hp > 0);
+
+    if (enemies.length === 0) {
+      if (room === 5) {
+        endGame(true);
+      } else {
+        room++;
+        createRoom();
+        message(`Raum ${room - 1} geschafft! Weiter geht's.`);
+      }
+    }
+  }
+
+  function dash() {
+    if (!running || paused || player.dashCooldown > 0) return;
+
+    player.x += player.facing.x * 65;
+    player.y += player.facing.y * 65;
+    player.x = Math.max(28, Math.min(W - 28, player.x));
+    player.y = Math.max(35, Math.min(H - 35, player.y));
+    player.dashCooldown = 1.3;
+    player.invulnerable = .25;
+  }
+
+  function usePotion() {
+    if (!running || paused || player.potions <= 0) return;
+    if (player.hp >= player.maxHp) return;
+
+    player.potions--;
+    player.hp = Math.min(player.maxHp, player.hp + 35);
+    message("Heiltrank verwendet.");
+  }
+
+  function update() {
+    if (!running || paused) return;
+
+    player.attackCooldown = Math.max(0, player.attackCooldown - .033);
+    player.dashCooldown = Math.max(0, player.dashCooldown - .033);
+    player.invulnerable = Math.max(0, player.invulnerable - .033);
+    attackFlash = Math.max(0, attackFlash - .033);
+
+    let dx = 0;
+    let dy = 0;
+
+    if (keys.ArrowLeft || keys.a) dx--;
+    if (keys.ArrowRight || keys.d) dx++;
+    if (keys.ArrowUp || keys.w) dy--;
+    if (keys.ArrowDown || keys.s) dy++;
+
+    if (touchTarget) {
+      const vx = touchTarget.x - player.x;
+      const vy = touchTarget.y - player.y;
+      const distance = Math.hypot(vx, vy);
+
+      if (distance > 8) {
+        dx = vx / distance;
+        dy = vy / distance;
+      } else {
+        touchTarget = null;
+      }
+    }
+
+    if (dx || dy) {
+      const length = Math.hypot(dx, dy);
+      dx /= length;
+      dy /= length;
+
+      player.x += dx * player.speed;
+      player.y += dy * player.speed;
+
+      player.facing = { x: dx, y: dy };
+    }
+
+    player.x = Math.max(28, Math.min(W - 28, player.x));
+    player.y = Math.max(35, Math.min(H - 35, player.y));
+
+    enemies.forEach(enemy => {
+      enemy.hitFlash = Math.max(0, enemy.hitFlash - .033);
+
+      const dx = player.x - enemy.x;
+      const dy = player.y - enemy.y;
+      const distance = Math.hypot(dx, dy) || 1;
+
+      if (distance > player.r + enemy.r + 4) {
+        enemy.x += dx / distance * enemy.speed;
+        enemy.y += dy / distance * enemy.speed;
+      } else if (player.invulnerable <= 0) {
+        player.hp -= enemy.damage * .033;
+        player.invulnerable = .25;
+      }
+    });
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= .033;
+    });
+
+    particles = particles.filter(p => p.life > 0);
+
+    if (player.hp <= 0) {
+      player.hp = 0;
+      endGame(false);
+      return;
+    }
+
+    draw();
+  }
+
+  function keyDown(event) {
+    const key = event.key.toLowerCase();
+
+    if ([
+      "arrowup", "arrowdown", "arrowleft", "arrowright",
+      " ", "shift", "q"
+    ].includes(key)) event.preventDefault();
+
+    keys[key] = true;
+
+    if (event.repeat) return;
+
+    if (key === " " || key === "enter") attack();
+    if (key === "shift") dash();
+    if (key === "q") usePotion();
+  }
+
+  function keyUp(event) {
+    keys[event.key.toLowerCase()] = false;
+  }
+
+  function pointerMove(event) {
+    const rect = canvas.getBoundingClientRect();
+    touchTarget = {
+      x: (event.clientX - rect.left) * W / rect.width,
+      y: (event.clientY - rect.top) * H / rect.height
+    };
+  }
+
+  function pointerDown(event) {
+    canvas.setPointerCapture?.(event.pointerId);
+    pointerMove(event);
+  }
+
+  function togglePause() {
+    if (!running) return;
+
+    paused = !paused;
+    const button = document.getElementById("echoPause");
+    if (button) button.textContent = paused ? "Fortsetzen" : "Pause";
+
+    message(paused ? "Spiel pausiert." : "");
+    draw();
+
+    if (paused) {
+      ctx.fillStyle = "rgba(10,8,28,.72)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText("PAUSE", W / 2, H / 2);
+      ctx.textAlign = "left";
+    }
+  }
+
+  window.addEventListener("keydown", keyDown);
+  window.addEventListener("keyup", keyUp);
+  canvas.addEventListener("pointerdown", pointerDown);
+  canvas.addEventListener("pointermove", pointerMove);
+
+  bindAction("echoAttack", attack);
+  bindAction("echoDash", dash);
+  bindAction("echoPotion", usePotion);
+  bindAction("echoPause", togglePause);
+
+  createRoom();
+  draw();
+
+  interval = setInterval(update, 33);
+
+  activeCleanup = () => {
+    running = false;
+    clearInterval(interval);
+    window.removeEventListener("keydown", keyDown);
+    window.removeEventListener("keyup", keyUp);
+    canvas.removeEventListener("pointerdown", pointerDown);
+    canvas.removeEventListener("pointermove", pointerMove);
+  };
+}
+
+    /* =========================================
      RICHTIGE ANTWORT ANIMIEREN
   ========================================= */
 
