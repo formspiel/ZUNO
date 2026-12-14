@@ -858,3 +858,65 @@
     transition: none !important;
   }
 }
+
+/* =========================================
+   STARFALL + ECHOES
+========================================= */
+
+.zuno-space-game,
+.zuno-echoes-game {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.zuno-space-game canvas,
+.zuno-echoes-game canvas {
+  width: min(100%, 520px);
+  height: auto;
+  aspect-ratio: 520 / 340;
+  border-radius: 18px;
+  background: #171329;
+  box-shadow: 0 16px 45px rgba(20, 14, 50, .24);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.zuno-game-hint {
+  color: var(--muted, #777);
+  font-size: .82rem;
+  text-align: center;
+  padding: 2px 8px 8px;
+}
+
+#starfallPause,
+#echoPause {
+  min-width: 105px;
+}
+
+@media (max-width: 600px) {
+  .zuno-space-game canvas,
+  .zuno-echoes-game canvas {
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .zuno-game-hint {
+    font-size: .75rem;
+  }
+
+  .zuno-game-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .zuno-game-actions button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
