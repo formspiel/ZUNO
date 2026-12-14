@@ -806,91 +806,94 @@ p {
    ZUNO · SOFT ATMOSPHERIC BACKGROUND
    ========================================================= */
 
+
 html {
   min-height: 100%;
-  background: #faf9fc;
+  background: #f7f6fb;
 }
 
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  background: transparent !important;
-  isolation: isolate;
   position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  overflow-x: hidden;
 }
 
+/* Große, fließende Farbflächen */
 body::before {
   content: "";
   position: fixed;
-  inset: -15%;
-  z-index: -1;
+  inset: -25%;
+  z-index: -2;
   pointer-events: none;
 
   background:
     radial-gradient(
-      ellipse 48% 38% at 8% 12%,
-      rgba(125, 105, 232, 0.13),
-      transparent 100%
+      ellipse 48% 42% at 18% 22%,
+      rgba(125, 105, 232, .72),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 42% 48% at 92% 18%,
-      rgba(99, 81, 199, 0.10),
-      transparent 100%
+      ellipse 50% 48% at 82% 18%,
+      rgba(99, 81, 199, .62),
+      transparent 70%
     ),
     radial-gradient(
-      ellipse 55% 40% at 50% 100%,
-      rgba(125, 105, 232, 0.09),
-      transparent 100%
+      ellipse 42% 55% at 70% 85%,
+      rgba(201, 239, 154, .72),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 24% 22% at 78% 72%,
-      rgba(201, 239, 154, 0.17),
-      transparent 100%
+      ellipse 45% 38% at 12% 85%,
+      rgba(172, 157, 255, .55),
+      transparent 70%
     ),
     radial-gradient(
-      ellipse 20% 18% at 15% 78%,
-      rgba(201, 239, 154, 0.10),
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 35% 30% at 48% 35%,
-      rgba(125, 105, 232, 0.045),
-      transparent 100%
-    ),
-    #faf9fc;
+      ellipse 35% 45% at 50% 48%,
+      rgba(220, 214, 255, .8),
+      transparent 75%
+    );
 
-  filter: blur(55px);
-  transform: translateZ(0);
+  filter: blur(48px);
+  transform: rotate(-12deg);
 }
 
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  html {
-    background: #111116;
+/* Abstrakte, überlagerte Wallpaper-Form */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -30%;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    conic-gradient(
+      from 210deg at 50% 50%,
+      transparent 0deg,
+      rgba(125, 105, 232, .24) 55deg,
+      rgba(201, 239, 154, .32) 115deg,
+      transparent 165deg,
+      rgba(99, 81, 199, .28) 230deg,
+      transparent 300deg
+    );
+
+  border-radius: 42% 58% 65% 35%;
+  filter: blur(65px);
+  transform: rotate(-18deg) scale(1.1);
+  opacity: .9;
+}
+
+/* Kleinere Displays */
+@media (max-width: 760px) {
+  body::before {
+    inset: -35%;
+    filter: blur(55px);
   }
 
-  body::before {
-    background:
-      radial-gradient(
-        ellipse 48% 38% at 8% 12%,
-        rgba(125, 105, 232, 0.22),
-        transparent 100%
-      ),
-      radial-gradient(
-        ellipse 42% 48% at 92% 18%,
-        rgba(99, 81, 199, 0.18),
-        transparent 100%
-      ),
-      radial-gradient(
-        ellipse 55% 40% at 50% 100%,
-        rgba(125, 105, 232, 0.14),
-        transparent 100%
-      ),
-      radial-gradient(
-        ellipse 24% 22% at 78% 72%,
-        rgba(201, 239, 154, 0.10),
-        transparent 100%
-      ),
-      #111116;
+  body::after {
+    inset: -40%;
+    filter: blur(70px);
   }
 }
