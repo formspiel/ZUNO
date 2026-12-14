@@ -204,10 +204,17 @@ body > main {
   cursor: pointer;
 }
 
-/* :not(:disabled) wie die allgemeine Button-Regel in app.css, sonst gewinnt deren -1px */
-.zuno-language-card:hover:not(:disabled) {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-glass), var(--shadow-purple);
+/* Nur mit Maus: auf Touch-Geräten bliebe der Hover-Zustand hängen.
+   :not(:disabled) wie die allgemeine Button-Regel in app.css, sonst gewinnt deren -1px. */
+@media (hover: hover) and (pointer: fine) {
+  .zuno-language-card:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glass), var(--shadow-purple);
+  }
+}
+
+.zuno-language-card:active:not(:disabled) {
+  transform: scale(.98);
 }
 
 .zuno-language-flag { font-size: 35px; }
@@ -260,8 +267,6 @@ body > main {
   border: 1px solid var(--glass-border);
   border-radius: 11px;
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
   color: var(--text);
   font: inherit;
 }
