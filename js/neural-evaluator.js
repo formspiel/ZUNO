@@ -134,8 +134,11 @@
 
   function normalizeLoadOptions(options) {
     const settings = options || {};
+    const devicePreference = settings.devicePreference === "wasm" ? "wasm" : "auto";
     return {
-      devicePreference: settings.devicePreference === "wasm" ? "wasm" : "auto",
+      devicePreference,
+      preferWasm: settings.preferWasm === true ||
+        (devicePreference === "auto" && isAppleTouchDevice(globalThis.navigator)),
       maxNewTokens: [32, 64, 96].includes(Number(settings.maxNewTokens))
         ? Number(settings.maxNewTokens)
         : 64
