@@ -34784,6 +34784,18 @@
         "parsedType": "number",
         "source": "index.html",
         "default": null
+      },
+      {
+        "key": "zuno_neural_progress_v1",
+        "expectedType": "string",
+        "parsedType": "object<schemaVersion,cards,sessions,recentWordIds>",
+        "source": "js/neural.js",
+        "default": {
+          "schemaVersion": 2,
+          "cards": {},
+          "sessions": [],
+          "recentWordIds": []
+        }
       }
     ],
     "assets": [
@@ -35183,9 +35195,9 @@
     "units": "5e6f1ecd43288f5f25542f51f6763b88ade3cd0af7095b77d9c5d7620316025d",
     "examples": "6190c6e47b996ff456455ea3bb926865f3f1c598126cc174fee108170dd170dd",
     "acceptedAnswers": "cf45994453a3971ee0743dc977dd77e521355a7345e7f7db7774e65ea051cd65",
-    "localStorage": "8be2e23ce3e80bde1da7415867722fb6320dfe9709ccf47d53ef826e36fbbe41",
+    "localStorage": "f1a7656f837d5da0431906e92a4a4ba6a3aca290a2f6e99cf32c2fe1010beb16",
     "assets": "3fdfd913d1bcacd5cfe2fe8fef019997076d4ce9bd554f84765d948de669f125",
     "duplicates": "4eb426b56996231f9f0f79ab2742955c51c1867bdad36dff0d844e76807d5634",
-    "complete": "9fe877cf24b3a352dfc1784b744acc4f8c66bda6376dc159e25b24f3eaf48569"
+    "complete": "f03539bacc0144531f492f01686f4871d77886fa23b24cbcb11d8672ddc2bf74"
   }
 }

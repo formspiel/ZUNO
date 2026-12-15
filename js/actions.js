@@ -14,6 +14,7 @@
   const ALLOWED = new Set([
     "leaveExercise",
     "nextQuestion",
+    "openZunoNeural",
     "showArcadePage",
     "showDashboard",
     "showStats",

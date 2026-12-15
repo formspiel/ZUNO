@@ -106,6 +106,10 @@
     }
   };
 
+  window.openZunoNeural = function() {
+    window.location.href = "zuno-neural.html";
+  };
+
   window.zunoChooseLanguage = function(language) {
     selectedLanguage = language;
 
