@@ -10,28 +10,21 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main, zuno-neural]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   actions: read
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    # In Forks (z. B. zum Entwickeln) nichts veröffentlichen.
-    if: ${{ !github.event.repository.fork }}
+  validate:
     runs-on: ubuntu-latest
-    env:
-      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -59,6 +52,25 @@ jobs:
       - name: Check example sentences
         continue-on-error: true
         run: node tools/check-examples.mjs --list
+
+  deploy:
+    # In PRs und Forks nicht veröffentlichen; nur die Validierung ausführen.
+    if: ${{ !github.event.repository.fork && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
 
       - name: Assemble site
         run: |
