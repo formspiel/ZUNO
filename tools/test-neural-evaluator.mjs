@@ -127,6 +127,17 @@ test("skips WebGPU when unavailable and propagates CPU initialization errors", a
   }), /memory exhausted/);
 });
 
+test("normalizes explicit device and generation limits", () => {
+  assertPlainResult(
+    evaluator.normalizeLoadOptions({ devicePreference: "wasm", maxNewTokens: 96 }),
+    { devicePreference: "wasm", maxNewTokens: 96 }
+  );
+  assertPlainResult(
+    evaluator.normalizeLoadOptions({ devicePreference: "unknown", maxNewTokens: 4096 }),
+    { devicePreference: "auto", maxNewTokens: 64 }
+  );
+});
+
 test("creates the worker only when a model request is made", async () => {
   const workers = [];
   class FakeWorker {
@@ -158,12 +169,100 @@ test("creates the worker only when a model request is made", async () => {
   const client = evaluator.createWorkerClient("js/neural-model-worker.js", FakeWorker);
   assert.equal(workers.length, 0);
   const progress = [];
-  const loaded = await client.load(message => progress.push(message.message));
+  const loaded = await client.load({ devicePreference: "wasm" },
+    message => progress.push(message.message));
   assert.equal(loaded.device, "wasm");
   assert.equal(workers.length, 1);
   assert.equal(workers[0].options.type, "module");
   assert.deepEqual(progress, ["Loading"]);
 
-  const checked = await client.evaluate("avoid", "to avoid", "avoid");
+  const checked = await client.evaluate("avoid".repeat(50), "to avoid", "avoid");
   assert.equal(checked.status, "correct");
+  assert.equal(workers[0].messages[1].maxNewTokens, 64);
+  assert.equal(workers[0].messages[1].answer.length, 200);
+});
+
+test("coalesces concurrent model loads and forwards progress to each caller", async () => {
+  let resolveLoad;
+  const workers = [];
+  class DeferredWorker {
+    constructor() {
+      workers.push(this);
+    }
+    postMessage(message) {
+      this.message = message;
+      resolveLoad = () => this.onmessage({
+        data: { id: message.id, type: "ready", device: "wasm" }
+      });
+    }
+    terminate() {}
+  }
+
+  const client = evaluator.createWorkerClient("worker.js", DeferredWorker);
+  const progressA = [];
+  const progressB = [];
+  const first = client.load({ devicePreference: "wasm" }, value => progressA.push(value));
+  const second = client.load({ devicePreference: "auto" }, value => progressB.push(value));
+  assert.equal(first, second);
+  assert.equal(workers.length, 1);
+  assert.equal(workers[0].message.devicePreference, "wasm");
+
+  workers[0].onmessage({
+    data: { id: workers[0].message.id, type: "progress", message: "Download" }
+  });
+  resolveLoad();
+  await Promise.all([first, second]);
+  assert.equal(progressA.length, 1);
+  assert.equal(progressB.length, 1);
+});
+
+test("cancel terminates the worker and rejects the active load", async () => {
+  let terminated = 0;
+  let loadMessage;
+  class CancellableWorker {
+    postMessage(message) {
+      loadMessage = message;
+    }
+    terminate() {
+      terminated += 1;
+    }
+  }
+
+  const client = evaluator.createWorkerClient("worker.js", CancellableWorker);
+  const pending = client.load();
+  client.cancel();
+  await assert.rejects(pending, /abgebrochen/);
+  assert.equal(terminated, 1);
+});
+
+test("does not automatically retry a failed model load", async () => {
+  let loadRequests = 0;
+  let workersStarted = 0;
+  let workersTerminated = 0;
+  class FailingWorker {
+    constructor() {
+      workersStarted += 1;
+    }
+    postMessage(message) {
+      if (message.type !== "load") return;
+      loadRequests += 1;
+      queueMicrotask(() => this.onmessage({
+        data: {
+          id: message.id,
+          type: "error",
+          code: "network",
+          message: "Download failed."
+        }
+      }));
+    }
+    terminate() {
+      workersTerminated += 1;
+    }
+  }
+
+  const client = evaluator.createWorkerClient("worker.js", FailingWorker);
+  await assert.rejects(client.load(), /Download failed/);
+  assert.equal(loadRequests, 1);
+  assert.equal(workersStarted, 1);
+  assert.equal(workersTerminated, 1);
 });

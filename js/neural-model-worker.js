@@ -7,12 +7,19 @@ import {
 
 const MODEL_ID = "onnx-community/Qwen3-0.6B-ONNX";
 const MODEL_REVISION = "79346d370dfae34801d26993fda9ae2372900fd0";
+const MODEL_LIMITS = Object.freeze({
+  maxAnswerChars: 200,
+  maxQuestionChars: 200,
+  maxGenerationTokens: 96,
+  defaultGenerationTokens: 64
+});
 const evaluator = self.ZUNONeuralEvaluator;
 
 let tokenizer;
 let model;
 let backend;
 let loadPromise;
+let inferenceBusy = false;
 
 env.allowRemoteModels = true;
 env.useBrowserCache = typeof caches !== "undefined";
@@ -47,7 +54,7 @@ function supportsWebGPU() {
   );
 }
 
-async function loadModel(id) {
+async function loadModel(id, preference) {
   if (model) return { device: backend };
   if (loadPromise) return loadPromise;
 
@@ -61,6 +68,7 @@ async function loadModel(id) {
     progress(id, "Prüfe WebGPU-Unterstützung …");
     const loaded = await evaluator.loadWithBackendFallback({
       async supportsWebGPU() {
+        if (preference === "wasm") return false;
         if (!supportsWebGPU()) return false;
         try {
           return Boolean(await self.navigator.gpu.requestAdapter());
@@ -78,19 +86,6 @@ async function loadModel(id) {
           device,
           progress_callback: event => modelProgress(id, event)
         });
-        try {
-          progress(id, "Prüfe Modell und Speicher mit einem kurzen lokalen Test …");
-          await candidate.generate({
-            ...tokenizer("ZUNO"),
-            do_sample: false,
-            max_new_tokens: 1
-          });
-        } catch (error) {
-          if (typeof candidate.dispose === "function") {
-            await candidate.dispose();
-          }
-          throw error;
-        }
         return candidate;
       },
       onFallback(error) {
@@ -109,13 +104,32 @@ async function loadModel(id) {
   try {
     return await loadPromise;
   } catch (error) {
-    tokenizer = undefined;
-    model = undefined;
-    backend = undefined;
+    await disposeModel().catch(() => {});
     throw error;
   } finally {
     loadPromise = undefined;
   }
+}
+
+async function disposeResource(resource) {
+  if (!resource) return;
+  if (typeof resource.dispose === "function") {
+    await resource.dispose();
+  } else if (typeof resource.destroy === "function") {
+    await resource.destroy();
+  }
+}
+
+async function disposeModel() {
+  const previousModel = model;
+  const previousTokenizer = tokenizer;
+  model = undefined;
+  tokenizer = undefined;
+  backend = undefined;
+  await Promise.all([
+    disposeResource(previousModel),
+    disposeResource(previousTokenizer)
+  ]);
 }
 
 function classifyError(error) {
@@ -153,9 +167,21 @@ async function evaluate(id, request) {
   if (!model || !tokenizer) {
     throw new Error("Das lokale Modell wurde noch nicht geladen.");
   }
-  const answer = String(request.answer || "").slice(0, 200);
-  const expected = String(request.expected || "").slice(0, 200);
-  const question = String(request.question || "").slice(0, 200);
+  if (inferenceBusy) {
+    throw new Error("Es läuft bereits eine lokale Prüfung. Bitte warte auf das Ergebnis.");
+  }
+  inferenceBusy = true;
+  try {
+    return await evaluateOnce(id, request);
+  } finally {
+    inferenceBusy = false;
+  }
+}
+
+async function evaluateOnce(id, request) {
+  const answer = String(request.answer || "").slice(0, MODEL_LIMITS.maxAnswerChars);
+  const expected = String(request.expected || "").slice(0, MODEL_LIMITS.maxAnswerChars);
+  const question = String(request.question || "").slice(0, MODEL_LIMITS.maxQuestionChars);
   if (!answer.trim() || !expected.trim()) {
     throw new Error("Antwort oder Musterlösung fehlt.");
   }
@@ -185,7 +211,13 @@ async function evaluate(id, request) {
   const output = await model.generate({
     ...inputs,
     do_sample: false,
-    max_new_tokens: 112
+    max_new_tokens: Math.max(
+      1,
+      Math.min(
+        Number(request.maxNewTokens) || MODEL_LIMITS.defaultGenerationTokens,
+        MODEL_LIMITS.maxGenerationTokens
+      )
+    )
   });
   return evaluator.parseModelOutput(
     extractText(output, inputs.input_ids.dims[1])
@@ -198,11 +230,17 @@ self.addEventListener("message", async event => {
 
   try {
     if (request.type === "load") {
-      const result = await loadModel(id);
+      const preference = request.devicePreference === "wasm"
+        ? "wasm"
+        : "auto";
+      const result = await loadModel(id, preference);
       self.postMessage({ id, type: "ready", device: result.device });
     } else if (request.type === "evaluate") {
       const result = await evaluate(id, request);
       self.postMessage({ id, type: "result", result });
+    } else if (request.type === "dispose") {
+      await disposeModel();
+      self.postMessage({ id, type: "disposed" });
     } else {
       throw new Error("Unbekannter Modellauftrag.");
     }

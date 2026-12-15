@@ -88,12 +88,31 @@
               <p>Qwen3 0.6B prüft Bedeutungen direkt auf deinem Gerät. Beim ersten Laden werden mehrere hundert MB vom Hugging Face Hub geladen. Antworten werden nicht übertragen; das Modell trainiert keine neuen Gewichte. Kleine Modelle können Bedeutungen gelegentlich falsch einstufen.</p>
             </div>
             <button id="neuralModelLoadButton" class="secondary-btn neural-model-load" type="button">Lokales Modell laden</button>
+            <button id="neuralModelCancelButton" class="secondary-btn neural-model-cancel" type="button" hidden>Ladevorgang abbrechen</button>
+            <div class="neural-model-options">
+              <div>
+                <label for="neuralModelDevice">Ausführung</label>
+                <select id="neuralModelDevice">
+                  <option value="auto" selected>Automatisch: WebGPU, sonst WASM</option>
+                  <option value="wasm">WASM/CPU bevorzugen</option>
+                </select>
+              </div>
+              <div>
+                <label for="neuralMaxTokens">Antwortlimit</label>
+                <select id="neuralMaxTokens">
+                  <option value="32">32 Tokens</option>
+                  <option value="64" selected>64 Tokens</option>
+                  <option value="96">96 Tokens</option>
+                </select>
+              </div>
+            </div>
             <label class="neural-model-toggle" for="neuralModelEnabled">
               <input id="neuralModelEnabled" type="checkbox" disabled />
               Semantische Prüfung für Englisch verwenden
             </label>
             <progress id="neuralModelProgress" class="neural-model-progress" max="100" value="0" hidden></progress>
-            <p id="neuralModelStatus" class="neural-model-status" role="status" aria-live="polite">Noch nicht geladen. Ohne Modell bleibt der bisherige exakte Wortvergleich aktiv.</p>
+            <p id="neuralModelStatus" class="neural-model-status" role="status" aria-live="polite">Noch nicht geladen. Der Download startet nur nach deiner Auswahl. Ohne Modell bleibt der bisherige exakte Wortvergleich aktiv.</p>
+            <p class="neural-model-caveat">Das Modell benötigt viel Speicher. Verfügbaren Gerätespeicher kann die Seite nicht zuverlässig messen; auch ein erfolgreicher Start garantiert nicht, dass die Inferenz auf jedem Gerät gelingt.</p>
           </section>
           <p id="neuralAvailability" class="neural-availability" aria-live="polite">Lerninhalte werden geladen …</p>
           <button id="neuralStartButton" class="primary-btn neural-start" type="submit" disabled>

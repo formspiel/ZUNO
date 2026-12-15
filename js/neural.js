@@ -22,6 +22,9 @@
     start: $("neuralStartButton"),
     startLabel: $("neuralStartLabel"),
     modelLoad: $("neuralModelLoadButton"),
+    modelCancel: $("neuralModelCancelButton"),
+    modelDevice: $("neuralModelDevice"),
+    maxTokens: $("neuralMaxTokens"),
     modelEnabled: $("neuralModelEnabled"),
     modelProgress: $("neuralModelProgress"),
     modelStatus: $("neuralModelStatus"),
@@ -67,6 +70,8 @@
     ? evaluator.createWorkerClient("js/neural-model-worker.js")
     : null;
   let modelReady = false;
+  let modelBusy = false;
+  let modelLoadAttempt = 0;
 
   function showNotice(message, kind) {
     elements.notice.textContent = message;
@@ -522,27 +527,47 @@
   }
 
   async function loadLocalModel() {
+    if (modelBusy || modelReady) return;
     if (!modelClient) {
       setModelStatus("Der lokale Modell-Client konnte nicht geladen werden. Die exakte Prüfung funktioniert weiter.", "error");
       return;
     }
 
+    const attempt = ++modelLoadAttempt;
+    modelBusy = true;
     elements.modelLoad.disabled = true;
+    elements.modelCancel.hidden = false;
+    elements.modelCancel.disabled = false;
+    elements.modelDevice.disabled = true;
+    elements.maxTokens.disabled = true;
     elements.modelLoad.textContent = "Modell wird geladen …";
     elements.modelProgress.hidden = false;
     elements.modelProgress.removeAttribute("value");
     setModelStatus("Lade Transformers.js und das Modell direkt in diesen Browser …", "loading");
 
     try {
-      const loaded = await modelClient.load(message => {
+      const loaded = await modelClient.load({
+        devicePreference: elements.modelDevice.value
+      }, message => {
         if (message.percent !== null && message.percent !== undefined) {
           elements.modelProgress.value = message.percent;
+          setModelStatus(
+            (message.message || "Modell wird geladen …") +
+              (message.file ? " " + message.file : "") +
+              " " + message.percent + "%",
+            "loading"
+          );
         } else {
           elements.modelProgress.removeAttribute("value");
+          setModelStatus(message.message || "Modell wird geladen …", "loading");
         }
-        setModelStatus(message.message || "Modell wird geladen …", "loading");
       });
+      if (attempt !== modelLoadAttempt) return;
       modelReady = true;
+      modelBusy = false;
+      elements.modelCancel.hidden = true;
+      elements.modelDevice.disabled = false;
+      elements.maxTokens.disabled = false;
       elements.modelEnabled.disabled = false;
       elements.modelEnabled.checked = true;
       elements.modelProgress.hidden = true;
@@ -554,7 +579,13 @@
         "ready"
       );
     } catch (error) {
+      if (attempt !== modelLoadAttempt) return;
+      modelBusy = false;
+      modelClient.terminate();
       elements.modelProgress.hidden = true;
+      elements.modelCancel.hidden = true;
+      elements.modelDevice.disabled = false;
+      elements.maxTokens.disabled = false;
       elements.modelLoad.disabled = false;
       elements.modelLoad.textContent = "Erneut versuchen";
       elements.modelEnabled.checked = false;
@@ -568,6 +599,26 @@
       );
       console.warn("ZUNO Neural: local Qwen3 model could not be loaded.", error);
     }
+  }
+
+  function cancelModelLoad() {
+    if (!modelBusy) return;
+    modelLoadAttempt += 1;
+    modelBusy = false;
+    modelReady = false;
+    if (modelClient) modelClient.cancel();
+    elements.modelProgress.hidden = true;
+    elements.modelEnabled.checked = false;
+    elements.modelEnabled.disabled = true;
+    elements.modelCancel.hidden = true;
+    elements.modelDevice.disabled = false;
+    elements.maxTokens.disabled = false;
+    elements.modelLoad.disabled = false;
+    elements.modelLoad.textContent = "Lokales Modell laden";
+    setModelStatus(
+      "Ladevorgang abgebrochen. Der Worker wurde beendet. Ein neuer Versuch startet nur, wenn du erneut auf „Lokales Modell laden“ drückst.",
+      "info"
+    );
   }
 
   async function submitAnswer(event, skipped) {
@@ -603,7 +654,8 @@
         modelClient,
         submittedAnswer,
         target,
-        word.word
+        word.word,
+        { maxNewTokens: Number(elements.maxTokens.value) }
       );
     } else {
       const correct = normalizeAnswer(submittedAnswer) === normalizeAnswer(target);
@@ -625,6 +677,7 @@
     progressByWord = updated.progress;
     if (result.source === "fallback") {
       modelReady = false;
+      modelClient.terminate();
       elements.modelEnabled.checked = false;
       elements.modelEnabled.disabled = true;
       elements.modelLoad.disabled = false;
@@ -769,6 +822,7 @@
 
     elements.setupForm.addEventListener("submit", startRound);
     elements.modelLoad.addEventListener("click", loadLocalModel);
+    elements.modelCancel.addEventListener("click", cancelModelLoad);
     elements.language.addEventListener("change", updateOverview);
     elements.level.addEventListener("change", updateOverview);
     elements.goal.addEventListener("change", updateOverview);

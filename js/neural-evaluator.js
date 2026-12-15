@@ -6,6 +6,8 @@
   const GERMAN_MARKERS =
     /\b(antwort|bedeutung|bedeutet|gemeint|passt|teilweise|richtig|falsch|vollständig|genau|fehlt|anders|übersetzung|sinngemäß|ja|nein|nicht)\b/i;
   const MAX_EXPLANATION_LENGTH = 240;
+  const MAX_ANSWER_LENGTH = 200;
+  const MAX_GENERATION_TOKENS = 96;
 
   function normalizeAnswer(value) {
     return String(value || "")
@@ -110,12 +112,23 @@
     };
   }
 
+  function normalizeLoadOptions(options) {
+    const settings = options || {};
+    return {
+      devicePreference: settings.devicePreference === "wasm" ? "wasm" : "auto",
+      maxNewTokens: [32, 64, 96].includes(Number(settings.maxNewTokens))
+        ? Number(settings.maxNewTokens)
+        : 64
+    };
+  }
+
   function createWorkerClient(workerUrl, WorkerConstructor) {
     const WorkerType = WorkerConstructor ||
       (typeof Worker === "function" ? Worker : null);
     let worker = null;
     let nextId = 0;
     const pending = new Map();
+    let activeLoad = null;
 
     function rejectPending(error) {
       pending.forEach(item => item.reject(error));
@@ -126,6 +139,7 @@
       if (worker) worker.terminate();
       worker = null;
       if (error) rejectPending(error);
+      activeLoad = null;
     }
 
     function getWorker() {
@@ -146,7 +160,14 @@
         }
         pending.delete(message.id);
         if (message.type === "error") {
-          request.reject(new Error(message.message || "Das lokale Modell ist nicht verfügbar."));
+          const error = new Error(
+            message.message || "Das lokale Modell ist nicht verfügbar."
+          );
+          error.code = message.code || "runtime";
+          request.reject(error);
+          if (request.type === "load" || request.type === "evaluate") {
+            stopWorker(error);
+          }
         } else if (message.type === "ready") {
           request.resolve({ device: message.device });
         } else if (message.type === "result") {
@@ -179,21 +200,45 @@
         }
 
         const id = ++nextId;
-        pending.set(id, { resolve, reject, onProgress });
-        currentWorker.postMessage(Object.assign({ id, type }, payload || {}));
+        pending.set(id, { resolve, reject, onProgress, type });
+        try {
+          currentWorker.postMessage(Object.assign({ id, type }, payload || {}));
+        } catch (error) {
+          pending.delete(id);
+          reject(error);
+        }
       });
     }
 
     return Object.freeze({
-      load(onProgress) {
-        return request("load", null, onProgress);
+      load(options, onProgress) {
+        const settings = normalizeLoadOptions(options);
+        if (activeLoad) {
+          if (onProgress) activeLoad.listeners.add(onProgress);
+          return activeLoad.promise;
+        }
+        const listeners = new Set(onProgress ? [onProgress] : []);
+        const progressCallback = message => {
+          listeners.forEach(listener => listener(message));
+        };
+        const promise = request("load", settings, progressCallback)
+          .finally(() => {
+            if (activeLoad && activeLoad.promise === promise) activeLoad = null;
+          });
+        activeLoad = { promise, listeners };
+        return promise;
       },
-      evaluate(answer, expected, question) {
+      evaluate(answer, expected, question, options) {
+        const settings = normalizeLoadOptions(options);
         return request("evaluate", {
-          answer: String(answer || "").slice(0, 200),
-          expected: String(expected || "").slice(0, 200),
-          question: String(question || "").slice(0, 200)
+          answer: String(answer || "").slice(0, MAX_ANSWER_LENGTH),
+          expected: String(expected || "").slice(0, MAX_ANSWER_LENGTH),
+          question: String(question || "").slice(0, MAX_ANSWER_LENGTH),
+          maxNewTokens: Math.min(settings.maxNewTokens, MAX_GENERATION_TOKENS)
         });
+      },
+      cancel() {
+        stopWorker(new Error("Der Modell-Ladevorgang wurde abgebrochen."));
       },
       terminate() {
         stopWorker(new Error("Die lokale Modellprüfung wurde beendet."));
@@ -201,7 +246,7 @@
     });
   }
 
-  async function evaluateWithFallback(client, answer, expected, question) {
+  async function evaluateWithFallback(client, answer, expected, question, options) {
     if (isExactMatch(answer, expected)) {
       return Object.assign(exactResult(answer, expected), { source: "exact" });
     }
@@ -211,7 +256,7 @@
         throw new Error("Das lokale Modell ist nicht geladen.");
       }
       return Object.assign(
-        validateResult(await client.evaluate(answer, expected, question)),
+        validateResult(await client.evaluate(answer, expected, question, options)),
         { source: "model" }
       );
     } catch (error) {
@@ -231,6 +276,7 @@
     validateResult,
     parseModelOutput,
     loadWithBackendFallback,
+    normalizeLoadOptions,
     exactResult,
     createWorkerClient,
     evaluateWithFallback
