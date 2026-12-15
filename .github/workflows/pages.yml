@@ -9,7 +9,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, zuno-neural]
+    branches: [main, zuno-neural, 'fix/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -54,8 +54,8 @@ jobs:
         run: node tools/check-examples.mjs --list
 
   deploy:
-    # In PRs und Forks nicht veröffentlichen; nur die Validierung ausführen.
-    if: ${{ !github.event.repository.fork && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    # Nur die vorgesehenen Veröffentlichungsbranches dürfen live deployen.
+    if: ${{ !github.event.repository.fork && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/zuno-neural') }}
     needs: validate
     runs-on: ubuntu-latest
     permissions:
