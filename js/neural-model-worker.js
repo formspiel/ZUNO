@@ -85,7 +85,7 @@ function diagnosticFor(error, stage, device) {
   };
 }
 
-async function loadModel(id, preference) {
+async function loadModel(id, preference, preferWasm) {
   if (model) return { device: backend };
   if (loadPromise) return loadPromise;
 
@@ -100,6 +100,7 @@ async function loadModel(id, preference) {
 
     const loaded = await evaluator.loadSelectedBackend({
       devicePreference: preference,
+      preferWasm: preference === "auto" && preferWasm,
       async supportsWebGPU() {
         return supportsWebGPU() &&
           Boolean(await self.navigator.gpu.requestAdapter());
@@ -288,7 +289,7 @@ self.addEventListener("message", async event => {
       const preference = request.devicePreference === "wasm"
         ? "wasm"
         : "auto";
-      const result = await loadModel(id, preference);
+      const result = await loadModel(id, preference, request.preferWasm === true);
       self.postMessage({ id, type: "ready", device: result.device });
     } else if (request.type === "evaluate") {
       const result = await evaluate(id, request);

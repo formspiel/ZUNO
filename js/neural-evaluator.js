@@ -94,7 +94,7 @@
 
   async function selectInitialBackend(options) {
     const settings = options || {};
-    if (settings.devicePreference === "wasm") {
+    if (settings.devicePreference === "wasm" || settings.preferWasm === true) {
       return { device: "wasm", dtype: "q4" };
     }
 
@@ -108,6 +108,12 @@
     return supportsWebGPU
       ? { device: "webgpu", dtype: "q4f16" }
       : { device: "wasm", dtype: "q4" };
+  }
+
+  function isAppleTouchDevice(navigatorLike) {
+    const nav = navigatorLike || {};
+    return /iPad|iPhone|iPod/i.test(String(nav.userAgent || "")) ||
+      (nav.platform === "MacIntel" && Number(nav.maxTouchPoints) > 1);
   }
 
   async function loadSelectedBackend(options) {
@@ -128,8 +134,11 @@
 
   function normalizeLoadOptions(options) {
     const settings = options || {};
+    const devicePreference = settings.devicePreference === "wasm" ? "wasm" : "auto";
     return {
-      devicePreference: settings.devicePreference === "wasm" ? "wasm" : "auto",
+      devicePreference,
+      preferWasm: settings.preferWasm === true ||
+        (devicePreference === "auto" && isAppleTouchDevice(globalThis.navigator)),
       maxNewTokens: [32, 64, 96].includes(Number(settings.maxNewTokens))
         ? Number(settings.maxNewTokens)
         : 64
@@ -326,6 +335,7 @@
     validateResult,
     parseModelOutput,
     selectInitialBackend,
+    isAppleTouchDevice,
     loadSelectedBackend,
     normalizeLoadOptions,
     exactResult,

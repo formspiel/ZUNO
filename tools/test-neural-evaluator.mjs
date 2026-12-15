@@ -119,6 +119,33 @@ test("selects WebGPU when available and WASM when unavailable or explicitly pref
   assertPlainResult(adapterError, { device: "wasm", dtype: "q4" });
 });
 
+test("prefers WASM on iPadOS and touch-enabled iPad desktop mode", async () => {
+  assert.equal(evaluator.isAppleTouchDevice({
+    userAgent: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)",
+    platform: "iPad",
+    maxTouchPoints: 5
+  }), true);
+  assert.equal(evaluator.isAppleTouchDevice({
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)",
+    platform: "MacIntel",
+    maxTouchPoints: 5
+  }), true);
+  assert.equal(evaluator.isAppleTouchDevice({
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)",
+    platform: "MacIntel",
+    maxTouchPoints: 1
+  }), false);
+
+  const selected = await evaluator.selectInitialBackend({
+    devicePreference: "auto",
+    preferWasm: true,
+    async supportsWebGPU() {
+      assert.fail("Touch Apple devices must not probe WebGPU in automatic mode");
+    }
+  });
+  assertPlainResult(selected, { device: "wasm", dtype: "q4" });
+});
+
 test("does not switch backend after WebGPU initialization fails", async () => {
   const attempts = [];
   await assert.rejects(() => evaluator.loadSelectedBackend({
@@ -136,12 +163,42 @@ test("does not switch backend after WebGPU initialization fails", async () => {
 test("normalizes explicit device and generation limits", () => {
   assertPlainResult(
     evaluator.normalizeLoadOptions({ devicePreference: "wasm", maxNewTokens: 96 }),
-    { devicePreference: "wasm", maxNewTokens: 96 }
+    { devicePreference: "wasm", preferWasm: false, maxNewTokens: 96 }
   );
   assertPlainResult(
     evaluator.normalizeLoadOptions({ devicePreference: "unknown", maxNewTokens: 4096 }),
-    { devicePreference: "auto", maxNewTokens: 64 }
+    { devicePreference: "auto", preferWasm: false, maxNewTokens: 64 }
   );
+});
+
+test("passes iPadOS desktop-mode backend preference from the page to the worker", () => {
+  const sentMessages = [];
+  const originalNavigator = sandbox.navigator;
+  sandbox.navigator = {
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)",
+    platform: "MacIntel",
+    maxTouchPoints: 5
+  };
+  class RecordingWorker {
+    constructor() {}
+    postMessage(message) { sentMessages.push(message); }
+    terminate() {}
+  }
+
+  const client = evaluator.createWorkerClient("worker.js", RecordingWorker);
+  const loadPromise = client.load().catch(error => error);
+  assertPlainResult(sentMessages[0], {
+    id: 1,
+    type: "load",
+    devicePreference: "auto",
+    preferWasm: true,
+    maxNewTokens: 64
+  });
+  client.cancel();
+  return loadPromise.then(() => {
+    if (originalNavigator === undefined) delete sandbox.navigator;
+    else sandbox.navigator = originalNavigator;
+  });
 });
 
 test("creates the worker only when a model request is made", async () => {

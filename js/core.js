@@ -659,7 +659,62 @@ function showSemanticReviewProgress() {
   return message;
 }
 
-async function runSemanticReview(answer, word) {
+function showSemanticReviewFailure(answer, word, error) {
+  const feedback = document.getElementById('feedbackArea');
+  feedback.innerHTML = '';
+
+  const message = document.createElement('div');
+  message.className = 'feedback bad';
+  message.textContent =
+    'Die lokale KI konnte die Antwort nicht prüfen. Deine Antwort wird noch nicht gewertet.';
+  feedback.appendChild(message);
+
+  const diagnostic = error && error.diagnostic ? error.diagnostic : {};
+  const stage = String(diagnostic.stage || error && error.stage || 'unbekannt').slice(0, 40);
+  const backend = String(diagnostic.backend || error && error.backend || '').slice(0, 20);
+  const detail = document.createElement('p');
+  detail.className = 'small';
+  detail.textContent = [
+    `Phase: ${stage}`,
+    backend ? `Ausführung: ${backend}` : '',
+    diagnostic.message ? `Fehler: ${String(diagnostic.message).slice(0, 300)}` : ''
+  ].filter(Boolean).join(' · ');
+  feedback.appendChild(detail);
+
+  const actions = document.createElement('div');
+  actions.className = 'zuno-semantic-actions';
+
+  if (backend.toLowerCase() === 'webgpu') {
+    const retryButton = document.createElement('button');
+    retryButton.type = 'button';
+    retryButton.className = 'secondary-btn';
+    retryButton.textContent = 'WASM/CPU ausdrücklich versuchen';
+    retryButton.addEventListener('click', () => {
+      retryButton.disabled = true;
+      fallbackButton.disabled = true;
+      showSemanticReviewProgress();
+      runSemanticReview(answer, word, 'wasm');
+    });
+    actions.appendChild(retryButton);
+  }
+
+  const fallbackButton = document.createElement('button');
+  fallbackButton.type = 'button';
+  fallbackButton.className = 'secondary-btn';
+  fallbackButton.textContent = 'Ohne KI fortfahren';
+  fallbackButton.addEventListener('click', () => {
+    settleAnswer(answer, word, false, {
+      status: 'incorrect',
+      explanation:
+        'Die lokale KI war nicht verfügbar. Es zählt die gespeicherte exakte Lösung.',
+      source: 'fallback'
+    });
+  });
+  actions.appendChild(fallbackButton);
+  feedback.appendChild(actions);
+}
+
+async function runSemanticReview(answer, word, devicePreference = 'auto') {
   const message = document.querySelector('#feedbackArea [role="status"]') ||
     showSemanticReviewProgress();
   try {
@@ -675,7 +730,8 @@ async function runSemanticReview(answer, word) {
           ? ` (${Math.round(progress.percent)}%)`
           : "";
         if (label) message.textContent = `${label}${percent}`;
-      }
+      },
+      devicePreference
     );
     settleAnswer(answer, word, result.status === 'correct', result);
   } catch (error) {
@@ -693,12 +749,7 @@ async function runSemanticReview(answer, word) {
         backend: String(error && error.backend || "").slice(0, 20)
       });
     }
-    settleAnswer(answer, word, false, {
-      status: 'incorrect',
-      explanation:
-        'Die lokale KI konnte nicht prüfen. Die gespeicherten exakten Lösungen bleiben maßgeblich.',
-      source: 'fallback'
-    });
+    showSemanticReviewFailure(answer, word, error);
   }
 }
 

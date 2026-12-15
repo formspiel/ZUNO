@@ -6,14 +6,16 @@ const calls = {
   clients: 0,
   loads: 0,
   evaluations: 0,
-  cancellations: 0
+  cancellations: 0,
+  devicePreferences: []
 };
 
 const fakeClient = {
-  async load(_options, onProgress) {
+  async load(options, onProgress) {
     calls.loads += 1;
+    calls.devicePreferences.push(options.devicePreference);
     onProgress?.({ message: "Modell bereit.", stage: "ready" });
-    return { device: "wasm" };
+    return { device: options.devicePreference === "wasm" ? "wasm" : "webgpu" };
   },
   async evaluate(answer, expected, question) {
     calls.evaluations += 1;
@@ -87,10 +89,22 @@ assert.equal(calls.clients, 1);
 assert.equal(calls.loads, 1);
 assert.equal(calls.evaluations, 1);
 assert.equal(progress[0].stage, "ready");
+assert.deepEqual(calls.devicePreferences, ["auto"]);
 
 ai.cancelSemanticReview();
 assert.equal(calls.cancellations, 1);
 assert.equal(ai.isSemanticModelReady(), false);
 assert.equal(calls.loads, 1, "Cancellation must not trigger an automatic retry");
+
+await ai.reviewWithLocalModel(
+  "rennen",
+  word,
+  "input",
+  undefined,
+  "wasm"
+);
+assert.equal(calls.loads, 2, "A separate explicit request can select WASM");
+assert.deepEqual(calls.devicePreferences, ["auto", "wasm"]);
+ai.cancelSemanticReview();
 
 console.log("ZUNO AI local semantic integration tests passed (stubbed worker; no model download or inference).");
