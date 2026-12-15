@@ -128,7 +128,7 @@ const { inventories, duplicateReport, hashes } = buildDataInventories({
 
 /* LocalStorage keys: every key the baseline lists must still be used by
    the app, and the app must not use keys the baseline does not know. */
-const appSource = ["index.html", ...scriptOrder].map(read).join("\n");
+const appSource = ["index.html", ...scriptOrder, "js/neural.js"].map(read).join("\n");
 const listedKeys = inventories.localStorage.map(entry => entry.key);
 
 for (const key of listedKeys) {

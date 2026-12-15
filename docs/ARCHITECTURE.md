@@ -34,11 +34,19 @@ js/version.js           version shown in the footer (placeholder; written on dep
 
 assets/mascot/          mascot: welcome, study, celebrate, think, sleep, thumbs-up
 assets/icons/           app icon (app-icon.png is the full-size original, not loaded)
+zuno-neural.html        local adaptive vocabulary practice and optional Qwen3
+css/neural.css          Neural page layout and responsive styles
+js/neural-engine.js     versioned progress, adaptive scheduling, diagnostics
+js/neural-evaluator.js  isolated result validation and lazy model-worker client
+js/neural-model-worker.js Qwen3 inference worker (Transformers.js, WebGPU/WASM)
+js/neural.js            Neural page controller and local progress persistence
 
 baseline/               data-integrity check (see baseline/README.md)
 tools/import-vocab.mjs  imports vocabulary JSON from the OCR prompt into data/fr-units.js
 tools/check-examples.mjs checks every word: real example sentence, word highlighted,
                         German sentence, all spellings of the answer accepted
+tools/test-neural-engine.mjs tests migration, scheduling and weakness detection
+tools/test-neural-evaluator.mjs tests semantic result validation and fallbacks
 docs/                   documentation; docs/prompts/ has the prompt for reading vocabulary from book photos
 .github/                deploy workflow and its scripts
 ```
@@ -98,7 +106,7 @@ After changing data, run the data check (see `baseline/README.md`) with
    and reports words without a real example sentence or highlight
    (`tools/check-examples.mjs`, does not stop the deploy),
 2. copies `index.html`, `sw.js`, `css/`, `data/`, `js/` and `assets/`
-   (without the full-size icon) into the site,
+   (without the full-size icon), plus `zuno-neural.html`, into the site,
 3. writes the build number, date and commit into `js/version.js` and a
    per-version cache name into `sw.js`
    (`.github/scripts/write-version.mjs`).
@@ -117,6 +125,80 @@ service worker.
 
 Shared synonym suggestions (Supabase) need a connection; offline the app
 uses the built-in answer lists only.
+
+## ZUNO Neural
+
+`zuno-neural.html` is a local adaptive vocabulary system. Its adaptive
+schedule, progress, and dashboard remain algorithmic and work without an AI
+model. The optional English semantic evaluator is isolated in
+`js/neural-evaluator.js` and `js/neural-model-worker.js`; it does not change
+the adaptive engine or the existing `zuno_neural_progress_v1` storage format.
+
+The Qwen3 0.6B model is loaded only after the learner requests it. The module
+uses the pinned `@huggingface/transformers` 3.8.0 runtime and model revision
+`79346d370dfae34801d26993fda9ae2372900fd0` from
+`onnx-community/Qwen3-0.6B-ONNX`. The model's `q4f16` ONNX variant is attempted
+on WebGPU (`onnx/model_q4f16.onnx`); unsupported or failed WebGPU
+initialization falls back to `onnx/model_q4.onnx` on WASM. The pinned revision's
+reported file manifest also includes `config.json`, `generation_config.json`,
+`tokenizer.json` and `tokenizer_config.json`. Transformers.js browser caching is enabled where the
+Cache API is available. Model assets and the runtime module are fetched by the
+browser from jsDelivr and Hugging Face; there is no inference server and
+answer text is not sent to either host. Cached resources may remain available
+offline depending on browser storage and cache eviction. The first model
+download is several hundred MB and low-memory devices may not be able to run
+it, so normal exact-match practice remains available at all times.
+
+The worker requests only a constrained JSON result with `status` and German
+`explanation`. The main thread validates the exact shape, status enum,
+explanation length, and a German-language marker before using it. Invalid or
+failed model output falls back to exact normalized matching. A
+`partially_correct` result is shown to the learner but is recorded as not
+fully correct by the existing binary adaptive schedule; no user feedback
+trains model weights. Run `node tools/test-neural-evaluator.mjs` for the
+result-validation, backend fallback, and worker-client tests.
+
+The Neural route's Content Security Policy permits only the pinned runtime
+CDN and Hugging Face model-file hosts needed by this worker. Add the page,
+client, and worker to `sw.js` and validate JavaScript worker imports through
+`.github/scripts/check-site.mjs` when changing its assets.
+
+### Current Neural data model
+
+- Vocabulary is read from `window.ZUNO_DATA.en.general` and
+  `window.ZUNO_DATA.fr.general`. Each newline-delimited row is
+  `word|German translation|level`; the stable card ID is the language plus
+  that row's zero-based position (for example, `en-0`).
+- The current localStorage key is `zuno_neural_progress_v1`. Its legacy JSON
+  shape is `{ "cards": { "<cardId>": { "attempts", "correct", "streak",
+  "dueAt" } } }`. `dueAt` is a Unix timestamp in milliseconds. There is no
+  stored response time, review timestamp, answer history, or session history
+  in this shape.
+- An active round exists only in memory as `{ words, index, correct,
+  direction }`; it is not recoverable after closing the page.
+
+### Neural progress migration
+
+The adaptive engine migrates the existing key in place to schema version 2.
+It keeps every valid legacy counter and `dueAt` unchanged, adds a conservative
+mastery estimate from the available accuracy/streak, and initializes adaptive
+ease and interval fields. It does **not** invent response times, review dates,
+or historic answer events: those start empty and are learned from new reviews.
+Malformed records are skipped; invalid top-level JSON remains untouched and
+uses the app's memory-only fallback. The migration is written only after the
+new document has been constructed successfully.
+
+Version 2 keeps per-word counters, current streak, mastery, adaptive ease and
+interval, last review time, and actual answer events (`correct`,
+`responseMs`, `reviewedAt`). Completed rounds are stored separately with
+language, level, score, duration, and word IDs. Per-word event history is
+bounded to the latest 20 answers, completed rounds to 90, and recently used
+word IDs to 30, keeping local storage bounded while retaining useful trends.
+Run `node tools/test-neural-engine.mjs` to exercise the engine without a
+browser or external packages.
+The general vocabulary data has language and level fields but no semantic
+topic tags, so topic diagnostics group performance by language and level
+rather than claiming a narrower subject category.
 
 ## Answer checking
 

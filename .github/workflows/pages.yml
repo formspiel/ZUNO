@@ -36,6 +36,12 @@ jobs:
       - name: Check files
         run: node .github/scripts/check-site.mjs
 
+      - name: Test Neural engine
+        run: node tools/test-neural-engine.mjs
+
+      - name: Test Neural evaluator
+        run: node tools/test-neural-evaluator.mjs
+
       # Beispielsätze, Markierung und Antworten aller Wörter.
       # Meldet nur, hält die Veröffentlichung nicht auf.
       - name: Check example sentences
@@ -46,7 +52,7 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html sw.js css data js assets _site/
-          cp zuno-neural.html neural-worker.js _site/
+          cp zuno-neural.html _site/
           # Original-Icon (1,5 MB) wird von der App nicht geladen.
           rm _site/assets/icons/app-icon.png
 

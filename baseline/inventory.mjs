@@ -427,6 +427,18 @@ export function buildDataInventories({
         parsedType: "number",
         source: "index.html",
         default: null
+      },
+      {
+        key: "zuno_neural_progress_v1",
+        expectedType: "string",
+        parsedType: "object<schemaVersion,cards,sessions,recentWordIds>",
+        source: "js/neural.js",
+        default: {
+          schemaVersion: 2,
+          cards: {},
+          sessions: [],
+          recentWordIds: []
+        }
       }
     ],
     assets
