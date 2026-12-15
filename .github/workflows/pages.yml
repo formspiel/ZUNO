@@ -13,6 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -26,6 +27,8 @@ jobs:
     # In Forks (z. B. zum Entwickeln) nichts veröffentlichen.
     if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -66,7 +69,46 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+
+      - name: Wait for Pages artifact to become discoverable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          const repository = process.env.GITHUB_REPOSITORY;
+          const runId = process.env.GITHUB_RUN_ID;
+          const artifactName = process.env.PAGES_ARTIFACT_NAME;
+          const endpoint = `https://api.github.com/repos/${repository}/actions/runs/${runId}/artifacts?per_page=100`;
+
+          for (let attempt = 0; attempt < 20; attempt += 1) {
+            const response = await fetch(endpoint, {
+              headers: {
+                accept: "application/vnd.github+json",
+                authorization: `Bearer ${process.env.GH_TOKEN}`,
+                "x-github-api-version": "2022-11-28"
+              }
+            });
+            if (!response.ok) {
+              throw new Error(`Could not check Pages artifacts: HTTP ${response.status}`);
+            }
+
+            const { artifacts = [] } = await response.json();
+            const matches = artifacts.filter(artifact =>
+              artifact.name === artifactName && !artifact.expired
+            );
+            if (matches.length === 1) process.exit(0);
+            if (matches.length > 1) {
+              throw new Error(`Expected one artifact named ${artifactName}, found ${matches.length}.`);
+            }
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
+
+          throw new Error(`Artifact ${artifactName} did not become visible for this workflow run.`);
+          NODE
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
