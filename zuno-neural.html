@@ -85,15 +85,16 @@
             <div class="neural-model-copy">
               <p class="neural-eyebrow">OPTIONAL · ENGLISCH</p>
               <h3 id="neuralModelTitle">Semantische Antwortprüfung</h3>
-              <p>Qwen3 0.6B prüft Bedeutungen direkt auf deinem Gerät. Beim ersten Laden werden mehrere hundert MB vom Hugging Face Hub geladen. Antworten werden nicht übertragen; das Modell trainiert keine neuen Gewichte. Kleine Modelle können Bedeutungen gelegentlich falsch einstufen.</p>
+              <p>Qwen3 0.6B prüft Bedeutungen direkt auf deinem Gerät. Beim ersten Laden werden mehrere hundert MB vom Hugging Face Hub geladen. Antworten werden nicht übertragen; das Modell trainiert keine neuen Gewichte. Die erste Inferenz startet erst beim Prüfen einer Antwort. Falls WebGPU nicht initialisiert werden kann, wird WASM/CPU nicht automatisch gestartet – ein Wechsel erfordert deine Bestätigung. Kleine Modelle können Bedeutungen gelegentlich falsch einstufen.</p>
             </div>
             <button id="neuralModelLoadButton" class="secondary-btn neural-model-load" type="button">Lokales Modell laden</button>
             <button id="neuralModelCancelButton" class="secondary-btn neural-model-cancel" type="button" hidden>Ladevorgang abbrechen</button>
+            <button id="neuralModelWasmButton" class="secondary-btn neural-model-load" type="button" hidden>WASM/CPU stattdessen versuchen</button>
             <div class="neural-model-options">
               <div>
                 <label for="neuralModelDevice">Ausführung</label>
                 <select id="neuralModelDevice">
-                  <option value="auto" selected>Automatisch: WebGPU, sonst WASM</option>
+                  <option value="auto" selected>Automatisch: WebGPU, wenn verfügbar</option>
                   <option value="wasm">WASM/CPU bevorzugen</option>
                 </select>
               </div>
