@@ -845,62 +845,522 @@
 
 /* =========================================
    STARFALL + ECHOES
+   Vollbild im Spielfenster, Optik nach den
+   Vorlagen der beiden Spiele.
 ========================================= */
 
-.zuno-space-game,
-.zuno-echoes-game {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+.zuno-game-overlay.zuno-game-immersive {
+  padding: 0;
+  background: #080b19;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
-.zuno-space-game canvas,
-.zuno-echoes-game canvas {
-  width: min(100%, 520px);
-  height: auto;
-  aspect-ratio: 520 / 340;
-  border-radius: 18px;
-  background: #171329;
-  box-shadow: 0 16px 45px rgba(20, 14, 50, .24);
+.zuno-game-immersive .zuno-game-window {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #080b19;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fff;
+}
+
+.zuno-game-immersive .zuno-game-top {
+  flex: none;
+  margin: 0;
+  padding: 10px 16px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  background: #0d1124;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.zuno-game-immersive .zuno-game-top h2 {
+  font-size: 1rem;
+  letter-spacing: 1px;
+  color: #d8d2ff;
+}
+
+.zuno-game-immersive .zuno-game-close {
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+}
+
+.zuno-game-immersive-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.zuno-game-hint {
-  color: var(--muted, #777);
-  font-size: .82rem;
-  text-align: center;
-  padding: 2px 8px 8px;
+.zuno-sf,
+.zuno-ev {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+  color: #fff;
 }
 
-#starfallPause,
-#echoPause {
-  min-width: 105px;
+.zuno-sf-canvas,
+.zuno-ev-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.zuno-sf .hidden,
+.zuno-ev .hidden {
+  display: none !important;
+}
+
+/* ---------- STARFALL ---------- */
+
+.zuno-sf-hud {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.zuno-sf-pill {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+
+.zuno-sf-hint {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, .45);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.zuno-sf-overlay,
+.zuno-ev-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.zuno-sf-overlay {
+  background: rgba(5, 8, 22, .65);
+}
+
+.zuno-sf-panel {
+  width: min(390px, 100%);
+  margin: auto;
+  padding: 35px 25px;
+  text-align: center;
+  background: rgba(18, 23, 48, .95);
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 25px;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, .4);
+}
+
+.zuno-sf-panel h1 {
+  margin: 0 0 5px;
+  font-size: 48px;
+  letter-spacing: 5px;
+  background: linear-gradient(90deg, #a18aff, #68d9ff);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.zuno-sf-subtitle {
+  margin-bottom: 25px;
+  color: #a7aed0;
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.zuno-sf-description {
+  margin-bottom: 25px;
+  color: #c4c9e0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.zuno-sf-final {
+  margin: 12px 0 22px;
+  color: #a18aff;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.zuno-sf-panel button {
+  width: 100%;
+  padding: 15px 35px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #8066ff, #4eafff);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: transform .15s, opacity .15s;
+}
+
+.zuno-sf-panel button:active {
+  transform: scale(.96);
+}
+
+.zuno-sf-panel .zuno-sf-secondary {
+  margin-top: 10px;
+  background: rgba(255, 255, 255, .1);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.zuno-sf-error,
+.zuno-ev-error {
+  min-height: 1em;
+  margin: 12px 0 0;
+  color: #ff9a8b;
+  font-size: 13px;
+}
+
+/* ---------- ECHOES OF THE VOID ---------- */
+
+.zuno-ev {
+  background: #090b12;
+  color: #eee;
+}
+
+.zuno-ev-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.zuno-ev-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.zuno-ev-box {
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(20, 24, 36, .91);
+  border: 1px solid #34394a;
+}
+
+.zuno-ev-stats {
+  width: 155px;
+}
+
+.zuno-ev-center {
+  text-align: center;
+}
+
+.zuno-ev-right {
+  text-align: right;
+}
+
+.zuno-ev-level {
+  margin-top: 5px;
+  color: #d1baff;
+}
+
+.zuno-ev-xpline {
+  margin-top: 7px;
+}
+
+.zuno-ev-bar {
+  height: 9px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #282c3a;
+}
+
+.zuno-ev-fill {
+  height: 100%;
+}
+
+.zuno-ev-health {
+  width: 100%;
+  background: #e75c75;
+}
+
+.zuno-ev-xp {
+  width: 0;
+  background: #a78bfa;
+}
+
+.zuno-ev-boss {
+  position: absolute;
+  top: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #f1a3b8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(255, 45, 95, .6);
+  white-space: nowrap;
+}
+
+.zuno-ev-bossbar {
+  width: 220px;
+  margin: 5px auto 0;
+}
+
+.zuno-ev-bossfill {
+  width: 100%;
+  background: linear-gradient(90deg, #ff2d5f, #d65b80);
+}
+
+.zuno-ev-hint {
+  position: absolute;
+  bottom: 88px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #8f96a9;
+  font-size: 11px;
+}
+
+.zuno-ev-bottom {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.zuno-ev-controls {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.zuno-ev-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 205px;
+}
+
+.zuno-ev-control {
+  width: 57px;
+  height: 57px;
+  border-radius: 16px;
+  background: rgba(34, 42, 60, .87);
+  border: 1px solid #68708b;
+  color: #fff;
+  font: inherit;
+  font-size: 21px;
+  font-weight: 700;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zuno-ev-control:active {
+  background: #6557a9;
+}
+
+.zuno-ev-overlay {
+  background: rgba(8, 11, 19, .94);
+  pointer-events: auto;
+}
+
+.zuno-ev-panel {
+  width: min(440px, 100%);
+  margin: auto;
+  padding: 28px;
+  text-align: center;
+  background: #151a28;
+  border: 1px solid #343b50;
+  border-radius: 22px;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, .6);
+}
+
+.zuno-ev-panel h1 {
+  margin: 0;
+  font-size: clamp(32px, 8vw, 52px);
+  letter-spacing: 3px;
+  color: #c2a7ff;
+}
+
+.zuno-ev-panel h1.zuno-ev-end {
+  font-size: 38px;
+}
+
+.zuno-ev-panel h2 {
+  margin: 0 0 15px;
+  font-size: 23px;
+  color: #fff;
+}
+
+.zuno-ev-panel p {
+  color: #aeb5c9;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.zuno-ev-panel b {
+  color: #eee;
+}
+
+.zuno-ev-subtitle {
+  margin: 5px 0 20px;
+  color: #8e91aa;
+  letter-spacing: 5px;
+}
+
+.zuno-ev-points {
+  margin: 20px;
+  color: #c2a7ff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.zuno-ev-main {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #795ce0;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.zuno-ev-main:active {
+  transform: scale(.98);
+}
+
+.zuno-ev-main.zuno-ev-muted {
+  background: #42495d;
+}
+
+.zuno-ev-choice {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+  padding: 14px;
+  text-align: left;
+  background: #242a3c;
+  border: 1px solid #505875;
+  border-radius: 12px;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.zuno-ev-choice strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #d4c2ff;
+}
+
+.zuno-ev-choice small {
+  color: #aab1c5;
+}
+
+@media (min-width: 800px) {
+  .zuno-ev-bottom {
+    bottom: 20px;
+  }
+
+  .zuno-ev-control {
+    width: 62px;
+    height: 62px;
+  }
 }
 
 @media (max-width: 600px) {
-  .zuno-space-game canvas,
-  .zuno-echoes-game canvas {
-    width: 100%;
-    border-radius: 12px;
+  .zuno-sf-hud {
+    font-size: 13px;
   }
 
-  .zuno-game-hint {
-    font-size: .75rem;
+  .zuno-sf-pill {
+    padding: 8px 12px;
   }
 
-  .zuno-game-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
+  .zuno-ev-top {
+    font-size: 11px;
+    gap: 6px;
   }
 
-  .zuno-game-actions button {
-    min-height: 44px;
-    touch-action: manipulation;
+  .zuno-ev-stats {
+    width: 125px;
+  }
+
+  .zuno-ev-box {
+    padding: 7px 9px;
+  }
+
+  .zuno-ev-hint {
+    display: none;
+  }
+
+  .zuno-ev-control {
+    width: 52px;
+    height: 52px;
+    font-size: 19px;
+  }
+
+  .zuno-ev-controls {
+    gap: 6px;
+  }
+
+  .zuno-ev-actions {
+    max-width: 120px;
+  }
+
+  .zuno-ev-boss {
+    top: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zuno-sf-panel button,
+  .zuno-ev-main {
+    transition: none;
   }
 }

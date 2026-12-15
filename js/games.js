@@ -416,8 +416,43 @@ const games = [
     renderGameCards();
   }
 
+  // STARFALL und Echoes laufen im Vollbild mit eigenem Startmenü.
+  const IMMERSIVE_GAMES = {
+    starfall: root => mountStarfall(root),
+    echoes: root => mountEchoes(root)
+  };
+
+  function createImmersiveOverlay(game) {
+    overlay = document.createElement("div");
+    overlay.className = "zuno-game-overlay zuno-game-immersive";
+
+    overlay.innerHTML = `
+      <div class="zuno-game-window" role="dialog" aria-label="${game.title}">
+        <div class="zuno-game-top">
+          <h2>${game.icon} ${game.title}</h2>
+          <button class="zuno-game-close" type="button" aria-label="Spiel schließen">✕</button>
+        </div>
+        <div class="zuno-game-immersive-stage"></div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.querySelector(".zuno-game-close")
+      .addEventListener("click", closeGame);
+
+    activeCleanup = IMMERSIVE_GAMES[game.id](
+      overlay.querySelector(".zuno-game-immersive-stage")
+    );
+  }
+
   function createOverlay(game) {
     closeGame();
+
+    if (IMMERSIVE_GAMES[game.id]) {
+      createImmersiveOverlay(game);
+      return;
+    }
 
     overlay = document.createElement("div");
     overlay.className = "zuno-game-overlay";
@@ -548,9 +583,7 @@ function startGame(id) {
   const startFunctions = {
     snake: startSnake,
     reaction: startReaction,
-    memory: startMemory,
-    starfall: startStarfall,
-    echoes: startEchoes
+    memory: startMemory
   };
 
   const startFunction = startFunctions[id];
@@ -1128,875 +1161,1576 @@ function startGame(id) {
 
     activeCleanup = () => clearTimeout(timeout);
   }
-/* =========================================
-   STARFALL
-   90-second space survival
-========================================= */
+  /* =========================================
+     VOLLBILD-SPIELE (STARFALL + ECHOES)
+     Laufen im ganzen Spielfenster. Die Runde
+     kostet XP erst, wenn man im Spiel auf
+     „Spiel starten“ tippt.
+  ========================================= */
 
-function startStarfall() {
-  const W = 520;
-  const H = 340;
-  const DURATION = 90;
+  function payRound(id, errorElement) {
+    const cost = GAME_COSTS[id];
 
-  stage().classList.remove("zuno-snake-stage");
-  stage().innerHTML = `
-    <div class="zuno-space-game">
-      <canvas id="starfallCanvas" width="${W}" height="${H}"
-        aria-label="STARFALL Weltraumspiel"></canvas>
-      <div class="zuno-game-hint">
-        Bewege dein Schiff mit WASD, Pfeiltasten oder Touch.
+    if (
+      !window.ZUNOProgress ||
+      typeof window.ZUNOProgress.startGame !== "function"
+    ) {
+      if (errorElement) errorElement.textContent = "Das XP-System konnte nicht geladen werden.";
+      return false;
+    }
+
+    if (getXP() < cost) {
+      if (errorElement) errorElement.textContent = `Du brauchst ${cost} XP für diese Spielrunde.`;
+      return false;
+    }
+
+    const paid = window.ZUNOProgress.startGame(id);
+    renderGameCards();
+    return paid;
+  }
+
+  /* =========================================
+     STARFALL
+     A little space adventure
+  ========================================= */
+
+  function mountStarfall(root) {
+    root.innerHTML = `
+      <div class="zuno-sf">
+        <canvas class="zuno-sf-canvas" aria-label="STARFALL Weltraumspiel"></canvas>
+
+        <div class="zuno-sf-hud">
+          <div class="zuno-sf-pill">⭐ <span data-sf="score">0</span></div>
+          <div class="zuno-sf-pill">❤️ <span data-sf="lives">3</span></div>
+          <div class="zuno-sf-pill">🏆 <span data-sf="highscore">0</span></div>
+        </div>
+
+        <div class="zuno-sf-hint">BEWEGE DICH · SAMMLE STERNE · ÜBERLEBE</div>
+
+        <div class="zuno-sf-overlay" data-sf="overlay"></div>
       </div>
-    </div>
-  `;
+    `;
 
-  actions(`
-    <button type="button" id="starfallPause">Pause</button>
-    <button type="button" class="secondary" id="starfallExit">Beenden</button>
-  `);
+    const canvas = root.querySelector(".zuno-sf-canvas");
+    const ctx = canvas.getContext("2d");
+    const overlayElement = root.querySelector('[data-sf="overlay"]');
+    const scoreDisplay = root.querySelector('[data-sf="score"]');
+    const livesDisplay = root.querySelector('[data-sf="lives"]');
+    const highscoreDisplay = root.querySelector('[data-sf="highscore"]');
 
-  const canvas = document.getElementById("starfallCanvas");
-  const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
 
-  let player = { x: W / 2, y: H - 55, r: 12, speed: 4.2 };
-  let stars = [];
-  let asteroids = [];
-  let keys = {};
-  let score = 0;
-  let lives = 3;
-  let elapsed = 0;
-  let paused = false;
-  let ended = false;
-  let lastTime = performance.now();
-  let frame = null;
-  let pointerActive = false;
-  let target = null;
-  let invulnerable = 0;
+    let running = false;
+    let stopped = false;
+    let frame = null;
 
-  const backgroundStars = Array.from({ length: 65 }, () => ({
-    x: Math.random() * W,
-    y: Math.random() * H,
-    size: randomBetween(.5, 2),
-    speed: randomBetween(.2, .8)
-  }));
+    let score = 0;
+    let lives = 3;
+    let highscore = Number(getHighscore("starfall")) || 0;
 
-  function spawnStar() {
-    stars.push({
-      x: randomBetween(18, W - 18),
-      y: -15,
-      r: 7,
-      speed: randomBetween(2.0, 3.2)
-    });
-  }
-
-  function spawnAsteroid() {
-    const radius = randomBetween(10, 19);
-    asteroids.push({
-      x: randomBetween(radius, W - radius),
-      y: -radius,
-      r: radius,
-      speed: randomBetween(2.0, 3.4),
-      rotation: Math.random() * Math.PI,
-      spin: randomBetween(-.04, .04)
-    });
-  }
-
-  function drawBackground(dt) {
-    const gradient = ctx.createLinearGradient(0, 0, W, H);
-    gradient.addColorStop(0, "#111026");
-    gradient.addColorStop(1, "#21194a");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, W, H);
-
-    backgroundStars.forEach(s => {
-      s.y += s.speed * dt * .06;
-      if (s.y > H) {
-        s.y = 0;
-        s.x = Math.random() * W;
-      }
-
-      ctx.globalAlpha = .35 + s.size * .2;
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    ctx.globalAlpha = 1;
-  }
-
-  function drawPlayer() {
-    ctx.save();
-    ctx.translate(player.x, player.y);
-
-    if (invulnerable > 0) {
-      ctx.globalAlpha = .45 + Math.sin(elapsed * 20) * .25;
-    }
-
-    ctx.shadowColor = "#c9ef9a";
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = "#c9ef9a";
-    ctx.beginPath();
-    ctx.moveTo(0, -17);
-    ctx.lineTo(13, 13);
-    ctx.lineTo(0, 8);
-    ctx.lineTo(-13, 13);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#7d69e8";
-    ctx.beginPath();
-    ctx.arc(0, 1, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawAsteroid(a) {
-    ctx.save();
-    ctx.translate(a.x, a.y);
-    ctx.rotate(a.rotation);
-    ctx.fillStyle = "#817b9b";
-    ctx.strokeStyle = "#b5aacd";
-    ctx.lineWidth = 2;
-
-    ctx.beginPath();
-    for (let i = 0; i < 9; i++) {
-      const angle = i / 9 * Math.PI * 2;
-      const radius = a.r * (i % 2 ? .82 : 1);
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawStar(s) {
-    ctx.save();
-    ctx.translate(s.x, s.y);
-    ctx.shadowColor = "#c9ef9a";
-    ctx.shadowBlur = 15;
-    ctx.fillStyle = "#d9ffa7";
-    ctx.beginPath();
-
-    for (let i = 0; i < 10; i++) {
-      const angle = -Math.PI / 2 + i * Math.PI / 5;
-      const radius = i % 2 === 0 ? s.r : s.r * .42;
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawHUD() {
-    ctx.fillStyle = "rgba(10,8,28,.65)";
-    ctx.fillRect(12, 12, 190, 48);
-
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 15px sans-serif";
-    ctx.fillText(`STARS  ${score}`, 24, 32);
-
-    ctx.fillStyle = "#c9ef9a";
-    ctx.fillText(`LIVES  ${"♥ ".repeat(lives)}`, 24, 51);
-
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#fff";
-    ctx.fillText(`${Math.max(0, Math.ceil(DURATION - elapsed))}s`, W - 18, 30);
-    ctx.textAlign = "left";
-  }
-
-  function finish(success) {
-    if (ended) return;
-    ended = true;
-    cancelAnimationFrame(frame);
-
-    const record = saveHighscore("starfall", score);
-    message(
-      success
-        ? `Zeit geschafft! Du hast ${score} Sterne gesammelt.`
-        : `Dein Flug ist beendet. Gesammelte Sterne: ${score}.`
-    );
-    updateRecordMessage(record);
-
-    actions(`
-      <button type="button" id="starfallAgain">Nochmal spielen · 200 XP</button>
-      <button type="button" class="secondary" id="starfallClose">Schließen</button>
-    `);
-
-    bindAction("starfallAgain", () => startGame("starfall"));
-    bindAction("starfallClose", closeGame);
-
-    animateStage(success ? "zuno-game-success" : "zuno-game-shake");
-  }
-
-  function hitPlayer() {
-    if (invulnerable > 0) return;
-
-    lives--;
-    invulnerable = 1.4;
-    animateStage("zuno-game-shake");
-
-    if (lives <= 0) finish(false);
-  }
-
-  function update(dt) {
-    elapsed += dt;
-    invulnerable = Math.max(0, invulnerable - dt);
-
-    let dx = 0;
-    let dy = 0;
-
-    if (keys.ArrowLeft || keys.a) dx--;
-    if (keys.ArrowRight || keys.d) dx++;
-    if (keys.ArrowUp || keys.w) dy--;
-    if (keys.ArrowDown || keys.s) dy++;
-
-    if (pointerActive && target) {
-      const vx = target.x - player.x;
-      const vy = target.y - player.y;
-      const distance = Math.hypot(vx, vy);
-
-      if (distance > 4) {
-        player.x += vx / distance * player.speed * 1.5;
-        player.y += vy / distance * player.speed * 1.5;
-      }
-    } else {
-      const length = Math.hypot(dx, dy) || 1;
-      player.x += dx / length * player.speed * 60 * dt;
-      player.y += dy / length * player.speed * 60 * dt;
-    }
-
-    player.x = Math.max(18, Math.min(W - 18, player.x));
-    player.y = Math.max(24, Math.min(H - 18, player.y));
-
-    if (Math.random() < dt * 1.5) spawnStar();
-    if (Math.random() < dt * 1.05) spawnAsteroid();
-
-    stars.forEach(s => s.y += s.speed * 60 * dt);
-    asteroids.forEach(a => {
-      a.y += a.speed * 60 * dt;
-      a.rotation += a.spin;
-    });
-
-    stars = stars.filter(s => s.y < H + 20);
-    asteroids = asteroids.filter(a => a.y < H + 30);
-
-    stars = stars.filter(s => {
-      if (Math.hypot(s.x - player.x, s.y - player.y) < s.r + player.r) {
-        score += 10;
-        return false;
-      }
-      return true;
-    });
-
-    asteroids.forEach(a => {
-      if (Math.hypot(a.x - player.x, a.y - player.y) < a.r + player.r - 3) {
-        a.y = H + 100;
-        hitPlayer();
-      }
-    });
-
-    if (elapsed >= DURATION) finish(true);
-  }
-
-  function draw(dt) {
-    drawBackground(dt);
-    stars.forEach(drawStar);
-    asteroids.forEach(drawAsteroid);
-    drawPlayer();
-    drawHUD();
-  }
-
-  function loop(now) {
-    if (ended || paused || !canvas.isConnected) return;
-
-    const dt = Math.min((now - lastTime) / 1000, .04);
-    lastTime = now;
-
-    update(dt);
-    draw(dt);
-
-    if (!ended && !paused) frame = requestAnimationFrame(loop);
-  }
-
-  function keyDown(event) {
-    if ([
-      "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
-      " ", "w", "a", "s", "d"
-    ].includes(event.key)) event.preventDefault();
-
-    keys[event.key] = true;
-  }
-
-  function keyUp(event) {
-    keys[event.key] = false;
-  }
-
-  function pointerMove(event) {
-    const rect = canvas.getBoundingClientRect();
-    target = {
-      x: (event.clientX - rect.left) * W / rect.width,
-      y: (event.clientY - rect.top) * H / rect.height
+    const player = {
+      x: 0,
+      y: 0,
+      targetX: 0,
+      radius: 17,
+      speed: 420
     };
-  }
 
-  function pointerDown(event) {
-    pointerActive = true;
-    canvas.setPointerCapture?.(event.pointerId);
-    pointerMove(event);
-  }
+    let objects = [];
+    let particles = [];
+    let stars = [];
 
-  function pointerUp() {
-    pointerActive = false;
-  }
+    let lastTime = 0;
+    let spawnTimer = 0;
+    let difficulty = 1;
 
-  function togglePause() {
-    if (ended) return;
-    paused = !paused;
+    const keys = {};
 
-    const button = document.getElementById("starfallPause");
-    if (button) button.textContent = paused ? "Fortsetzen" : "Pause";
+    const random = (min, max) => Math.random() * (max - min) + min;
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-    if (paused) {
-      cancelAnimationFrame(frame);
-      message("Spiel pausiert.");
-      draw(0);
-      ctx.fillStyle = "rgba(10,8,28,.72)";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#fff";
-      ctx.textAlign = "center";
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText("PAUSE", W / 2, H / 2);
-      ctx.textAlign = "left";
-    } else {
-      message("");
-      lastTime = performance.now();
-      frame = requestAnimationFrame(loop);
+    /* ---------- Größe ---------- */
+
+    function resize() {
+      const rect = root.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      player.y = height - 90;
+      player.x = clamp(player.x || width / 2, 20, width - 20);
+      player.targetX = clamp(player.targetX || width / 2, 20, width - 20);
+
+      createBackground();
     }
-  }
 
-  window.addEventListener("keydown", keyDown);
-  window.addEventListener("keyup", keyUp);
-  canvas.addEventListener("pointerdown", pointerDown);
-  canvas.addEventListener("pointermove", pointerMove);
-  canvas.addEventListener("pointerup", pointerUp);
-  canvas.addEventListener("pointercancel", pointerUp);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(root);
 
-  bindAction("starfallPause", togglePause);
-  bindAction("starfallExit", closeGame);
+    /* ---------- Hintergrund ---------- */
 
-  info("Sammle Sterne. Weiche Asteroiden aus.");
-  message("");
+    function createBackground() {
+      stars = [];
+      const amount = Math.floor(width * height / 5000);
 
-  activeCleanup = () => {
-    ended = true;
-    cancelAnimationFrame(frame);
-    window.removeEventListener("keydown", keyDown);
-    window.removeEventListener("keyup", keyUp);
-    canvas.removeEventListener("pointerdown", pointerDown);
-    canvas.removeEventListener("pointermove", pointerMove);
-    canvas.removeEventListener("pointerup", pointerUp);
-    canvas.removeEventListener("pointercancel", pointerUp);
-  };
-
-  frame = requestAnimationFrame(loop);
-}
-
-
-/* =========================================
-   ECHOES OF THE VOID
-   Five-room dungeon adventure
-========================================= */
-
-function startEchoes() {
-  const W = 520;
-  const H = 340;
-
-  stage().classList.remove("zuno-snake-stage");
-  stage().innerHTML = `
-    <div class="zuno-echoes-game">
-      <canvas id="echoesCanvas" width="${W}" height="${H}"
-        aria-label="Echoes of the Void Dungeon"></canvas>
-      <div class="zuno-game-hint">
-        WASD / Pfeile: Bewegen · Leertaste: Angriff · Shift: Dash · Q: Trank
-      </div>
-    </div>
-  `;
-
-  actions(`
-    <button type="button" id="echoAttack">Angriff</button>
-    <button type="button" class="secondary" id="echoDash">Dash</button>
-    <button type="button" class="secondary" id="echoPotion">Trank · 2</button>
-    <button type="button" class="secondary" id="echoPause">Pause</button>
-  `);
-
-  const canvas = document.getElementById("echoesCanvas");
-  const ctx = canvas.getContext("2d");
-
-  const player = {
-    x: W / 2,
-    y: H - 65,
-    r: 11,
-    hp: 100,
-    maxHp: 100,
-    speed: 2.8,
-    facing: { x: 0, y: -1 },
-    attackCooldown: 0,
-    dashCooldown: 0,
-    invulnerable: 0,
-    potions: 2
-  };
-
-  let room = 1;
-  let enemies = [];
-  let particles = [];
-  let keys = {};
-  let running = true;
-  let paused = false;
-  let interval = null;
-  let attackFlash = 0;
-  let touchTarget = null;
-
-  const roomNames = [
-    "The Forgotten Gate",
-    "Hall of Whispers",
-    "The Hollow",
-    "Crystal Depths",
-    "The Void Throne"
-  ];
-
-  function createRoom() {
-    enemies = [];
-
-    player.x = W / 2;
-    player.y = H - 65;
-
-    if (room < 5) {
-      const count = room + 1;
-
-      for (let i = 0; i < count; i++) {
-        enemies.push({
-          x: randomBetween(70, W - 70),
-          y: randomBetween(65, 155),
-          r: 12,
-          hp: 2 + Math.floor(room / 2),
-          maxHp: 2 + Math.floor(room / 2),
-          speed: 0.65 + room * .12,
-          damage: 8,
-          boss: false,
-          hitFlash: 0
+      for (let i = 0; i < amount; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: random(.5, 2),
+          alpha: random(.2, .9),
+          speed: random(5, 25)
         });
       }
-    } else {
-      enemies.push({
-        x: W / 2,
-        y: 95,
-        r: 29,
-        hp: 18,
-        maxHp: 18,
-        speed: 0.85,
-        damage: 16,
-        boss: true,
-        hitFlash: 0
+    }
+
+    function drawBackground(dt) {
+      ctx.fillStyle = "#080b19";
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = "#ffffff";
+
+      for (const star of stars) {
+        star.y += star.speed * dt;
+
+        if (star.y > height) {
+          star.y = 0;
+          star.x = Math.random() * width;
+        }
+
+        ctx.globalAlpha = star.alpha;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+    }
+
+    /* ---------- Raumschiff ---------- */
+
+    function drawPlayer() {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
+      // Triebwerk
+      ctx.shadowBlur = 25;
+      ctx.shadowColor = "#8b70ff";
+      ctx.fillStyle = "#8b70ff";
+      ctx.beginPath();
+      ctx.moveTo(-7, 13);
+      ctx.lineTo(0, random(19, 28));
+      ctx.lineTo(7, 13);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rumpf
+      ctx.shadowBlur = 15;
+      const gradient = ctx.createLinearGradient(0, -20, 0, 17);
+      gradient.addColorStop(0, "#ffffff");
+      gradient.addColorStop(1, "#7771ff");
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(0, -21);
+      ctx.lineTo(17, 15);
+      ctx.lineTo(0, 9);
+      ctx.lineTo(-17, 15);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cockpit
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#5ee7ff";
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 5, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /* ---------- Sterne und Asteroiden ---------- */
+
+    function spawnObject() {
+      const isMeteor = Math.random() < .36;
+
+      objects.push({
+        x: random(25, width - 25),
+        y: -35,
+        radius: isMeteor ? random(15, 23) : 13,
+        speed: random(150, 230) * difficulty,
+        type: isMeteor ? "meteor" : "star",
+        rotation: random(0, Math.PI * 2),
+        rotationSpeed: random(-2, 2)
       });
     }
 
-    info(`Raum ${room} / 5 · ${roomNames[room - 1]}`);
-  }
+    function drawObject(obj, dt) {
+      obj.rotation += obj.rotationSpeed * dt;
 
-  function drawBackground() {
-    const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, "#171329");
-    gradient.addColorStop(1, "#292044");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.strokeStyle = "rgba(201,239,154,.055)";
-    ctx.lineWidth = 1;
-
-    for (let x = 20; x < W; x += 40) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, H);
-      ctx.stroke();
-    }
-
-    for (let y = 20; y < H; y += 40) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.stroke();
-    }
-
-    ctx.strokeStyle = "rgba(201,239,154,.28)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(12, 12, W - 24, H - 24);
-  }
-
-  function drawHealthBar(x, y, width, hp, maxHp, color) {
-    ctx.fillStyle = "rgba(0,0,0,.5)";
-    ctx.fillRect(x - width / 2, y, width, 5);
-    ctx.fillStyle = color;
-    ctx.fillRect(x - width / 2, y, width * Math.max(0, hp / maxHp), 5);
-  }
-
-  function drawPlayer() {
-    ctx.save();
-    ctx.translate(player.x, player.y);
-
-    if (player.invulnerable > 0) ctx.globalAlpha = .5;
-
-    ctx.shadowColor = "#c9ef9a";
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = "#c9ef9a";
-    ctx.beginPath();
-    ctx.arc(0, 0, player.r, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#6351c7";
-    ctx.beginPath();
-    ctx.arc(player.facing.x * 5, player.facing.y * 5, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    drawHealthBar(
-      player.x,
-      player.y + 18,
-      38,
-      player.hp,
-      player.maxHp,
-      "#c9ef9a"
-    );
-  }
-
-  function drawEnemies() {
-    enemies.forEach(enemy => {
       ctx.save();
-      ctx.translate(enemy.x, enemy.y);
-
-      ctx.shadowColor = enemy.boss ? "#ff8b68" : "#a99bf5";
-      ctx.shadowBlur = enemy.boss ? 20 : 10;
-      ctx.fillStyle = enemy.hitFlash > 0 ? "#fff" :
-        enemy.boss ? "#9b526d" : "#7966b8";
-
+      ctx.translate(obj.x, obj.y);
+      ctx.rotate(obj.rotation);
       ctx.beginPath();
-      ctx.arc(0, 0, enemy.r, 0, Math.PI * 2);
-      ctx.fill();
 
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(-4, -2, 2, 0, Math.PI * 2);
-      ctx.arc(4, -2, 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      if (obj.type === "star") {
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = "#ffe66d";
+        ctx.fillStyle = "#ffe66d";
 
-      drawHealthBar(
-        enemy.x,
-        enemy.y - enemy.r - 10,
-        enemy.boss ? 70 : 30,
-        enemy.hp,
-        enemy.maxHp,
-        enemy.boss ? "#ff8b68" : "#a99bf5"
-      );
-    });
-  }
-
-  function drawHUD() {
-    ctx.fillStyle = "rgba(10,8,28,.75)";
-    ctx.fillRect(20, 20, 180, 36);
-
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 14px sans-serif";
-    ctx.fillText(`ROOM ${room} / 5`, 32, 43);
-
-    if (room === 5) {
-      ctx.fillStyle = "#ff8b68";
-      ctx.fillText("BOSS", 135, 43);
-    }
-
-    ctx.fillStyle = "#c9ef9a";
-    ctx.fillText(`POTIONS ${player.potions}`, W - 115, 43);
-  }
-
-  function draw() {
-    drawBackground();
-    drawEnemies();
-    drawPlayer();
-    drawHUD();
-
-    if (attackFlash > 0) {
-      ctx.strokeStyle = "rgba(201,239,154,.8)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(
-        player.x + player.facing.x * 25,
-        player.y + player.facing.y * 25,
-        24,
-        0,
-        Math.PI * 2
-      );
-      ctx.stroke();
-    }
-  }
-
-  function endGame(won) {
-    if (!running) return;
-
-    running = false;
-    clearInterval(interval);
-
-    const record = saveHighscore("echoes", won ? 5 : room);
-    message(
-      won
-        ? "Der Void-Boss ist besiegt. Du hast alle fünf Räume geschafft!"
-        : `Dein Abenteuer endet in Raum ${room} von 5.`
-    );
-    updateRecordMessage(record);
-
-    animateStage(won ? "zuno-game-success" : "zuno-game-shake");
-
-    actions(`
-      <button type="button" id="echoAgain">Neue Runde · 500 XP</button>
-      <button type="button" class="secondary" id="echoClose">Schließen</button>
-    `);
-
-    bindAction("echoAgain", () => startGame("echoes"));
-    bindAction("echoClose", closeGame);
-  }
-
-  function attack() {
-    if (!running || paused || player.attackCooldown > 0) return;
-
-    player.attackCooldown = .42;
-    attackFlash = .15;
-
-    let hit = false;
-
-    enemies.forEach(enemy => {
-      const dx = enemy.x - player.x;
-      const dy = enemy.y - player.y;
-      const distance = Math.hypot(dx, dy);
-
-      const dot =
-        (dx * player.facing.x + dy * player.facing.y) /
-        Math.max(1, distance);
-
-      if (distance < (enemy.boss ? 65 : 48) && dot > -.25) {
-        enemy.hp--;
-        enemy.hitFlash = .12;
-        hit = true;
-
-        for (let i = 0; i < 5; i++) {
-          particles.push({
-            x: enemy.x,
-            y: enemy.y,
-            vx: randomBetween(-2, 2),
-            vy: randomBetween(-2, 2),
-            life: .35
-          });
+        for (let i = 0; i < 10; i++) {
+          const angle = i * Math.PI / 5 - Math.PI / 2;
+          const radius = i % 2 === 0 ? 14 : 6;
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
-      }
-    });
 
-    if (hit) animateStage("zuno-game-success");
-    enemies = enemies.filter(enemy => enemy.hp > 0);
-
-    if (enemies.length === 0) {
-      if (room === 5) {
-        endGame(true);
+        ctx.closePath();
+        ctx.fill();
       } else {
-        room++;
-        createRoom();
-        message(`Raum ${room - 1} geschafft! Weiter geht's.`);
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#ff735e";
+        ctx.fillStyle = "#a85c65";
+
+        const points = 9;
+
+        for (let i = 0; i < points; i++) {
+          const angle = i * Math.PI * 2 / points;
+          const radius = obj.radius * (i % 2 ? .85 : 1);
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#e89a8c";
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
+
+      ctx.restore();
     }
-  }
 
-  function dash() {
-    if (!running || paused || player.dashCooldown > 0) return;
+    /* ---------- Partikel ---------- */
 
-    player.x += player.facing.x * 65;
-    player.y += player.facing.y * 65;
-    player.x = Math.max(28, Math.min(W - 28, player.x));
-    player.y = Math.max(35, Math.min(H - 35, player.y));
-    player.dashCooldown = 1.3;
-    player.invulnerable = .25;
-  }
+    function createBurst(x, y, color) {
+      for (let i = 0; i < 12; i++) {
+        const angle = random(0, Math.PI * 2);
+        const speed = random(40, 170);
 
-  function usePotion() {
-    if (!running || paused || player.potions <= 0) return;
-    if (player.hp >= player.maxHp) return;
-
-    player.potions--;
-    player.hp = Math.min(player.maxHp, player.hp + 35);
-    message("Heiltrank verwendet.");
-  }
-
-  function update() {
-    if (!running || paused) return;
-
-    player.attackCooldown = Math.max(0, player.attackCooldown - .033);
-    player.dashCooldown = Math.max(0, player.dashCooldown - .033);
-    player.invulnerable = Math.max(0, player.invulnerable - .033);
-    attackFlash = Math.max(0, attackFlash - .033);
-
-    let dx = 0;
-    let dy = 0;
-
-    if (keys.ArrowLeft || keys.a) dx--;
-    if (keys.ArrowRight || keys.d) dx++;
-    if (keys.ArrowUp || keys.w) dy--;
-    if (keys.ArrowDown || keys.s) dy++;
-
-    if (touchTarget) {
-      const vx = touchTarget.x - player.x;
-      const vy = touchTarget.y - player.y;
-      const distance = Math.hypot(vx, vy);
-
-      if (distance > 8) {
-        dx = vx / distance;
-        dy = vy / distance;
-      } else {
-        touchTarget = null;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: .5,
+          maxLife: .5,
+          color
+        });
       }
     }
 
-    if (dx || dy) {
-      const length = Math.hypot(dx, dy);
-      dx /= length;
-      dy /= length;
-
-      player.x += dx * player.speed;
-      player.y += dy * player.speed;
-
-      player.facing = { x: dx, y: dy };
-    }
-
-    player.x = Math.max(28, Math.min(W - 28, player.x));
-    player.y = Math.max(35, Math.min(H - 35, player.y));
-
-    enemies.forEach(enemy => {
-      enemy.hitFlash = Math.max(0, enemy.hitFlash - .033);
-
-      const dx = player.x - enemy.x;
-      const dy = player.y - enemy.y;
-      const distance = Math.hypot(dx, dy) || 1;
-
-      if (distance > player.r + enemy.r + 4) {
-        enemy.x += dx / distance * enemy.speed;
-        enemy.y += dy / distance * enemy.speed;
-      } else if (player.invulnerable <= 0) {
-        player.hp -= enemy.damage * .033;
-        player.invulnerable = .25;
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
       }
-    });
-
-    particles.forEach(p => {
-      p.x += p.vx;
-      p.y += p.vy;
-      p.life -= .033;
-    });
-
-    particles = particles.filter(p => p.life > 0);
-
-    if (player.hp <= 0) {
-      player.hp = 0;
-      endGame(false);
-      return;
     }
 
-    draw();
-  }
+    function drawParticles() {
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-  function keyDown(event) {
-    const key = event.key.toLowerCase();
+      ctx.globalAlpha = 1;
+    }
 
-    if ([
-      "arrowup", "arrowdown", "arrowleft", "arrowright",
-      " ", "shift", "q"
-    ].includes(key)) event.preventDefault();
+    /* ---------- Spiellogik ---------- */
 
-    keys[key] = true;
+    function collides(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y) < a.radius + b.radius;
+    }
 
-    if (event.repeat) return;
+    function update(dt) {
+      if (!running) return;
 
-    if (key === " " || key === "enter") attack();
-    if (key === "shift") dash();
-    if (key === "q") usePotion();
-  }
+      difficulty = 1 + score / 500;
 
-  function keyUp(event) {
-    keys[event.key.toLowerCase()] = false;
-  }
+      if (keys.ArrowLeft || keys.a || keys.A) player.targetX -= player.speed * dt;
+      if (keys.ArrowRight || keys.d || keys.D) player.targetX += player.speed * dt;
 
-  function pointerMove(event) {
-    const rect = canvas.getBoundingClientRect();
-    touchTarget = {
-      x: (event.clientX - rect.left) * W / rect.width,
-      y: (event.clientY - rect.top) * H / rect.height
+      player.targetX = clamp(player.targetX, 20, width - 20);
+      player.x += (player.targetX - player.x) * Math.min(1, dt * 12);
+
+      spawnTimer += dt;
+      const spawnInterval = Math.max(.3, .85 - score / 1500);
+
+      if (spawnTimer >= spawnInterval) {
+        spawnTimer = 0;
+        spawnObject();
+      }
+
+      for (let i = objects.length - 1; i >= 0; i--) {
+        const obj = objects[i];
+        obj.y += obj.speed * dt;
+
+        if (collides(player, obj)) {
+          objects.splice(i, 1);
+
+          if (obj.type === "star") {
+            score += 10;
+            createBurst(obj.x, obj.y, "#ffe66d");
+          } else {
+            lives--;
+            createBurst(obj.x, obj.y, "#ff735e");
+
+            if (lives <= 0) {
+              updateHUD();
+              endRound();
+              return;
+            }
+          }
+
+          updateHUD();
+          continue;
+        }
+
+        if (obj.y > height + 40) objects.splice(i, 1);
+      }
+
+      updateParticles(dt);
+    }
+
+    function updateHUD() {
+      scoreDisplay.textContent = score;
+      livesDisplay.textContent = lives;
+      highscoreDisplay.textContent = highscore;
+    }
+
+    /* ---------- Menüs ---------- */
+
+    function showPanel(html) {
+      overlayElement.innerHTML = `<div class="zuno-sf-panel">${html}</div>`;
+      overlayElement.classList.remove("hidden");
+
+      const start = overlayElement.querySelector('[data-sf="start"]');
+      const close = overlayElement.querySelector('[data-sf="close"]');
+
+      if (start) start.addEventListener("click", tryStart);
+      if (close) close.addEventListener("click", closeGame);
+    }
+
+    function showIntro() {
+      showPanel(`
+        <h1>STARFALL</h1>
+        <div class="zuno-sf-subtitle">A LITTLE SPACE ADVENTURE</div>
+        <div class="zuno-sf-description">
+          Sammle die Sterne und weiche den Asteroiden aus!<br><br>
+          ⭐ Stern = +10 Punkte<br>
+          ☄️ Asteroid = -1 Leben<br><br>
+          Bewege dein Raumschiff mit WASD,
+          den Pfeiltasten oder deinem Finger.
+        </div>
+        <button type="button" data-sf="start">SPIEL STARTEN · ${GAME_COSTS.starfall} XP</button>
+        <p class="zuno-sf-error" data-sf="error" role="alert"></p>
+      `);
+    }
+
+    function tryStart() {
+      if (running) return;
+      if (!payRound("starfall", overlayElement.querySelector('[data-sf="error"]'))) return;
+      startRound();
+    }
+
+    function startRound() {
+      score = 0;
+      lives = 3;
+      difficulty = 1;
+      spawnTimer = 0;
+      objects = [];
+      particles = [];
+
+      player.x = width / 2;
+      player.targetX = width / 2;
+      player.y = height - 90;
+
+      running = true;
+      overlayElement.classList.add("hidden");
+      overlayElement.innerHTML = "";
+      updateHUD();
+    }
+
+    function endRound() {
+      running = false;
+
+      if (score > highscore) highscore = score;
+      saveHighscore("starfall", score);
+      updateHUD();
+
+      showPanel(`
+        <h1>GAME OVER</h1>
+        <div class="zuno-sf-subtitle">YOUR JOURNEY ENDS HERE</div>
+        <div class="zuno-sf-description">
+          Du hast dich tapfer geschlagen!<br><br>
+          Dein Ergebnis:
+        </div>
+        <div class="zuno-sf-final">${score} PUNKTE</div>
+        <div class="zuno-sf-description">🏆 Highscore: ${highscore}</div>
+        <button type="button" data-sf="start">NOCHMAL SPIELEN · ${GAME_COSTS.starfall} XP</button>
+        <button type="button" class="zuno-sf-secondary" data-sf="close">Zurück zur Arcade</button>
+        <p class="zuno-sf-error" data-sf="error" role="alert"></p>
+      `);
+    }
+
+    /* ---------- Eingabe ---------- */
+
+    function keyDown(event) {
+      keys[event.key] = true;
+
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(event.key)) {
+        event.preventDefault();
+      }
+
+      // Ein fokussierter Knopf löst selbst aus; sonst startet die Leertaste.
+      if (event.code === "Space" && !running && !event.target.closest("button")) {
+        tryStart();
+      }
+    }
+
+    function keyUp(event) {
+      keys[event.key] = false;
+    }
+
+    function pointerX(event) {
+      return clamp(event.clientX - canvas.getBoundingClientRect().left, 20, width - 20);
+    }
+
+    function pointerDown(event) {
+      if (!running) return;
+      player.targetX = pointerX(event);
+    }
+
+    function pointerMove(event) {
+      if (!running || (event.buttons === 0 && event.pointerType === "mouse")) return;
+      player.targetX = pointerX(event);
+    }
+
+    window.addEventListener("keydown", keyDown);
+    window.addEventListener("keyup", keyUp);
+    canvas.addEventListener("pointerdown", pointerDown);
+    canvas.addEventListener("pointermove", pointerMove);
+
+    /* ---------- Hauptschleife ---------- */
+
+    function draw(dt) {
+      drawBackground(dt);
+      for (const obj of objects) drawObject(obj, dt);
+      drawParticles();
+      if (running) drawPlayer();
+    }
+
+    function loop(timestamp) {
+      if (stopped) return;
+
+      const dt = Math.min((timestamp - lastTime) / 1000 || 0, .04);
+      lastTime = timestamp;
+
+      update(dt);
+      draw(dt);
+
+      frame = requestAnimationFrame(loop);
+    }
+
+    resize();
+    updateHUD();
+    showIntro();
+    frame = requestAnimationFrame(loop);
+
+    return () => {
+      stopped = true;
+      running = false;
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      window.removeEventListener("keydown", keyDown);
+      window.removeEventListener("keyup", keyUp);
+      canvas.removeEventListener("pointerdown", pointerDown);
+      canvas.removeEventListener("pointermove", pointerMove);
     };
   }
 
-  function pointerDown(event) {
-    canvas.setPointerCapture?.(event.pointerId);
-    pointerMove(event);
-  }
+  /* =========================================
+     ECHOES OF THE VOID
+     Roguelite mit fünf Räumen und Boss
+  ========================================= */
 
-  function togglePause() {
-    if (!running) return;
+  function mountEchoes(root) {
+    root.innerHTML = `
+      <div class="zuno-ev">
+        <canvas class="zuno-ev-canvas" aria-label="Echoes of the Void Dungeon"></canvas>
 
-    paused = !paused;
-    const button = document.getElementById("echoPause");
-    if (button) button.textContent = paused ? "Fortsetzen" : "Pause";
+        <div class="zuno-ev-ui">
+          <div class="zuno-ev-top">
+            <div class="zuno-ev-box zuno-ev-stats">
+              <div>❤️ <span data-ev="hp">100 / 100</span></div>
+              <div class="zuno-ev-bar"><div class="zuno-ev-fill zuno-ev-health" data-ev="hpfill"></div></div>
+              <div class="zuno-ev-xpline">XP <span data-ev="xp">0 / 100</span></div>
+              <div class="zuno-ev-bar"><div class="zuno-ev-fill zuno-ev-xp" data-ev="xpfill"></div></div>
+            </div>
+            <div class="zuno-ev-box zuno-ev-center">
+              <div>ROOM <span data-ev="room">1</span> / 5</div>
+              <div class="zuno-ev-level">LEVEL <span data-ev="level">1</span></div>
+            </div>
+            <div class="zuno-ev-box zuno-ev-right">
+              <div>🪙 <span data-ev="coins">0</span></div>
+              <div class="zuno-ev-xpline">🧪 <span data-ev="potions">2</span></div>
+            </div>
+          </div>
 
-    message(paused ? "Spiel pausiert." : "");
-    draw();
+          <div class="zuno-ev-boss hidden" data-ev="boss">
+            <span data-ev="bossname">THE VOID KEEPER</span>
+            <div class="zuno-ev-bar zuno-ev-bossbar"><div class="zuno-ev-fill zuno-ev-bossfill" data-ev="bossfill"></div></div>
+          </div>
 
-    if (paused) {
-      ctx.fillStyle = "rgba(10,8,28,.72)";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#fff";
-      ctx.textAlign = "center";
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText("PAUSE", W / 2, H / 2);
-      ctx.textAlign = "left";
+          <div class="zuno-ev-hint">WASD / PFEILTASTEN · SPACE ANGRIFF · SHIFT DASH · Q TRANK · ESC PAUSE</div>
+
+          <div class="zuno-ev-bottom">
+            <div class="zuno-ev-controls">
+              <button type="button" class="zuno-ev-control" data-key="ArrowLeft" aria-label="Links">←</button>
+              <button type="button" class="zuno-ev-control" data-key="ArrowDown" aria-label="Runter">↓</button>
+              <button type="button" class="zuno-ev-control" data-key="ArrowUp" aria-label="Hoch">↑</button>
+              <button type="button" class="zuno-ev-control" data-key="ArrowRight" aria-label="Rechts">→</button>
+            </div>
+            <div class="zuno-ev-controls zuno-ev-actions">
+              <button type="button" class="zuno-ev-control" data-key="q" aria-label="Heiltrank">🧪</button>
+              <button type="button" class="zuno-ev-control" data-key="Shift" aria-label="Ausweichen">⚡</button>
+              <button type="button" class="zuno-ev-control" data-key=" " aria-label="Angreifen">⚔️</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="zuno-ev-overlay" data-ev="overlay"><div class="zuno-ev-panel" data-ev="panel"></div></div>
+      </div>
+    `;
+
+    const canvas = root.querySelector(".zuno-ev-canvas");
+    const ctx = canvas.getContext("2d");
+    const overlayElement = root.querySelector('[data-ev="overlay"]');
+    const panel = root.querySelector('[data-ev="panel"]');
+    const ui = name => root.querySelector(`[data-ev="${name}"]`);
+
+    const W = 900;
+    const H = 600;
+    let scale = 1;
+    let ox = 0;
+    let oy = 0;
+
+    function resize() {
+      const rect = root.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      scale = Math.min(canvas.width / W, canvas.height / H);
+      ox = (canvas.width - W * scale) / 2;
+      oy = (canvas.height - H * scale) / 2;
     }
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(root);
+
+    /* ---------- Spielzustand ---------- */
+
+    let state = "menu";
+    let room = 1;
+    let score = 0;
+    let coins = 0;
+    let level = 1;
+    let xp = 0;
+    let xpNeeded = 100;
+    let potions = 2;
+    let enemies = [];
+    let particles = [];
+    let projectiles = [];
+    let decorations = [];
+    let cameraShake = 0;
+    let time = 0;
+    let last = 0;
+    let frame = null;
+    let stopped = false;
+    const keys = {};
+    let attackPressed = false;
+    let dashPressed = false;
+    let potionPressed = false;
+    let upgradeOptions = [];
+
+    const player = {
+      x: 450, y: 310, r: 15,
+      hp: 100, maxHp: 100,
+      speed: 190,
+      damage: 25,
+      attackRange: 68,
+      attackCooldown: 0,
+      dashCooldown: 0,
+      dashTime: 0,
+      invulnerable: 0,
+      facingX: 1, facingY: 0,
+      attackAnimation: 0
+    };
+
+    const rand = (a, b) => Math.random() * (b - a) + a;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    /* ---------- Eingabe ---------- */
+
+    const keyName = event => (event.key === " " ? " " : event.key.toLowerCase());
+
+    function keyDown(event) {
+      const k = keyName(event);
+      keys[k] = true;
+
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
+        event.preventDefault();
+      }
+
+      if (k === "escape") {
+        event.preventDefault();
+        togglePause();
+      }
+    }
+
+    function keyUp(event) {
+      keys[keyName(event)] = false;
+    }
+
+    window.addEventListener("keydown", keyDown);
+    window.addEventListener("keyup", keyUp);
+
+    root.querySelectorAll("[data-key]").forEach(button => {
+      const k = button.dataset.key.toLowerCase();
+
+      button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        keys[k] = true;
+        button.setPointerCapture(event.pointerId);
+      });
+
+      const release = event => {
+        event.preventDefault();
+        keys[k] = false;
+      };
+
+      button.addEventListener("pointerup", release);
+      button.addEventListener("pointercancel", release);
+      button.addEventListener("lostpointercapture", () => { keys[k] = false; });
+    });
+
+    const isDown = (...names) => names.some(n => keys[n]);
+
+    /* ---------- Räume ---------- */
+
+    function generateRoom() {
+      enemies = [];
+      projectiles = [];
+      particles = [];
+      decorations = [];
+
+      player.x = 450;
+      player.y = 310;
+      player.invulnerable = 1;
+
+      for (let i = 0; i < 35; i++) {
+        decorations.push({ x: rand(45, 855), y: rand(45, 555), r: rand(2, 7), a: rand(.08, .25) });
+      }
+
+      if (room === 5) {
+        spawnEnemy("boss", 450, 120);
+        return;
+      }
+
+      const amount = 2 + room * 2;
+
+      for (let i = 0; i < amount; i++) {
+        let x;
+        let y;
+
+        do {
+          x = rand(80, 820);
+          y = rand(80, 520);
+        } while (Math.hypot(x - player.x, y - player.y) < 170);
+
+        const roll = Math.random();
+        let type = "slime";
+        if (roll > .72) type = "brute";
+        else if (roll > .43) type = "wraith";
+
+        spawnEnemy(type, x, y);
+      }
+    }
+
+    const ENEMY_TYPES = {
+      slime: { hp: 45, speed: 75, damage: 9, r: 17, xp: 20, color: "#75bd91" },
+      wraith: { hp: 35, speed: 120, damage: 12, r: 14, xp: 25, color: "#a58bdf" },
+      brute: { hp: 105, speed: 48, damage: 20, r: 23, xp: 40, color: "#c47b68" },
+      boss: { hp: 650, speed: 75, damage: 25, r: 38, xp: 200, color: "#d85b88" }
+    };
+
+    function spawnEnemy(type, x, y) {
+      const c = ENEMY_TYPES[type];
+
+      enemies.push({
+        type, x, y, r: c.r, hp: c.hp, maxHp: c.hp,
+        speed: c.speed, damage: c.damage,
+        xp: c.xp, color: c.color,
+        attackTimer: rand(.2, 1.3),
+        hitFlash: 0,
+        phase: rand(0, Math.PI * 2),
+        shootTimer: type === "boss" ? 2 : rand(1.5, 3),
+        enraged: false,
+        dead: false
+      });
+    }
+
+    /* ---------- Partikel ---------- */
+
+    function burst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = rand(0, Math.PI * 2);
+        const s = rand(40, 190);
+
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s,
+          life: rand(.25, .65),
+          max: .65,
+          color,
+          size: rand(2, 5)
+        });
+      }
+    }
+
+    function shake(amount) {
+      if (!REDUCED_MOTION) cameraShake = Math.max(cameraShake, amount);
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= .96;
+        p.vy *= .96;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    /* ---------- Spieler ---------- */
+
+    function movePlayer(dt) {
+      let dx = 0;
+      let dy = 0;
+
+      if (isDown("a", "arrowleft")) dx--;
+      if (isDown("d", "arrowright")) dx++;
+      if (isDown("w", "arrowup")) dy--;
+      if (isDown("s", "arrowdown")) dy++;
+
+      if (dx || dy) {
+        const length = Math.hypot(dx, dy);
+        dx /= length;
+        dy /= length;
+        player.facingX = dx;
+        player.facingY = dy;
+      }
+
+      if (dashPressed && player.dashCooldown <= 0) {
+        player.dashTime = .17;
+        player.dashCooldown = 1.1;
+        player.invulnerable = Math.max(player.invulnerable, .25);
+        burst(player.x, player.y, "#a78bfa", 10);
+      }
+      dashPressed = false;
+
+      let speed = player.speed;
+
+      if (player.dashTime > 0) {
+        speed *= 3.5;
+        player.dashTime -= dt;
+      }
+
+      player.x = clamp(player.x + dx * speed * dt, 35, 865);
+      player.y = clamp(player.y + dy * speed * dt, 45, 555);
+
+      if (player.attackCooldown > 0) player.attackCooldown -= dt;
+      if (player.dashCooldown > 0) player.dashCooldown -= dt;
+      if (player.invulnerable > 0) player.invulnerable -= dt;
+      if (player.attackAnimation > 0) player.attackAnimation -= dt;
+
+      if (attackPressed && player.attackCooldown <= 0) attack();
+      attackPressed = false;
+
+      if (potionPressed) usePotion();
+      potionPressed = false;
+    }
+
+    function attack() {
+      player.attackCooldown = .42;
+      player.attackAnimation = .2;
+
+      const fx = player.facingX;
+      const fy = player.facingY;
+
+      for (const enemy of enemies) {
+        if (enemy.dead) continue;
+
+        const dx = enemy.x - player.x;
+        const dy = enemy.y - player.y;
+        const d = Math.hypot(dx, dy);
+
+        if (d < player.attackRange + enemy.r) {
+          const dot = d === 0 ? 1 : (dx * fx + dy * fy) / d;
+
+          if (dot > -.15) {
+            damageEnemy(enemy, player.damage);
+            if (enemy.type !== "boss") {
+              enemy.x += fx * 15;
+              enemy.y += fy * 15;
+            }
+          }
+        }
+      }
+
+      burst(player.x + fx * 35, player.y + fy * 35, "#d9c4ff", 5);
+    }
+
+    function usePotion() {
+      if (potions <= 0 || player.hp >= player.maxHp) return;
+      potions--;
+      player.hp = Math.min(player.maxHp, player.hp + 45);
+      burst(player.x, player.y, "#65e6ad", 20);
+      updateHUD();
+    }
+
+    /* ---------- Kampf ---------- */
+
+    function damageEnemy(enemy, amount) {
+      if (enemy.dead) return;
+
+      enemy.hp -= amount;
+      enemy.hitFlash = .12;
+      shake(3);
+      burst(enemy.x, enemy.y, "#e8c4ff", 4);
+
+      if (enemy.type === "boss" && !enemy.enraged && enemy.hp <= enemy.maxHp / 2) {
+        // Zweite Phase: schneller, dreifacher Schuss
+        enemy.enraged = true;
+        enemy.speed *= 1.3;
+        enemy.shootTimer = .6;
+        shake(10);
+        burst(enemy.x, enemy.y, "#ff3d6e", 40);
+        ui("bossname").textContent = "THE VOID KEEPER · ERWACHT";
+      }
+
+      if (enemy.hp <= 0) {
+        enemy.dead = true;
+        coins += enemy.type === "boss" ? 100 : Math.floor(rand(4, 13));
+        score += enemy.type === "boss" ? 500 : 100;
+        gainXP(enemy.xp);
+        burst(enemy.x, enemy.y, enemy.color, enemy.type === "boss" ? 60 : 22);
+      }
+    }
+
+    function damagePlayer(amount) {
+      if (player.invulnerable > 0 || state !== "playing") return;
+
+      player.hp -= amount;
+      player.invulnerable = .75;
+      shake(8);
+      burst(player.x, player.y, "#ed6a82", 12);
+
+      if (player.hp <= 0) {
+        player.hp = 0;
+        endGame(false);
+      }
+
+      updateHUD();
+    }
+
+    function shoot(from, angle, speed, damage, radius, color) {
+      projectiles.push({
+        x: from.x, y: from.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: radius, damage, color
+      });
+    }
+
+    function updateEnemies(dt) {
+      for (const enemy of enemies) {
+        if (enemy.dead) continue;
+
+        enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+        enemy.attackTimer -= dt;
+        enemy.phase += dt;
+
+        const dx = player.x - enemy.x;
+        const dy = player.y - enemy.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const aim = Math.atan2(dy, dx);
+
+        let speed = enemy.speed;
+
+        if (enemy.type === "boss") {
+          speed = enemy.speed * (1 + Math.sin(enemy.phase * 2) * .2);
+          enemy.shootTimer -= dt;
+
+          if (enemy.shootTimer <= 0) {
+            if (enemy.enraged) {
+              enemy.shootTimer = 1.25;
+              for (const spread of [-.28, 0, .28]) shoot(enemy, aim + spread, 230, 17, 9, "#ff4d7d");
+            } else {
+              enemy.shootTimer = 1.7;
+              shoot(enemy, aim, 190, 17, 9, "#e58cb7");
+            }
+          }
+        }
+
+        if (enemy.type === "wraith" && d < 430) {
+          // Geister werfen aus der Ferne Schattenkugeln
+          enemy.shootTimer -= dt;
+
+          if (enemy.shootTimer <= 0) {
+            enemy.shootTimer = rand(2.2, 3.2);
+            shoot(enemy, aim, 170, 8, 6, "#b9a2ff");
+          }
+        }
+
+        if (d > enemy.r + player.r + 7) {
+          enemy.x += dx / d * speed * dt;
+          enemy.y += dy / d * speed * dt;
+        }
+
+        if (d < enemy.r + player.r + 8 && enemy.attackTimer <= 0) {
+          damagePlayer(enemy.damage);
+          enemy.attackTimer = enemy.type === "boss" ? .9 : 1.1;
+        }
+      }
+
+      enemies = enemies.filter(e => !e.dead);
+    }
+
+    function updateProjectiles(dt) {
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        if (Math.hypot(p.x - player.x, p.y - player.y) < p.r + player.r) {
+          damagePlayer(p.damage);
+          projectiles.splice(i, 1);
+          continue;
+        }
+
+        if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) projectiles.splice(i, 1);
+      }
+    }
+
+    /* ---------- XP und Verbesserungen ---------- */
+
+    function gainXP(amount) {
+      xp += amount;
+
+      if (xp >= xpNeeded) {
+        xp -= xpNeeded;
+        level++;
+        xpNeeded = Math.floor(xpNeeded * 1.35);
+        openUpgrade();
+      }
+
+      updateHUD();
+    }
+
+    const upgrades = [
+      { name: "Scharfe Klinge", desc: "+10 Angriffsschaden", apply: () => { player.damage += 10; } },
+      {
+        name: "Vitalität",
+        desc: "+25 maximale Lebenspunkte und Heilung",
+        apply: () => {
+          player.maxHp += 25;
+          player.hp = Math.min(player.maxHp, player.hp + 25);
+        }
+      },
+      { name: "Leichte Füße", desc: "+20% Bewegungsgeschwindigkeit", apply: () => { player.speed *= 1.2; } },
+      { name: "Kampferfahrung", desc: "+15% Angriffsreichweite", apply: () => { player.attackRange *= 1.15; } },
+      { name: "Alchemie", desc: "+2 Heiltränke", apply: () => { potions += 2; } },
+      { name: "Zorn der Leere", desc: "+25% Angriffsschaden", apply: () => { player.damage = Math.floor(player.damage * 1.25); } }
+    ];
+
+    function showPanel(html) {
+      panel.innerHTML = html;
+      overlayElement.classList.remove("hidden");
+    }
+
+    function hidePanel() {
+      overlayElement.classList.add("hidden");
+      panel.innerHTML = "";
+    }
+
+    function bind(name, callback) {
+      const element = panel.querySelector(`[data-ev="${name}"]`);
+      if (element) element.addEventListener("click", callback);
+    }
+
+    function openUpgrade() {
+      state = "upgrade";
+      upgradeOptions = [...upgrades].sort(() => Math.random() - .5).slice(0, 3);
+
+      showPanel(`
+        <h2>LEVEL UP!</h2>
+        <p>Die Dunkelheit macht dich stärker.<br>Wähle eine Verbesserung:</p>
+        <div data-ev="choices"></div>
+      `);
+
+      const choices = panel.querySelector('[data-ev="choices"]');
+
+      upgradeOptions.forEach((upgrade, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "zuno-ev-choice";
+
+        const title = document.createElement("strong");
+        title.textContent = upgrade.name;
+        const text = document.createElement("small");
+        text.textContent = upgrade.desc;
+
+        button.append(title, text);
+        button.addEventListener("click", () => chooseUpgrade(i));
+        choices.appendChild(button);
+      });
+    }
+
+    function chooseUpgrade(i) {
+      if (state !== "upgrade") return;
+      const choice = upgradeOptions[i];
+      if (!choice) return;
+
+      choice.apply();
+      hidePanel();
+      state = "playing";
+      updateHUD();
+    }
+
+    /* ---------- Raumwechsel ---------- */
+
+    function checkRoom() {
+      if (enemies.length > 0 || state !== "playing") return;
+
+      if (room === 5) {
+        endGame(true);
+        return;
+      }
+
+      state = "roomclear";
+
+      showPanel(`
+        <h2>ROOM CLEARED</h2>
+        <p>Du hast den Raum überlebt.</p>
+        <p>🪙 Gold: ${coins}<br>⭐ Score: ${score}</p>
+        <button type="button" class="zuno-ev-main" data-ev="next">${room === 4 ? "DEM WÄCHTER ENTGEGEN →" : "NÄCHSTER RAUM →"}</button>
+      `);
+
+      bind("next", () => {
+        room++;
+        player.hp = Math.min(player.maxHp, player.hp + 15);
+        generateRoom();
+        state = "playing";
+        hidePanel();
+        updateHUD();
+      });
+    }
+
+    /* ---------- HUD ---------- */
+
+    function updateHUD() {
+      ui("hp").textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+      ui("hpfill").style.width = `${100 * player.hp / player.maxHp}%`;
+      ui("xp").textContent = `${xp} / ${xpNeeded}`;
+      ui("xpfill").style.width = `${100 * xp / xpNeeded}%`;
+      ui("room").textContent = room;
+      ui("level").textContent = level;
+      ui("coins").textContent = coins;
+      ui("potions").textContent = potions;
+
+      const boss = enemies.find(e => e.type === "boss");
+      ui("boss").classList.toggle("hidden", !boss);
+
+      if (boss) {
+        ui("bossfill").style.width = `${Math.max(0, boss.hp / boss.maxHp * 100)}%`;
+      }
+    }
+
+    /* ---------- Zeichnen ---------- */
+
+    function drawRoom() {
+      const bossRoom = room === 5;
+
+      ctx.fillStyle = bossRoom ? "#120c18" : "#101522";
+      ctx.fillRect(0, 0, W, H);
+
+      for (let x = 0; x < W; x += 60) {
+        for (let y = 0; y < H; y += 60) {
+          const even = (x / 60 + y / 60) % 2 === 0;
+          ctx.fillStyle = bossRoom
+            ? (even ? "#1a1220" : "#170f1c")
+            : (even ? "#141a29" : "#121827");
+          ctx.fillRect(x, y, 59, 59);
+        }
+      }
+
+      for (const d of decorations) {
+        ctx.fillStyle = bossRoom ? `rgba(220, 80, 120, ${d.a})` : `rgba(165, 145, 215, ${d.a})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#292d3d";
+      ctx.fillRect(0, 0, W, 25);
+      ctx.fillRect(0, H - 25, W, 25);
+      ctx.fillRect(0, 0, 25, H);
+      ctx.fillRect(W - 25, 0, 25, H);
+
+      ctx.strokeStyle = bossRoom ? "#7a3550" : "#53516e";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(25, 25, W - 50, H - 50);
+
+      ctx.fillStyle = bossRoom ? "rgba(255, 80, 120, .07)" : "#ffffff12";
+      ctx.font = "bold 65px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(bossRoom ? "BOSS" : "VOID", 450, 330);
+    }
+
+    function drawPlayer() {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
+      if (player.invulnerable > 0 && Math.floor(time * 15) % 2 === 0) ctx.globalAlpha = .4;
+
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = "#9b7aff";
+      ctx.fillStyle = "#8d75df";
+      ctx.beginPath();
+      ctx.arc(0, 0, player.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#e9ddff";
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#d8c8ff";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(player.facingX * 23, player.facingY * 23);
+      ctx.stroke();
+
+      if (player.attackAnimation > 0) {
+        const angle = Math.atan2(player.facingY, player.facingX);
+        ctx.strokeStyle = "#d9b8ff";
+        ctx.lineWidth = 5;
+        ctx.globalAlpha = .8;
+        ctx.beginPath();
+        ctx.arc(0, 0, player.attackRange * .72, angle - 1.2, angle + 1.2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function eye(x, y, r, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawSlime(e, body) {
+      // wabbelnder Schleim
+      const wobble = Math.sin(e.phase * 6) * .08;
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, e.r * (1 + wobble), e.r * (.85 - wobble), 0, Math.PI, 0);
+      ctx.quadraticCurveTo(e.r * 1.1, e.r * .8, 0, e.r * .8);
+      ctx.quadraticCurveTo(-e.r * 1.1, e.r * .8, -e.r * (1 + wobble), 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(255, 255, 255, .25)";
+      ctx.beginPath();
+      ctx.ellipse(-e.r * .35, -e.r * .35, e.r * .25, e.r * .15, -.5, 0, Math.PI * 2);
+      ctx.fill();
+      eye(-e.r * .3, -2, 3, "#202030");
+      eye(e.r * .3, -2, 3, "#202030");
+    }
+
+    function drawWraith(e, body) {
+      // Geist mit wehendem Schweif
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(0, -2, e.r, Math.PI, 0);
+      for (let i = 0; i <= 6; i++) {
+        const x = e.r - i * (e.r * 2 / 6);
+        const y = e.r + Math.sin(e.phase * 8 + i) * 4 + (i % 2 ? 4 : 0);
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowColor = "#e9ddff";
+      ctx.shadowBlur = 10;
+      eye(-e.r * .35, -3, 3.2, "#f4ecff");
+      eye(e.r * .35, -3, 3.2, "#f4ecff");
+    }
+
+    function drawBrute(e, body) {
+      // gepanzerter Koloss mit Hörnern
+      ctx.fillStyle = "#8a4c40";
+      ctx.beginPath();
+      ctx.moveTo(-e.r * .7, -e.r * .6);
+      ctx.lineTo(-e.r * 1.05, -e.r * 1.25);
+      ctx.lineTo(-e.r * .3, -e.r * .9);
+      ctx.moveTo(e.r * .7, -e.r * .6);
+      ctx.lineTo(e.r * 1.05, -e.r * 1.25);
+      ctx.lineTo(e.r * .3, -e.r * .9);
+      ctx.fill();
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(0, 0, 0, .35)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, e.r * .7, .2, Math.PI - .2);
+      ctx.stroke();
+      ctx.fillStyle = "#202030";
+      ctx.fillRect(-e.r * .5, -e.r * .3, e.r * .35, 4);
+      ctx.fillRect(e.r * .15, -e.r * .3, e.r * .35, 4);
+    }
+
+    function drawBoss(e, body) {
+      const pulse = 1 + Math.sin(e.phase * 3) * .06;
+      const rage = e.enraged;
+
+      // dunkle Aura
+      const aura = ctx.createRadialGradient(0, 0, e.r * .6, 0, 0, e.r * 2.3 * pulse);
+      aura.addColorStop(0, rage ? "rgba(255, 40, 90, .45)" : "rgba(216, 91, 136, .35)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, e.r * 2.3 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stacheln
+      const spikes = 12;
+      ctx.fillStyle = rage ? "#3a0d1c" : "#2a1022";
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const a = i * Math.PI / spikes + e.phase * .4;
+        const r = i % 2 === 0 ? e.r * 1.45 * pulse : e.r * .95;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Hörner
+      ctx.fillStyle = "#e8dcef";
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(side * e.r * .45, -e.r * .7);
+        ctx.quadraticCurveTo(side * e.r * 1.25, -e.r * 1.3, side * e.r * .95, -e.r * 1.75);
+        ctx.quadraticCurveTo(side * e.r * .95, -e.r * 1.1, side * e.r * .15, -e.r * .85);
+        ctx.fill();
+      }
+
+      // Körper
+      const bodyGradient = ctx.createRadialGradient(0, -e.r * .3, e.r * .2, 0, 0, e.r);
+      bodyGradient.addColorStop(0, e.hitFlash > 0 ? "#ffffff" : (rage ? "#ff4d7d" : body));
+      bodyGradient.addColorStop(1, "#2b0a18");
+      ctx.fillStyle = bodyGradient;
+      ctx.shadowBlur = 30;
+      ctx.shadowColor = rage ? "#ff2d5f" : "#d85b88";
+      ctx.beginPath();
+      ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // glühende Schlitzaugen
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = "#ffe14d";
+      ctx.fillStyle = rage ? "#fff27a" : "#ffd23d";
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(side * e.r * .12, -e.r * .2);
+        ctx.lineTo(side * e.r * .62, -e.r * .38);
+        ctx.lineTo(side * e.r * .5, -e.r * .08);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Maul mit Zähnen
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#0b0208";
+      ctx.beginPath();
+      ctx.moveTo(-e.r * .55, e.r * .25);
+      ctx.quadraticCurveTo(0, e.r * (rage ? .95 : .75), e.r * .55, e.r * .25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#f1e6ea";
+      for (let i = 0; i < 5; i++) {
+        const x = -e.r * .42 + i * e.r * .21;
+        ctx.beginPath();
+        ctx.moveTo(x - 4, e.r * .28);
+        ctx.lineTo(x + 4, e.r * .28);
+        ctx.lineTo(x, e.r * .45);
+        ctx.fill();
+      }
+    }
+
+    function drawEnemy(e) {
+      ctx.save();
+      ctx.translate(e.x, e.y);
+
+      const body = e.hitFlash > 0 ? "white" : e.color;
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = e.color;
+
+      if (e.type === "slime") drawSlime(e, body);
+      else if (e.type === "wraith") drawWraith(e, body);
+      else if (e.type === "brute") drawBrute(e, body);
+      else drawBoss(e, body);
+
+      ctx.restore();
+
+      if (e.type !== "boss" && e.hp < e.maxHp) {
+        ctx.fillStyle = "#30303c";
+        ctx.fillRect(e.x - 21, e.y - e.r - 14, 42, 5);
+        ctx.fillStyle = "#e56d8d";
+        ctx.fillRect(e.x - 21, e.y - e.r - 14, 42 * Math.max(0, e.hp / e.maxHp), 5);
+      }
+    }
+
+    function drawProjectiles() {
+      for (const p of projectiles) {
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function drawParticles() {
+      for (const p of particles) {
+        ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function render() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = "#090b12";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(scale, 0, 0, scale, ox, oy);
+      ctx.save();
+
+      if (cameraShake > 0) {
+        ctx.translate(rand(-cameraShake, cameraShake), rand(-cameraShake, cameraShake));
+        cameraShake *= .85;
+        if (cameraShake < .2) cameraShake = 0;
+      }
+
+      drawRoom();
+      for (const enemy of enemies) drawEnemy(enemy);
+      drawProjectiles();
+      drawParticles();
+      drawPlayer();
+
+      ctx.restore();
+    }
+
+    /* ---------- Ablauf ---------- */
+
+    function update(dt) {
+      time += dt;
+
+      if (state !== "playing") {
+        updateParticles(dt);
+        return;
+      }
+
+      movePlayer(dt);
+      if (state !== "playing") return;
+
+      updateEnemies(dt);
+      updateProjectiles(dt);
+      updateParticles(dt);
+
+      checkRoom();
+      updateHUD();
+    }
+
+    function showIntro() {
+      state = "menu";
+
+      showPanel(`
+        <h1>ECHOES</h1>
+        <div class="zuno-ev-subtitle">OF THE VOID</div>
+        <p>Ein uralter Dungeon erwacht.<br>Fünf Räume. Unzählige Gefahren.<br>Ein Wächter wartet in der Dunkelheit.</p>
+        <p>
+          <b>WASD / Pfeile</b> – Bewegen<br>
+          <b>Leertaste</b> – Angreifen<br>
+          <b>Shift</b> – Ausweichen<br>
+          <b>Q</b> – Heiltrank
+        </p>
+        <button type="button" class="zuno-ev-main" data-ev="start">DUNGEON BETRETEN · ${GAME_COSTS.echoes} XP</button>
+        <p class="zuno-ev-error" data-ev="error" role="alert"></p>
+      `);
+
+      bind("start", tryStart);
+    }
+
+    function tryStart() {
+      if (!payRound("echoes", panel.querySelector('[data-ev="error"]'))) return;
+      startRun();
+    }
+
+    function startRun() {
+      room = 1;
+      score = 0;
+      coins = 0;
+      level = 1;
+      xp = 0;
+      xpNeeded = 100;
+      potions = 2;
+
+      Object.assign(player, {
+        hp: 100, maxHp: 100, speed: 190, damage: 25, attackRange: 68,
+        attackCooldown: 0, dashCooldown: 0, dashTime: 0, invulnerable: 1,
+        facingX: 1, facingY: 0, attackAnimation: 0
+      });
+
+      ui("bossname").textContent = "THE VOID KEEPER";
+      generateRoom();
+
+      state = "playing";
+      hidePanel();
+      updateHUD();
+    }
+
+    function endGame(won) {
+      state = won ? "won" : "dead";
+      saveHighscore("echoes", score);
+
+      showPanel(`
+        <h1 class="zuno-ev-end">${won ? "VICTORY" : "GAME OVER"}</h1>
+        <p>${won
+          ? "Der Void Keeper wurde besiegt. Der Dungeon ist endlich still."
+          : "Die Dunkelheit hat dich verschlungen. Doch der Dungeon wartet."}</p>
+        <div class="zuno-ev-points">${score} POINTS</div>
+        <p>Erreichte Räume: ${room} / 5<br>Level: ${level}<br>Gesammelte Münzen: ${coins}</p>
+        <button type="button" class="zuno-ev-main" data-ev="start">ERNEUT SPIELEN · ${GAME_COSTS.echoes} XP</button>
+        <button type="button" class="zuno-ev-main zuno-ev-muted" data-ev="close">Zurück zur Arcade</button>
+        <p class="zuno-ev-error" data-ev="error" role="alert"></p>
+      `);
+
+      bind("start", tryStart);
+      bind("close", closeGame);
+    }
+
+    function togglePause() {
+      if (state === "playing") {
+        state = "paused";
+
+        showPanel(`
+          <h2>PAUSE</h2>
+          <p>Der Dungeon wartet auf dich.</p>
+          <button type="button" class="zuno-ev-main" data-ev="resume">WEITERSPIELEN</button>
+          <button type="button" class="zuno-ev-main zuno-ev-muted" data-ev="quit">HAUPTMENÜ</button>
+        `);
+
+        bind("resume", togglePause);
+        bind("quit", showIntro);
+      } else if (state === "paused") {
+        state = "playing";
+        hidePanel();
+      }
+    }
+
+    function processActions() {
+      if (state !== "playing") return;
+
+      if (isDown(" ") && !attackPressed) attackPressed = true;
+      else if (!isDown(" ")) attackPressed = false;
+
+      if (isDown("shift") && !dashPressed) dashPressed = true;
+      if (!isDown("shift")) dashPressed = false;
+
+      if (isDown("q") && !potionPressed) potionPressed = true;
+      else if (!isDown("q")) potionPressed = false;
+    }
+
+    function loop(timestamp) {
+      if (stopped) return;
+
+      const dt = Math.min((timestamp - last) / 1000 || 0, .033);
+      last = timestamp;
+
+      processActions();
+      update(dt);
+      render();
+
+      frame = requestAnimationFrame(loop);
+    }
+
+    resize();
+    updateHUD();
+    showIntro();
+    frame = requestAnimationFrame(loop);
+
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      window.removeEventListener("keydown", keyDown);
+      window.removeEventListener("keyup", keyUp);
+    };
   }
-
-  window.addEventListener("keydown", keyDown);
-  window.addEventListener("keyup", keyUp);
-  canvas.addEventListener("pointerdown", pointerDown);
-  canvas.addEventListener("pointermove", pointerMove);
-
-  bindAction("echoAttack", attack);
-  bindAction("echoDash", dash);
-  bindAction("echoPotion", usePotion);
-  bindAction("echoPause", togglePause);
-
-  createRoom();
-  draw();
-
-  interval = setInterval(update, 33);
-
-  activeCleanup = () => {
-    running = false;
-    clearInterval(interval);
-    window.removeEventListener("keydown", keyDown);
-    window.removeEventListener("keyup", keyUp);
-    canvas.removeEventListener("pointerdown", pointerDown);
-    canvas.removeEventListener("pointermove", pointerMove);
-  };
-}
 
     /* =========================================
      RICHTIGE ANTWORT ANIMIEREN
