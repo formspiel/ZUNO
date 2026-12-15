@@ -20,6 +20,9 @@ let model;
 let backend;
 let loadPromise;
 let inferenceBusy = false;
+let activeStage = "idle";
+let loadingBackend;
+let hasRunInference = false;
 
 env.allowRemoteModels = true;
 env.useBrowserCache = typeof caches !== "undefined";
@@ -33,15 +36,30 @@ function progress(id, message, details) {
   }, details || {}));
 }
 
-function modelProgress(id, event) {
+function modelProgress(id, event, component) {
   if (!event || !event.status) return;
   const percent = Number.isFinite(event.progress)
     ? Math.max(0, Math.min(100, Math.round(event.progress)))
     : null;
-  progress(id, event.status === "done"
-    ? "Modelldatei geladen."
-    : "Lade Modellbestandteile …", {
-    file: event.file || "",
+  const file = event.file || "";
+  let stage = "downloading";
+  let message = component === "tokenizer"
+    ? "Lade Tokenizer-Dateien …"
+    : "Lade Modell-Dateien …";
+
+  if (component === "model" &&
+      event.status === "done" &&
+      /model_(?:q4f16|q4)\.onnx(?:$|[?#])/i.test(file)) {
+    stage = "initializing";
+    activeStage = stage;
+    message = "Modell-Datei geladen; initialisiere ONNX-Sitzungen …";
+  }
+
+  progress(id, message, {
+    stage,
+    component,
+    backend: component === "model" ? loadingBackend : undefined,
+    file,
     percent
   });
 }
@@ -59,53 +77,60 @@ async function loadModel(id, preference) {
   if (loadPromise) return loadPromise;
 
   loadPromise = (async () => {
-    progress(id, "Tokenizer wird geladen …");
+    activeStage = "tokenizer";
+    progress(id, "Lade Tokenizer …", { stage: activeStage });
     tokenizer = await AutoTokenizer.from_pretrained(MODEL_ID, {
       revision: MODEL_REVISION,
-      progress_callback: event => modelProgress(id, event)
+      progress_callback: event => modelProgress(id, event, "tokenizer")
     });
+    progress(id, "Tokenizer geladen.", { stage: "tokenizer" });
 
-    progress(id, "Prüfe WebGPU-Unterstützung …");
-    const loaded = await evaluator.loadWithBackendFallback({
+    const loaded = await evaluator.loadSelectedBackend({
+      devicePreference: preference,
       async supportsWebGPU() {
-        if (preference === "wasm") return false;
-        if (!supportsWebGPU()) return false;
-        try {
-          return Boolean(await self.navigator.gpu.requestAdapter());
-        } catch (error) {
-          return false;
-        }
+        return supportsWebGPU() &&
+          Boolean(await self.navigator.gpu.requestAdapter());
       },
       loadForBackend: async (device, dtype) => {
+        loadingBackend = device;
+        activeStage = "downloading";
         progress(id, device === "webgpu"
-          ? "Lade Qwen3 für WebGPU …"
-          : "WebGPU nicht verfügbar; lade die WASM/CPU-Variante …");
-        const candidate = await AutoModelForCausalLM.from_pretrained(MODEL_ID, {
+          ? "Lade Modell-Dateien für WebGPU …"
+          : "Lade Modell-Dateien für WASM/CPU …", {
+          stage: activeStage,
+          backend: device
+        });
+        return AutoModelForCausalLM.from_pretrained(MODEL_ID, {
           revision: MODEL_REVISION,
           dtype,
           device,
-          progress_callback: event => modelProgress(id, event)
-        });
-        return candidate;
-      },
-      onFallback(error) {
-        progress(id, "WebGPU konnte nicht initialisiert werden; wechsle zu WASM/CPU.", {
-          detail: error && error.message ? error.message : ""
+          progress_callback: event => modelProgress(id, event, "model")
         });
       }
     });
     model = loaded.value;
     backend = loaded.device;
-
-    progress(id, "Modell geladen; bereite lokale Inferenz vor …");
+    loadingBackend = undefined;
+    activeStage = "ready";
+    progress(id, "Modell bereit.", { stage: activeStage, backend });
     return { device: backend };
   })();
 
   try {
     return await loadPromise;
   } catch (error) {
-    await disposeModel().catch(() => {});
-    throw error;
+    const loadError = error instanceof Error ? error : new Error(String(error));
+    try {
+      await disposeModel();
+    } catch (cleanupError) {
+      console.error("ZUNO Neural: worker cleanup after model-load failure failed.", cleanupError);
+      loadError.cleanupError = cleanupError && cleanupError.message
+        ? cleanupError.message
+        : String(cleanupError);
+    }
+    loadError.stage = loadError.stage || activeStage;
+    loadError.backend = loadError.backend || loadingBackend;
+    throw loadError;
   } finally {
     loadPromise = undefined;
   }
@@ -208,6 +233,13 @@ async function evaluateOnce(id, request) {
     enable_thinking: false,
     return_dict: true
   });
+  activeStage = hasRunInference ? "inference" : "first-inference";
+  progress(id, hasRunInference
+    ? "Prüfe Antwort lokal …"
+    : "Erste lokale Inferenz läuft …", {
+    stage: activeStage,
+    backend
+  });
   const output = await model.generate({
     ...inputs,
     do_sample: false,
@@ -219,9 +251,12 @@ async function evaluateOnce(id, request) {
       )
     )
   });
-  return evaluator.parseModelOutput(
+  const result = evaluator.parseModelOutput(
     extractText(output, inputs.input_ids.dims[1])
   );
+  hasRunInference = true;
+  activeStage = "ready";
+  return result;
 }
 
 self.addEventListener("message", async event => {
@@ -250,7 +285,9 @@ self.addEventListener("message", async event => {
       id,
       type: "error",
       code: classified.code,
-      message: classified.message
+      message: classified.message,
+      stage: error && error.stage ? error.stage : activeStage,
+      backend: error && error.backend ? error.backend : backend || loadingBackend
     });
   }
 });

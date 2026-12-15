@@ -137,18 +137,26 @@ the adaptive engine or the existing `zuno_neural_progress_v1` storage format.
 The Qwen3 0.6B model is loaded only after the learner requests it. The module
 uses the pinned `@huggingface/transformers` 3.8.0 runtime and model revision
 `79346d370dfae34801d26993fda9ae2372900fd0` from
-`onnx-community/Qwen3-0.6B-ONNX`. The model's `q4f16` ONNX variant is attempted
-on WebGPU (`onnx/model_q4f16.onnx`); unsupported or failed WebGPU
-initialization falls back once to `onnx/model_q4.onnx` on WASM. Learners can
-choose WASM before loading or limit generations to 32, 64 or 96 tokens (default
-64); input fields are capped at 200 characters. Only one model instance and
-one inference are allowed per worker. The pinned revision's reported file
-manifest also includes `config.json`, `generation_config.json`, `tokenizer.json`
-and `tokenizer_config.json`. Transformers.js browser caching is enabled where
-the Cache API is available. Model assets and the runtime module are fetched by
-the browser from jsDelivr and Hugging Face; there is no inference server and
-answer text is not sent to either host. Cached resources may remain available
-offline depending on browser storage and cache eviction.
+`onnx-community/Qwen3-0.6B-ONNX`. Automatic selection uses WebGPU
+(`onnx/model_q4f16.onnx`) when an adapter is available and otherwise starts
+with WASM (`onnx/model_q4.onnx`). A failed WebGPU session initialization
+terminates its worker and never starts WASM automatically; the learner must
+explicitly select the visible WASM/CPU action to try that backend. Learners can
+also choose WASM before loading or limit generations to 32, 64 or 96 tokens
+(default 64); input fields are capped at 200 characters. Only one model
+instance and one inference are allowed per worker. Transformers.js browser
+caching is enabled where the Cache API is available. Model assets and the
+runtime module are fetched by the browser from jsDelivr and Hugging Face; there
+is no inference server and answer text is not sent to either host. Cached
+resources may remain available offline depending on browser storage and cache
+eviction.
+
+Loading progress distinguishes tokenizer file downloads, tokenizer loading,
+model file downloads, ONNX session initialization and ready state. The first
+inference is reported separately and is not run during initialization. Failures
+do not trigger automatic retries; learners must click to make another attempt.
+Exact-answer checking remains available independently of model loading and
+inference.
 
 The ONNX repository provides q4f16 and q4 graph variants for the same 0.6B
 model. These quantized variants and the bounded generation avoid larger
@@ -156,10 +164,14 @@ precision graphs and unbounded output, but the model still requires substantial
 memory for weights, runtime and activations. Browser APIs do not expose a
 reliable estimate of available memory for this workload, and there is no fixed
 RAM threshold that guarantees successful startup. The UI offers an explicit
-cancel action which terminates the worker; failures also terminate the worker
-and require an explicit user click before another attempt. The model-loading
-path does not run a warm-up inference. Model initialization and inference
-failures leave exact-match practice available.
+cancel action which terminates the worker; failures also terminate the worker.
+Transformers.js exposes `dispose()` on a successfully returned model, but if
+`InferenceSession.create()` fails before `from_pretrained()` returns, the app
+has no model/session handle to dispose explicitly. Terminating that worker
+releases its execution context as best effort, but does not guarantee immediate
+release of browser- or GPU-managed memory. No warm-up inference is performed.
+Model initialization and inference failures leave exact-match practice
+available.
 
 The worker requests only a constrained JSON result with `status` and German
 `explanation`. The main thread validates the exact shape, status enum,

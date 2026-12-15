@@ -23,6 +23,7 @@
     startLabel: $("neuralStartLabel"),
     modelLoad: $("neuralModelLoadButton"),
     modelCancel: $("neuralModelCancelButton"),
+    modelWasm: $("neuralModelWasmButton"),
     modelDevice: $("neuralModelDevice"),
     maxTokens: $("neuralMaxTokens"),
     modelEnabled: $("neuralModelEnabled"),
@@ -526,7 +527,18 @@
     elements.modelStatus.dataset.state = kind || "info";
   }
 
-  async function loadLocalModel() {
+  function modelStageLabel(stage) {
+    const labels = {
+      downloading: "Download der Modell-Dateien",
+      tokenizer: "Tokenizer laden",
+      initializing: "ONNX-Sitzungen initialisieren",
+      "first-inference": "erste Inferenz",
+      inference: "Inferenz"
+    };
+    return labels[stage] || "Modell laden";
+  }
+
+  async function loadLocalModel(devicePreference) {
     if (modelBusy || modelReady) return;
     if (!modelClient) {
       setModelStatus("Der lokale Modell-Client konnte nicht geladen werden. Die exakte Prüfung funktioniert weiter.", "error");
@@ -534,8 +546,10 @@
     }
 
     const attempt = ++modelLoadAttempt;
+    const preference = devicePreference || elements.modelDevice.value;
     modelBusy = true;
     elements.modelLoad.disabled = true;
+    elements.modelWasm.hidden = true;
     elements.modelCancel.hidden = false;
     elements.modelCancel.disabled = false;
     elements.modelDevice.disabled = true;
@@ -543,11 +557,11 @@
     elements.modelLoad.textContent = "Modell wird geladen …";
     elements.modelProgress.hidden = false;
     elements.modelProgress.removeAttribute("value");
-    setModelStatus("Lade Transformers.js und das Modell direkt in diesen Browser …", "loading");
+    setModelStatus("Lade Transformers.js und starte den angeforderten Modellpfad …", "loading");
 
     try {
       const loaded = await modelClient.load({
-        devicePreference: elements.modelDevice.value
+        devicePreference: preference
       }, message => {
         if (message.percent !== null && message.percent !== undefined) {
           elements.modelProgress.value = message.percent;
@@ -573,9 +587,10 @@
       elements.modelProgress.hidden = true;
       elements.modelLoad.textContent = "Modell geladen";
       elements.modelLoad.disabled = true;
+      elements.modelWasm.hidden = true;
       setModelStatus(
-        "Qwen3 ist bereit (" + (loaded.device === "webgpu" ? "WebGPU" : "WASM/CPU") +
-          "). Modell- und Runtime-Dateien werden, soweit möglich, im Browser-Cache behalten.",
+        "Modell bereit (" + (loaded.device === "webgpu" ? "WebGPU" : "WASM/CPU") +
+          "). Der erste Modelllauf startet erst beim Prüfen einer Antwort.",
         "ready"
       );
     } catch (error) {
@@ -590,11 +605,18 @@
       elements.modelLoad.textContent = "Erneut versuchen";
       elements.modelEnabled.checked = false;
       elements.modelEnabled.disabled = true;
+      const canConfirmWasm = error &&
+        error.stage === "initializing" &&
+        error.backend === "webgpu";
+      elements.modelWasm.hidden = !canConfirmWasm;
       const message = error && error.message
         ? error.message
         : "Das Modell konnte nicht geladen werden.";
       setModelStatus(
-        message + " Du kannst ohne Modell mit dem exakten Vergleich weiterlernen.",
+        "Fehler bei „" + modelStageLabel(error && error.stage) + "“: " + message +
+          (canConfirmWasm
+          ? " WebGPU wurde nicht automatisch gewechselt. Bestätige unten ausdrücklich, wenn du stattdessen WASM/CPU versuchen möchtest."
+          : " Es wurde kein automatischer erneuter Versuch gestartet. Die exakte Prüfung bleibt verfügbar."),
         "error"
       );
       console.warn("ZUNO Neural: local Qwen3 model could not be loaded.", error);
@@ -610,6 +632,7 @@
     elements.modelProgress.hidden = true;
     elements.modelEnabled.checked = false;
     elements.modelEnabled.disabled = true;
+    elements.modelWasm.hidden = true;
     elements.modelCancel.hidden = true;
     elements.modelDevice.disabled = false;
     elements.maxTokens.disabled = false;
@@ -655,7 +678,13 @@
         submittedAnswer,
         target,
         word.word,
-        { maxNewTokens: Number(elements.maxTokens.value) }
+        { maxNewTokens: Number(elements.maxTokens.value) },
+        message => {
+          setModelStatus(message.message || "Prüfe Antwort lokal …", "loading");
+          if (message.stage === "first-inference") {
+            elements.feedback.textContent = "Die erste lokale Inferenz läuft möglicherweise länger als spätere Prüfungen …";
+          }
+        }
       );
     } else {
       const correct = normalizeAnswer(submittedAnswer) === normalizeAnswer(target);
@@ -668,6 +697,9 @@
     }
 
     if (!session) return;
+    if (useModel && result.source !== "fallback") {
+      setModelStatus("Modell bereit. Die Antwort wurde lokal geprüft.", "ready");
+    }
     const isCorrect = result.status === "correct";
     const isPartial = result.status === "partially_correct";
     const updated = engine.recordAnswer(progressByWord, word.id, {
@@ -680,10 +712,12 @@
       modelClient.terminate();
       elements.modelEnabled.checked = false;
       elements.modelEnabled.disabled = true;
+      elements.modelWasm.hidden = true;
       elements.modelLoad.disabled = false;
       elements.modelLoad.textContent = "Modell neu laden";
       setModelStatus(
-        "Die semantische Prüfung ist fehlgeschlagen. Diese Antwort wurde exakt bewertet; das Modell kann neu geladen werden.",
+        "Fehler bei „" + modelStageLabel(result.stage) +
+          "“. Die semantische Prüfung ist fehlgeschlagen; diese Antwort wurde exakt bewertet. Das Modell wird nicht automatisch neu gestartet.",
         "error"
       );
     }
@@ -823,6 +857,9 @@
     elements.setupForm.addEventListener("submit", startRound);
     elements.modelLoad.addEventListener("click", loadLocalModel);
     elements.modelCancel.addEventListener("click", cancelModelLoad);
+    elements.modelWasm.addEventListener("click", () => {
+      void loadLocalModel("wasm");
+    });
     elements.language.addEventListener("change", updateOverview);
     elements.level.addEventListener("change", updateOverview);
     elements.goal.addEventListener("change", updateOverview);

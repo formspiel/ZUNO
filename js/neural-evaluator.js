@@ -75,32 +75,29 @@
     throw new Error("Das Modell hat kein gültiges JSON-Ergebnis zurückgegeben.");
   }
 
-  async function loadWithBackendFallback(options) {
+  async function selectInitialBackend(options) {
     const settings = options || {};
+    if (settings.devicePreference === "wasm") {
+      return { device: "wasm", dtype: "q4" };
+    }
+
     let supportsWebGPU = false;
     try {
-      supportsWebGPU = await settings.supportsWebGPU();
+      supportsWebGPU = Boolean(await settings.supportsWebGPU());
     } catch (error) {
       supportsWebGPU = false;
     }
 
-    if (supportsWebGPU) {
-      try {
-        return {
-          value: await settings.loadForBackend("webgpu", "q4f16"),
-          device: "webgpu",
-          dtype: "q4f16"
-        };
-      } catch (error) {
-        if (settings.onFallback) settings.onFallback(error);
-      }
-    }
+    return supportsWebGPU
+      ? { device: "webgpu", dtype: "q4f16" }
+      : { device: "wasm", dtype: "q4" };
+  }
 
-    return {
-      value: await settings.loadForBackend("wasm", "q4"),
-      device: "wasm",
-      dtype: "q4"
-    };
+  async function loadSelectedBackend(options) {
+    const settings = options || {};
+    const selected = await selectInitialBackend(settings);
+    const value = await settings.loadForBackend(selected.device, selected.dtype);
+    return Object.assign({ value }, selected);
   }
 
   function exactResult(answer, expected) {
@@ -129,6 +126,7 @@
     let nextId = 0;
     const pending = new Map();
     let activeLoad = null;
+    let lastProgress = { stage: "unknown", backend: "" };
 
     function rejectPending(error) {
       pending.forEach(item => item.reject(error));
@@ -136,8 +134,13 @@
     }
 
     function stopWorker(error) {
-      if (worker) worker.terminate();
+      const previousWorker = worker;
       worker = null;
+      if (previousWorker) {
+        previousWorker.onmessage = null;
+        previousWorker.onerror = null;
+        previousWorker.terminate();
+      }
       if (error) rejectPending(error);
       activeLoad = null;
     }
@@ -146,6 +149,7 @@
       if (worker) return worker;
       if (!WorkerType) throw new Error("Dieser Browser unterstützt keine Web Worker.");
 
+      lastProgress = { stage: "unknown", backend: "" };
       worker = new WorkerType(workerUrl || "js/neural-model-worker.js", {
         type: "module"
       });
@@ -155,6 +159,10 @@
         if (!request) return;
 
         if (message.type === "progress") {
+          lastProgress = {
+            stage: message.stage || lastProgress.stage,
+            backend: message.backend || lastProgress.backend
+          };
           if (request.onProgress) request.onProgress(message);
           return;
         }
@@ -164,6 +172,8 @@
             message.message || "Das lokale Modell ist nicht verfügbar."
           );
           error.code = message.code || "runtime";
+          error.stage = message.stage || "unknown";
+          error.backend = message.backend || "";
           request.reject(error);
           if (request.type === "load" || request.type === "evaluate") {
             stopWorker(error);
@@ -184,6 +194,8 @@
         const error = new Error(
           event.message || "Der lokale Modell-Worker konnte nicht gestartet werden."
         );
+        error.stage = lastProgress.stage;
+        error.backend = lastProgress.backend;
         stopWorker(error);
       };
       return worker;
@@ -206,6 +218,7 @@
         } catch (error) {
           pending.delete(id);
           reject(error);
+          if (type === "load" || type === "evaluate") stopWorker(error);
         }
       });
     }
@@ -228,14 +241,14 @@
         activeLoad = { promise, listeners };
         return promise;
       },
-      evaluate(answer, expected, question, options) {
+      evaluate(answer, expected, question, options, onProgress) {
         const settings = normalizeLoadOptions(options);
         return request("evaluate", {
           answer: String(answer || "").slice(0, MAX_ANSWER_LENGTH),
           expected: String(expected || "").slice(0, MAX_ANSWER_LENGTH),
           question: String(question || "").slice(0, MAX_ANSWER_LENGTH),
           maxNewTokens: Math.min(settings.maxNewTokens, MAX_GENERATION_TOKENS)
-        });
+        }, onProgress);
       },
       cancel() {
         stopWorker(new Error("Der Modell-Ladevorgang wurde abgebrochen."));
@@ -246,7 +259,7 @@
     });
   }
 
-  async function evaluateWithFallback(client, answer, expected, question, options) {
+  async function evaluateWithFallback(client, answer, expected, question, options, onProgress) {
     if (isExactMatch(answer, expected)) {
       return Object.assign(exactResult(answer, expected), { source: "exact" });
     }
@@ -256,7 +269,13 @@
         throw new Error("Das lokale Modell ist nicht geladen.");
       }
       return Object.assign(
-        validateResult(await client.evaluate(answer, expected, question, options)),
+        validateResult(await client.evaluate(
+          answer,
+          expected,
+          question,
+          options,
+          onProgress
+        )),
         { source: "model" }
       );
     } catch (error) {
@@ -265,7 +284,9 @@
         explanation:
           "Die lokale Modellprüfung war nicht verfügbar; deshalb wurde nur exakt verglichen.",
         source: "fallback",
-        error: error && error.message ? error.message : "Modellfehler"
+        error: error && error.message ? error.message : "Modellfehler",
+        stage: error && error.stage ? error.stage : "unknown",
+        backend: error && error.backend ? error.backend : ""
       };
     }
   }
@@ -275,7 +296,8 @@
     isExactMatch,
     validateResult,
     parseModelOutput,
-    loadWithBackendFallback,
+    selectInitialBackend,
+    loadSelectedBackend,
     normalizeLoadOptions,
     exactResult,
     createWorkerClient,

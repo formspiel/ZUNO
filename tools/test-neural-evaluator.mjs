@@ -90,41 +90,47 @@ test("uses a validated semantic result and falls back safely on errors", async (
   assert.match(fallback.explanation, /exakt/);
 });
 
-test("uses WebGPU q4f16 first and retries with the WASM q4 model", async () => {
+test("selects WebGPU when available and WASM when unavailable or explicitly preferred", async () => {
+  const selected = await evaluator.selectInitialBackend({
+    devicePreference: "auto",
+    async supportsWebGPU() { return true; },
+  });
+
+  const unavailable = await evaluator.selectInitialBackend({
+    devicePreference: "auto",
+    async supportsWebGPU() { return false; },
+  });
+
+  const preferred = await evaluator.selectInitialBackend({
+    devicePreference: "wasm",
+    async supportsWebGPU() {
+      assert.fail("WASM preference must not probe WebGPU");
+    }
+  });
+
+  assertPlainResult(selected, { device: "webgpu", dtype: "q4f16" });
+  assertPlainResult(unavailable, { device: "wasm", dtype: "q4" });
+  assertPlainResult(preferred, { device: "wasm", dtype: "q4" });
+
+  const adapterError = await evaluator.selectInitialBackend({
+    devicePreference: "auto",
+    async supportsWebGPU() { throw new Error("adapter error"); },
+  });
+  assertPlainResult(adapterError, { device: "wasm", dtype: "q4" });
+});
+
+test("does not switch backend after WebGPU initialization fails", async () => {
   const attempts = [];
-  const fallback = [];
-  const selected = await evaluator.loadWithBackendFallback({
+  await assert.rejects(() => evaluator.loadSelectedBackend({
+    devicePreference: "auto",
     async supportsWebGPU() { return true; },
     async loadForBackend(device, dtype) {
       attempts.push([device, dtype]);
-      if (device === "webgpu") throw new Error("GPU memory unavailable");
-      return "CPU model";
-    },
-    onFallback(error) { fallback.push(error.message); }
-  });
-
-  assert.deepEqual(attempts, [["webgpu", "q4f16"], ["wasm", "q4"]]);
-  assert.equal(selected.device, "wasm");
-  assert.equal(selected.value, "CPU model");
-  assert.deepEqual(fallback, ["GPU memory unavailable"]);
-});
-
-test("skips WebGPU when unavailable and propagates CPU initialization errors", async () => {
-  const attempts = [];
-  const selected = await evaluator.loadWithBackendFallback({
-    async supportsWebGPU() { return false; },
-    async loadForBackend(device, dtype) {
-      attempts.push([device, dtype]);
-      return "CPU model";
+      throw new Error("GPU memory unavailable");
     }
-  });
-  assert.deepEqual(attempts, [["wasm", "q4"]]);
-  assert.equal(selected.device, "wasm");
+  }), /GPU memory unavailable/);
 
-  await assert.rejects(() => evaluator.loadWithBackendFallback({
-    async supportsWebGPU() { throw new Error("adapter error"); },
-    async loadForBackend() { throw new Error("memory exhausted"); }
-  }), /memory exhausted/);
+  assert.deepEqual(attempts, [["webgpu", "q4f16"]]);
 });
 
 test("normalizes explicit device and generation limits", () => {
@@ -151,7 +157,12 @@ test("creates the worker only when a model request is made", async () => {
       this.messages.push(message);
       queueMicrotask(() => {
         this.onmessage({
-          data: { id: message.id, type: "progress", message: "Loading" }
+          data: {
+            id: message.id,
+            type: "progress",
+            stage: message.type === "load" ? "downloading" : "first-inference",
+            message: "Loading"
+          }
         });
         this.onmessage({
           data: {
@@ -170,16 +181,25 @@ test("creates the worker only when a model request is made", async () => {
   assert.equal(workers.length, 0);
   const progress = [];
   const loaded = await client.load({ devicePreference: "wasm" },
-    message => progress.push(message.message));
+    message => progress.push(message));
   assert.equal(loaded.device, "wasm");
   assert.equal(workers.length, 1);
   assert.equal(workers[0].options.type, "module");
-  assert.deepEqual(progress, ["Loading"]);
+  assert.equal(progress[0].stage, "downloading");
+  assert.equal(progress[0].message, "Loading");
 
-  const checked = await client.evaluate("avoid".repeat(50), "to avoid", "avoid");
+  const inferenceProgress = [];
+  const checked = await client.evaluate(
+    "avoid".repeat(50),
+    "to avoid",
+    "avoid",
+    undefined,
+    message => inferenceProgress.push(message)
+  );
   assert.equal(checked.status, "correct");
   assert.equal(workers[0].messages[1].maxNewTokens, 64);
   assert.equal(workers[0].messages[1].answer.length, 200);
+  assert.equal(inferenceProgress[0].stage, "first-inference");
 });
 
 test("coalesces concurrent model loads and forwards progress to each caller", async () => {
@@ -217,12 +237,13 @@ test("coalesces concurrent model loads and forwards progress to each caller", as
 });
 
 test("cancel terminates the worker and rejects the active load", async () => {
+  let worker;
   let terminated = 0;
-  let loadMessage;
   class CancellableWorker {
-    postMessage(message) {
-      loadMessage = message;
+    constructor() {
+      worker = this;
     }
+    postMessage() {}
     terminate() {
       terminated += 1;
     }
@@ -233,9 +254,49 @@ test("cancel terminates the worker and rejects the active load", async () => {
   client.cancel();
   await assert.rejects(pending, /abgebrochen/);
   assert.equal(terminated, 1);
+  assert.equal(worker.onmessage, null);
+  assert.equal(worker.onerror, null);
 });
 
-test("does not automatically retry a failed model load", async () => {
+test("preserves initialization stage on a worker crash and terminates it", async () => {
+  let worker;
+  let loadMessage;
+  let terminated = 0;
+  class CrashingWorker {
+    constructor() {
+      worker = this;
+    }
+    postMessage(message) {
+      loadMessage = message;
+    }
+    terminate() {
+      terminated += 1;
+    }
+  }
+
+  const client = evaluator.createWorkerClient("worker.js", CrashingWorker);
+  const pending = client.load();
+  worker.onmessage({
+    data: {
+      id: loadMessage.id,
+      type: "progress",
+      stage: "initializing",
+      backend: "webgpu",
+      message: "Creating ONNX session"
+    }
+  });
+  worker.onerror({ message: "GPU worker stopped." });
+
+  await assert.rejects(pending, error => {
+    assert.match(error.message, /GPU worker stopped/);
+    assert.equal(error.stage, "initializing");
+    assert.equal(error.backend, "webgpu");
+    return true;
+  });
+  assert.equal(terminated, 1);
+});
+
+test("terminates a worker after WebGPU initialization failure without retrying", async () => {
   let loadRequests = 0;
   let workersStarted = 0;
   let workersTerminated = 0;
@@ -250,8 +311,10 @@ test("does not automatically retry a failed model load", async () => {
         data: {
           id: message.id,
           type: "error",
-          code: "network",
-          message: "Download failed."
+          code: "memory",
+          stage: "initializing",
+          backend: "webgpu",
+          message: "WebGPU session initialization failed."
         }
       }));
     }
@@ -261,8 +324,43 @@ test("does not automatically retry a failed model load", async () => {
   }
 
   const client = evaluator.createWorkerClient("worker.js", FailingWorker);
-  await assert.rejects(client.load(), /Download failed/);
+  await assert.rejects(client.load(), error => {
+    assert.match(error.message, /WebGPU session initialization failed/);
+    assert.equal(error.stage, "initializing");
+    assert.equal(error.backend, "webgpu");
+    return true;
+  });
   assert.equal(loadRequests, 1);
   assert.equal(workersStarted, 1);
   assert.equal(workersTerminated, 1);
+});
+
+test("a later backend attempt requires a separate explicit load request", async () => {
+  const attempts = [];
+  class ExplicitBackendWorker {
+    postMessage(message) {
+      attempts.push(message.devicePreference);
+      queueMicrotask(() => {
+        this.onmessage({
+          data: {
+            id: message.id,
+            type: message.devicePreference === "auto" ? "error" : "ready",
+            stage: "initializing",
+            backend: "webgpu",
+            message: "Initialization failed.",
+            device: "wasm"
+          }
+        });
+      });
+    }
+    terminate() {}
+  }
+
+  const client = evaluator.createWorkerClient("worker.js", ExplicitBackendWorker);
+  await assert.rejects(client.load({ devicePreference: "auto" }), /Initialization failed/);
+  assert.deepEqual(attempts, ["auto"]);
+
+  const ready = await client.load({ devicePreference: "wasm" });
+  assert.equal(ready.device, "wasm");
+  assert.deepEqual(attempts, ["auto", "wasm"]);
 });
