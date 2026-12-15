@@ -119,6 +119,33 @@ test("selects WebGPU when available and WASM when unavailable or explicitly pref
   assertPlainResult(adapterError, { device: "wasm", dtype: "q4" });
 });
 
+test("prefers WASM on iPadOS and touch-enabled iPad desktop mode", async () => {
+  assert.equal(evaluator.isAppleTouchDevice({
+    userAgent: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)",
+    platform: "iPad",
+    maxTouchPoints: 5
+  }), true);
+  assert.equal(evaluator.isAppleTouchDevice({
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)",
+    platform: "MacIntel",
+    maxTouchPoints: 5
+  }), true);
+  assert.equal(evaluator.isAppleTouchDevice({
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)",
+    platform: "MacIntel",
+    maxTouchPoints: 1
+  }), false);
+
+  const selected = await evaluator.selectInitialBackend({
+    devicePreference: "auto",
+    preferWasm: true,
+    async supportsWebGPU() {
+      assert.fail("Touch Apple devices must not probe WebGPU in automatic mode");
+    }
+  });
+  assertPlainResult(selected, { device: "wasm", dtype: "q4" });
+});
+
 test("does not switch backend after WebGPU initialization fails", async () => {
   const attempts = [];
   await assert.rejects(() => evaluator.loadSelectedBackend({

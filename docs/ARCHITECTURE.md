@@ -171,8 +171,10 @@ The Qwen3 0.6B model is loaded only after the learner requests it. The module
 uses the pinned `@huggingface/transformers` 3.8.0 runtime and model revision
 `79346d370dfae34801d26993fda9ae2372900fd0` from
 `onnx-community/Qwen3-0.6B-ONNX`. Automatic selection uses WebGPU
-(`onnx/model_q4f16.onnx`) when an adapter is available and otherwise starts
-with WASM (`onnx/model_q4.onnx`). A failed WebGPU session initialization
+(`onnx/model_q4f16.onnx`) when an adapter is available on desktop and otherwise
+starts with WASM (`onnx/model_q4.onnx`). iPad/iPhone browsers and touch-enabled
+iPadOS desktop mode start with WASM to avoid initializing GPU sessions on
+devices with tighter browser GPU resource limits. A failed WebGPU session initialization
 terminates its worker and never starts WASM automatically; the learner must
 explicitly select the visible WASM/CPU action to try that backend. Learners can
 also choose WASM before loading or limit generations to 32, 64 or 96 tokens

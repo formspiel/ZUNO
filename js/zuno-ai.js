@@ -556,14 +556,16 @@
     return semanticClient;
   }
 
-  async function reviewWithLocalModel(answer, word, mode, onProgress) {
+  async function reviewWithLocalModel(answer, word, mode, onProgress, devicePreference) {
     if (!canUseSemanticReview(answer, word, mode)) {
       throw new Error("Die lokale Prüfung ist nur für nicht akzeptierte englische Antworten verfügbar.");
     }
 
     const client = getSemanticClient();
     if (!semanticModelReady) {
-      await client.load({}, onProgress);
+      await client.load({
+        devicePreference: devicePreference === "wasm" ? "wasm" : "auto"
+      }, onProgress);
       semanticModelReady = true;
     }
 

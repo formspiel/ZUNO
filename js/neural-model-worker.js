@@ -100,6 +100,8 @@ async function loadModel(id, preference) {
 
     const loaded = await evaluator.loadSelectedBackend({
       devicePreference: preference,
+      preferWasm: preference === "auto" &&
+        evaluator.isAppleTouchDevice(self.navigator),
       async supportsWebGPU() {
         return supportsWebGPU() &&
           Boolean(await self.navigator.gpu.requestAdapter());

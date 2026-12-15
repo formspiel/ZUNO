@@ -32,16 +32,32 @@ let workerCreates = 0;
 let modelLoads = 0;
 let inferences = 0;
 let progressAnswers = [];
+let failNextInference = false;
+const requestedBackends = [];
 context.ZUNONeuralEvaluator = {
   createWorkerClient() {
     workerCreates += 1;
     return {
-      async load() {
+      async load(options) {
         modelLoads += 1;
+        requestedBackends.push(options.devicePreference);
         return { device: "wasm" };
       },
       async evaluate() {
         inferences += 1;
+        if (failNextInference) {
+          failNextInference = false;
+          const error = new Error("WebGPU session failed.");
+          error.backend = "webgpu";
+          error.stage = "first-inference";
+          error.diagnostic = {
+            name: "Error",
+            message: "WebGPU session failed.",
+            stage: "first-inference",
+            backend: "webgpu"
+          };
+          throw error;
+        }
         return {
           status: "correct",
           explanation: "Die Antwort trifft die gesuchte Bedeutung."
@@ -118,5 +134,27 @@ await new Promise(resolve => setTimeout(resolve, 0));
 assert.equal(inferences, 2, "A loaded model reviews a later unmatched answer");
 assert.equal(state.correct, 1);
 assert.deepEqual(progressAnswers, [true]);
+
+state.answered = false;
+state.correct = 0;
+state.wrong = 0;
+state.xp = 0;
+state.sessionFinished = false;
+progressAnswers = [];
+failNextInference = true;
+context.checkAnswer("rennen", word);
+await new Promise(resolve => setTimeout(resolve, 0));
+assert.equal(state.correct, 0, "A model failure must not score an answer before the learner chooses");
+assert.equal(state.wrong, 0);
+const failureActions = feedbackChildren.find(child => child.className === "zuno-semantic-actions");
+assert.ok(failureActions, "A recoverable model failure shows explicit choices");
+const wasmButton = failureActions.children.find(
+  child => child.textContent === "WASM/CPU ausdrücklich versuchen"
+);
+assert.ok(wasmButton, "WebGPU failures offer a clearly labeled explicit WASM retry");
+wasmButton.handlers.click();
+await new Promise(resolve => setTimeout(resolve, 0));
+assert.deepEqual(requestedBackends, ["auto", "wasm"]);
+assert.equal(state.correct, 1, "An explicitly selected WASM retry can complete scoring");
 
 console.log("Core vocabulary integration tests passed (stubbed worker only).");
