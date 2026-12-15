@@ -9,7 +9,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, zuno-neural]
   workflow_dispatch:
 
 permissions:
@@ -46,6 +46,7 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html sw.js css data js assets _site/
+          cp neural-test.html neural-worker.js _site/
           # Original-Icon (1,5 MB) wird von der App nicht geladen.
           rm _site/assets/icons/app-icon.png
 
