@@ -163,13 +163,6 @@
 
     showOnly("adminPage");
     updateStreakStatus();
-
-    if (
-      window.ZUNOAI &&
-      typeof window.ZUNOAI.updateSuggestionPanel === "function"
-    ) {
-      window.ZUNOAI.updateSuggestionPanel();
-    }
   };
 
   /* EINSTELLUNGEN: Sprache vorwählen, Französisch hat eigene Unités */

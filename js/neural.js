@@ -619,7 +619,12 @@
           : " Es wurde kein automatischer erneuter Versuch gestartet. Die exakte Prüfung bleibt verfügbar."),
         "error"
       );
-      console.warn("ZUNO Neural: local Qwen3 model could not be loaded.", error);
+      if (error && error.diagnostic) {
+        console.error(
+          "ZUNO Neural: local model initialization diagnostic",
+          error.diagnostic
+        );
+      }
     }
   }
 

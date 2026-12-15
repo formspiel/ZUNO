@@ -25,7 +25,7 @@ js/speech.js            audio button (speech synthesis)
 js/navigation.js        sidebar navigation, language choice, XP page, admin
 js/actions.js           connects buttons (data-call="…") to their functions
 js/french-units.js      practising French by unité, accepted spelling variants
-js/zuno-ai.js           finer answer checking (synonyms, typos), shared suggestions (Supabase)
+js/zuno-ai.js           curated answer checking, typos, optional local semantic review
 js/zuno-examples.js     example-sentence lookup and generation
 js/progress.js          XP, streak, lesson completion
 js/games.js             ZUNO Arcade
@@ -66,6 +66,13 @@ question flow and calls the optional modules where they add something:
 `window.ZUNOProgress.onDashboardUpdate()` / `.onAnswer()` /
 `.onLessonFinished()` (`js/progress.js`). Without them the app still works
 with the basic checking.
+
+The standard vocabulary exercise offers local semantic review only after
+the curated accepted-answer checker rejects an English typed answer. The
+learner must explicitly start the first model load; after a successful load,
+the model can review later unmatched English answers in that session. French,
+multiple-choice and accepted answers never invoke it. A failure or
+cancellation leaves the exact-answer learning flow available.
 
 ## Adding vocabulary
 
@@ -123,8 +130,34 @@ When a new file is added to the app, add it to `FILES` in `sw.js`.
 Opening `index.html` directly from disk (file://) works too, without the
 service worker.
 
-Shared synonym suggestions (Supabase) need a connection; offline the app
-uses the built-in answer lists only.
+Vocabulary practice uses curated local answer lists offline. The optional
+Qwen3 semantic review requires the model files to be cached or a connection
+for its first download.
+
+## Profiles and shared leaderboard
+
+The current site is static and has no account backend, database migrations, or
+authentication configuration. A browser-only username list cannot guarantee
+global uniqueness, protect an account, or provide a shared leaderboard, so
+those features are not simulated locally.
+
+The retired answer-suggestion client was isolated to `js/zuno-ai.js` (submit
+pending suggestions and load approved ones), `js/navigation.js` (refresh the
+admin panel), and the admin markup in `index.html`; its only remote table was
+`synonym_suggestions`. Its approved rows also supplemented runtime answer
+matching. The client calls, UI, and host permission were removed, but no
+database table, schema, migration, or user browser data was changed. The
+legacy local-storage key is no longer read and is deliberately left in place.
+
+Before enabling accounts, add an authentication method beyond a username,
+server-side normalized username uniqueness and reserved/inappropriate-name
+checks, and an opt-in leaderboard API that returns only public aggregate
+statistics. The leaderboard must not expose email addresses or private account
+identifiers. Treat client-submitted game and learning scores as untrusted.
+Any progress migration should copy existing local data without deleting or
+overwriting the original browser data. Do not enable profile or leaderboard UI
+until the backend schema and its account, duplicate-name, privacy, and
+migration tests are deployed and passing.
 
 ## ZUNO Neural
 
@@ -157,6 +190,30 @@ inference is reported separately and is not run during initialization. Failures
 do not trigger automatic retries; learners must click to make another attempt.
 Exact-answer checking remains available independently of model loading and
 inference.
+
+On a caught model-load failure, the worker preserves a bounded diagnostic
+containing only the JavaScript error name, message, lifecycle stage and
+selected backend. The page logs this structured diagnostic to the developer
+console while continuing to show the learner a generic error; answer text,
+prompts and generated output are not included. If Safari terminates the page or
+worker process before JavaScript handles the failure, no in-page diagnostic can
+be guaranteed.
+
+The Transformers.js 3.8.0 package pins `onnxruntime-web` to
+`1.22.0-dev.20250409-89f8206ba4`. That runtime maps the selected `webgpu`
+device to ONNX Runtime's WebGPU execution provider and creates its GPU device
+during backend/session initialization. The preflight in this app calls
+`requestAdapter()` only; success does not prove that `requestDevice()`,
+ONNX session creation, shader validation or buffer allocation succeeds. The
+corresponding ONNX Runtime source includes WebGPU `MatMulNBits` and
+`GatherBlockQuantized` implementations, which is evidence of operator support
+in that runtime, not proof that every operator, shape or data type in the
+pinned Qwen3 graph is compatible. The model repository file metadata was not
+available during the source investigation, so its graph operator inventory
+and exact compatibility cannot be established here. An iPad Safari device
+test and original runtime diagnostic are required to distinguish unsupported
+operators or shader validation from device creation, allocation limits, or
+memory pressure.
 
 The ONNX repository provides q4f16 and q4 graph variants for the same 0.6B
 model. These quantized variants and the bounded generation avoid larger
@@ -246,17 +303,16 @@ required, so the gender is learned with the word.
 The admin area opens only via `https://kiu10.github.io/ZUNO/?admin`; there
 is no password. This is not protection – nothing in a public static page can
 be secret – it just keeps the area out of the normal navigation. It only
-changes data in the browser it runs in. Anything that must really be
-protected (the shared synonym suggestions) has to be secured with Row Level
-Security in Supabase.
+changes data in the browser it runs in.
 
 ## Progress storage
 
-Progress lives in the browser's localStorage under these keys, unchanged
-since the original app: `zuno_xp`, `zuno_streak`, `zuno_learned`,
-`zuno_stats`, `zuno_sessions`, `zuno_last_lesson_day`,
-`zuno_ai_pending_synonyms_v1`, `zunoArcadeHighscores`,
-`zuno_admin_streak_snapshot_v1`. localStorage belongs to the site address
+Progress lives in the browser's localStorage under these keys:
+`zuno_xp`, `zuno_streak`, `zuno_learned`, `zuno_stats`, `zuno_sessions`,
+`zuno_last_lesson_day`, `zunoArcadeHighscores`,
+`zuno_admin_streak_snapshot_v1`. The retired synonym-suggestion key, if
+present from an older version, is left untouched and no longer read.
+localStorage belongs to the site address
 (`https://kiu10.github.io`), so progress carries over as long as the app is
 served from there.
 

@@ -70,7 +70,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
 
-  /* Nur eigene Dateien; Supabase & Co. laufen normal übers Netz. */
+  /* App-Dateien werden lokal gecacht; optionale Modell-Dateien laufen über das Netz. */
   if (request.method !== "GET") return;
   if (new URL(request.url).origin !== self.location.origin) return;
 

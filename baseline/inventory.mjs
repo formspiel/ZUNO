@@ -408,13 +408,6 @@ export function buildDataInventories({
         default: null
       },
       {
-        key: "zuno_ai_pending_synonyms_v1",
-        expectedType: "string",
-        parsedType: "array<suggestion>",
-        source: "zuno-ai.js",
-        default: []
-      },
-      {
         key: "zunoArcadeHighscores",
         expectedType: "string",
         parsedType: "object<game,string|number>",

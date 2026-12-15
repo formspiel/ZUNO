@@ -45,6 +45,15 @@ jobs:
       - name: Test Neural evaluator
         run: node tools/test-neural-evaluator.mjs
 
+      - name: Test vocabulary AI integration
+        run: node tools/test-zuno-ai.mjs
+
+      - name: Test core AI answer flow
+        run: node tools/test-core-ai-integration.mjs
+
+      - name: Validate vocabulary and progress baseline
+        run: node baseline/validate-data-integrity.mjs
+
       # Beispielsätze, Markierung und Antworten aller Wörter.
       # Meldet nur, hält die Veröffentlichung nicht auf.
       - name: Check example sentences
