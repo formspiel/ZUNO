@@ -139,15 +139,27 @@ uses the pinned `@huggingface/transformers` 3.8.0 runtime and model revision
 `79346d370dfae34801d26993fda9ae2372900fd0` from
 `onnx-community/Qwen3-0.6B-ONNX`. The model's `q4f16` ONNX variant is attempted
 on WebGPU (`onnx/model_q4f16.onnx`); unsupported or failed WebGPU
-initialization falls back to `onnx/model_q4.onnx` on WASM. The pinned revision's
-reported file manifest also includes `config.json`, `generation_config.json`,
-`tokenizer.json` and `tokenizer_config.json`. Transformers.js browser caching is enabled where the
-Cache API is available. Model assets and the runtime module are fetched by the
-browser from jsDelivr and Hugging Face; there is no inference server and
+initialization falls back once to `onnx/model_q4.onnx` on WASM. Learners can
+choose WASM before loading or limit generations to 32, 64 or 96 tokens (default
+64); input fields are capped at 200 characters. Only one model instance and
+one inference are allowed per worker. The pinned revision's reported file
+manifest also includes `config.json`, `generation_config.json`, `tokenizer.json`
+and `tokenizer_config.json`. Transformers.js browser caching is enabled where
+the Cache API is available. Model assets and the runtime module are fetched by
+the browser from jsDelivr and Hugging Face; there is no inference server and
 answer text is not sent to either host. Cached resources may remain available
-offline depending on browser storage and cache eviction. The first model
-download is several hundred MB and low-memory devices may not be able to run
-it, so normal exact-match practice remains available at all times.
+offline depending on browser storage and cache eviction.
+
+The ONNX repository provides q4f16 and q4 graph variants for the same 0.6B
+model. These quantized variants and the bounded generation avoid larger
+precision graphs and unbounded output, but the model still requires substantial
+memory for weights, runtime and activations. Browser APIs do not expose a
+reliable estimate of available memory for this workload, and there is no fixed
+RAM threshold that guarantees successful startup. The UI offers an explicit
+cancel action which terminates the worker; failures also terminate the worker
+and require an explicit user click before another attempt. The model-loading
+path does not run a warm-up inference. Model initialization and inference
+failures leave exact-match practice available.
 
 The worker requests only a constrained JSON result with `status` and German
 `explanation`. The main thread validates the exact shape, status enum,
@@ -156,7 +168,9 @@ failed model output falls back to exact normalized matching. A
 `partially_correct` result is shown to the learner but is recorded as not
 fully correct by the existing binary adaptive schedule; no user feedback
 trains model weights. Run `node tools/test-neural-evaluator.mjs` for the
-result-validation, backend fallback, and worker-client tests.
+result-validation, backend fallback, worker single-flight, cancellation and
+manual-retry tests. These tests use a fake worker and never download, initialize
+or execute the model.
 
 The Neural route's Content Security Policy permits only the pinned runtime
 CDN and Hugging Face model-file hosts needed by this worker. Add the page,

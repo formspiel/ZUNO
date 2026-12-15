@@ -282,6 +282,31 @@
   white-space: nowrap;
 }
 
+.neural-model-cancel {
+  min-height: 42px;
+  padding: 9px 13px;
+  border-color: rgba(164, 61, 55, .28);
+  color: var(--bad-text);
+  white-space: nowrap;
+}
+
+.neural-model-options {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.neural-model-options label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.neural-model-options select { min-height: 40px; }
+
 .neural-model-toggle {
   display: flex;
   grid-column: 1 / -1;
@@ -315,6 +340,13 @@
 
 .neural-model-status[data-state="error"] { color: var(--bad-text); }
 .neural-model-status[data-state="ready"] { color: var(--good-text); }
+.neural-model-caveat {
+  grid-column: 1 / -1;
+  margin: -5px 0 0;
+  color: var(--subtle);
+  font-size: 10px;
+  line-height: 1.45;
+}
 
 .neural-side {
   display: grid;
@@ -699,8 +731,15 @@
   .neural-intro h1 { font-size: 2.15rem; }
   .neural-intro-copy { font-size: 14px; }
   .neural-form { grid-template-columns: 1fr; gap: 12px; }
-  .neural-model-card { grid-template-columns: 1fr; }
+  .neural-model-card { grid-template-columns: 1fr 1fr; }
+  .neural-model-copy,
+  .neural-model-options,
+  .neural-model-toggle,
+  .neural-model-progress,
+  .neural-model-status,
+  .neural-model-caveat { grid-column: 1 / -1; }
   .neural-model-load { justify-self: start; }
+  .neural-model-cancel { justify-self: end; }
   .neural-dashboard { grid-template-columns: 1fr; }
   .neural-mastery,
   .neural-language-stats,
