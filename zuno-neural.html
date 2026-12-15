@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7d69e8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>ZUNO Neural · Lokales Lernlabor</title>
+  <meta name="description" content="Ein lokales Vokabeltraining mit adaptiver Wiederholung und optionaler semantischer Qwen3-Prüfung direkt im Browser." />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/neural.css" />
+</head>
+<body class="neural-page">
+  <header class="neural-topbar">
+    <a class="neural-brand" href="./" aria-label="Zur ZUNO-Startseite">ZUNO<span>.</span></a>
+    <div class="neural-topbar-actions">
+      <span class="neural-prototype-badge"><span aria-hidden="true"></span> Lokales Lernen</span>
+      <a class="neural-back-link" href="./">Zur ZUNO-App <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="neural-shell">
+    <section class="neural-intro" aria-labelledby="pageTitle">
+      <p class="neural-eyebrow">ZUNO · NEURAL STUDIO</p>
+      <h1 id="pageTitle">Lernen, das sich anpasst.</h1>
+      <p class="neural-intro-copy">
+        Übe in deinem Tempo. Deine Antworten steuern, welche Wörter du als Nächstes
+        wiederholst – direkt auf diesem Gerät.
+      </p>
+      <p class="neural-disclosure">
+        <span aria-hidden="true">i</span>
+        Die Wiederholung ist algorithmisch. Die optionale Qwen3-Prüfung läuft lokal im Browser.
+      </p>
+    </section>
+
+    <div id="neuralNotice" class="neural-notice" role="status" aria-live="polite" hidden></div>
+
+    <div id="neuralHome" class="neural-home">
+      <section class="neural-panel neural-setup" aria-labelledby="setupTitle">
+        <div class="neural-panel-heading">
+          <div>
+            <p class="neural-eyebrow">DEIN LERNRAUM</p>
+            <h2 id="setupTitle">Training vorbereiten</h2>
+          </div>
+          <span class="neural-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+
+        <form id="neuralSetupForm" class="neural-form" aria-busy="true">
+          <div class="neural-field">
+            <label for="neuralLanguage">Sprache</label>
+            <select id="neuralLanguage" name="language">
+              <option value="en">Englisch</option>
+              <option value="fr">Französisch</option>
+            </select>
+          </div>
+          <div class="neural-field">
+            <label for="neuralLevel">Niveau</label>
+            <select id="neuralLevel" name="level">
+              <option>A1</option>
+              <option>A2</option>
+              <option selected>B1</option>
+              <option>B2</option>
+              <option>C1</option>
+              <option>C2</option>
+            </select>
+          </div>
+          <div class="neural-field">
+            <label for="neuralDirection">Abfragerichtung</label>
+            <select id="neuralDirection" name="direction">
+              <option value="foreign-to-german">Wort → Deutsch</option>
+              <option value="german-to-foreign">Deutsch → Wort</option>
+            </select>
+          </div>
+          <div class="neural-field">
+            <label for="neuralGoal">Fragen pro Runde</label>
+            <select id="neuralGoal" name="goal">
+              <option value="5">5 Fragen</option>
+              <option value="10" selected>10 Fragen</option>
+              <option value="15">15 Fragen</option>
+            </select>
+          </div>
+          <section class="neural-model-card" aria-labelledby="neuralModelTitle">
+            <div class="neural-model-copy">
+              <p class="neural-eyebrow">OPTIONAL · ENGLISCH</p>
+              <h3 id="neuralModelTitle">Semantische Antwortprüfung</h3>
+              <p>Qwen3 0.6B prüft Bedeutungen direkt auf deinem Gerät. Beim ersten Laden werden mehrere hundert MB vom Hugging Face Hub geladen. Antworten werden nicht übertragen; das Modell trainiert keine neuen Gewichte. Die erste Inferenz startet erst beim Prüfen einer Antwort. Falls WebGPU nicht initialisiert werden kann, wird WASM/CPU nicht automatisch gestartet – ein Wechsel erfordert deine Bestätigung. Kleine Modelle können Bedeutungen gelegentlich falsch einstufen.</p>
+            </div>
+            <button id="neuralModelLoadButton" class="secondary-btn neural-model-load" type="button">Lokales Modell laden</button>
+            <button id="neuralModelCancelButton" class="secondary-btn neural-model-cancel" type="button" hidden>Ladevorgang abbrechen</button>
+            <button id="neuralModelWasmButton" class="secondary-btn neural-model-load" type="button" hidden>WASM/CPU stattdessen versuchen</button>
+            <div class="neural-model-options">
+              <div>
+                <label for="neuralModelDevice">Ausführung</label>
+                <select id="neuralModelDevice">
+                  <option value="auto" selected>Automatisch (Apple mobil: WASM, sonst WebGPU)</option>
+                  <option value="wasm">WASM/CPU bevorzugen</option>
+                </select>
+              </div>
+              <div>
+                <label for="neuralMaxTokens">Antwortlimit</label>
+                <select id="neuralMaxTokens">
+                  <option value="32">32 Tokens</option>
+                  <option value="64" selected>64 Tokens</option>
+                  <option value="96">96 Tokens</option>
+                </select>
+              </div>
+            </div>
+            <label class="neural-model-toggle" for="neuralModelEnabled">
+              <input id="neuralModelEnabled" type="checkbox" disabled />
+              Semantische Prüfung für Englisch verwenden
+            </label>
+            <progress id="neuralModelProgress" class="neural-model-progress" max="100" value="0" hidden></progress>
+            <p id="neuralModelStatus" class="neural-model-status" role="status" aria-live="polite">Noch nicht geladen. Der Download startet nur nach deiner Auswahl. Ohne Modell bleibt der bisherige exakte Wortvergleich aktiv.</p>
+            <p class="neural-model-caveat">Das Modell benötigt viel Speicher. Verfügbaren Gerätespeicher kann die Seite nicht zuverlässig messen; auch ein erfolgreicher Start garantiert nicht, dass die Inferenz auf jedem Gerät gelingt.</p>
+          </section>
+          <p id="neuralAvailability" class="neural-availability" aria-live="polite">Lerninhalte werden geladen …</p>
+          <button id="neuralStartButton" class="primary-btn neural-start" type="submit" disabled>
+            <span id="neuralStartLabel">Lerninhalte laden …</span><span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+
+      <aside class="neural-side">
+        <section class="neural-panel neural-stats" aria-labelledby="statsTitle">
+          <p class="neural-eyebrow">DEIN FORTSCHRITT</p>
+          <h2 id="statsTitle">Klarer Überblick.</h2>
+          <p class="neural-muted">Deine Lernstatistik bleibt auf diesem Gerät.</p>
+          <div class="neural-stat-list">
+            <div class="neural-stat">
+              <span>Wörter im Lernset</span>
+              <strong id="neuralWordCount">–</strong>
+            </div>
+            <div class="neural-stat">
+              <span>Wiederholungen fällig</span>
+              <strong id="neuralDueCount">–</strong>
+            </div>
+            <div class="neural-stat">
+              <span>Beantwortet</span>
+              <strong id="neuralAnsweredCount">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="neural-note" aria-labelledby="methodTitle">
+          <span class="neural-note-icon" aria-hidden="true">✦</span>
+          <div>
+            <h2 id="methodTitle">Einfach. Nachvollziehbar.</h2>
+            <p>Richtige Antworten verschieben die Wiederholung nach hinten. Bei Fehlern kommt das Wort wieder nach vorn.</p>
+          </div>
+        </section>
+      </aside>
+
+      <section class="neural-dashboard" aria-label="Adaptive Lernstatistik">
+        <section class="neural-panel neural-mastery" aria-labelledby="masteryTitle">
+          <p class="neural-eyebrow">GESAMTÜBERBLICK</p>
+          <h2 id="masteryTitle">Deine Lernkurve.</h2>
+          <div class="neural-mastery-value">
+            <strong id="neuralOverallMastery">0%</strong>
+            <span>Mastery</span>
+          </div>
+          <div id="neuralMasteryTrack" class="neural-mastery-track" role="progressbar" aria-label="Durchschnittliche Wortbeherrschung" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="neuralMasteryFill"></span>
+          </div>
+          <p id="neuralMasteryNote" class="neural-muted">Noch keine Antworten ausgewertet.</p>
+        </section>
+
+        <section class="neural-panel neural-retention" aria-labelledby="retentionTitle">
+          <div class="neural-dashboard-heading">
+            <div>
+              <p class="neural-eyebrow">LETZTE 14 TAGE</p>
+              <h2 id="retentionTitle">Behalten im Zeitverlauf.</h2>
+            </div>
+            <strong id="neuralRetentionSummary" class="neural-dashboard-value">–</strong>
+          </div>
+          <div id="neuralRetentionChart" class="neural-retention-chart" role="list" aria-label="Tägliche Antwortgenauigkeit der letzten 14 Tage"></div>
+          <p id="neuralRetentionNote" class="neural-muted">Nach deinen ersten Antworten erscheint hier dein Verlauf.</p>
+        </section>
+
+        <section class="neural-panel neural-language-stats" aria-labelledby="languageStatsTitle">
+          <p class="neural-eyebrow">SPRACHEN</p>
+          <h2 id="languageStatsTitle">Wo du übst.</h2>
+          <div class="neural-table-wrap">
+            <table class="neural-table">
+              <thead>
+                <tr><th scope="col">Sprache</th><th scope="col">Treffer</th><th scope="col">Mastery</th></tr>
+              </thead>
+              <tbody id="neuralLanguageStats"></tbody>
+            </table>
+          </div>
+          <p id="neuralLanguageGap" class="neural-language-gap" hidden></p>
+        </section>
+
+        <section class="neural-panel neural-weaknesses" aria-labelledby="weaknessTitle">
+          <p class="neural-eyebrow">GEZIELT ÜBEN</p>
+          <h2 id="weaknessTitle">Das braucht noch Aufmerksamkeit.</h2>
+          <ul id="neuralWeaknessList" class="neural-list"></ul>
+        </section>
+
+        <section class="neural-panel neural-upcoming" aria-labelledby="upcomingTitle">
+          <p class="neural-eyebrow">ALS NÄCHSTES</p>
+          <h2 id="upcomingTitle">Anstehende Wiederholungen.</h2>
+          <ol id="neuralUpcomingList" class="neural-list"></ol>
+        </section>
+
+        <section class="neural-panel neural-history" aria-labelledby="historyTitle">
+          <p class="neural-eyebrow">DEIN VERLAUF</p>
+          <h2 id="historyTitle">Letzte Lernrunden.</h2>
+          <ol id="neuralHistoryList" class="neural-list"></ol>
+        </section>
+      </section>
+    </div>
+
+    <section id="neuralLesson" class="neural-panel neural-lesson" aria-labelledby="questionTitle" hidden>
+      <div class="neural-lesson-top">
+        <button id="neuralExitButton" class="neural-text-button" type="button">← Lernraum</button>
+        <span id="neuralQuestionCount" class="neural-question-count"></span>
+      </div>
+      <div class="neural-progress" role="progressbar" aria-label="Rundenfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="neuralProgressFill"></span>
+      </div>
+      <p id="neuralQueueHint" class="neural-queue-hint"></p>
+      <div class="neural-question-block">
+        <p id="neuralQuestionDirection" class="neural-eyebrow"></p>
+        <h2 id="questionTitle" class="neural-question"></h2>
+      </div>
+      <form id="neuralAnswerForm" class="neural-answer-form">
+        <label for="neuralAnswer">Deine Antwort</label>
+        <input id="neuralAnswer" name="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" required />
+        <p id="neuralFeedback" class="neural-feedback" aria-live="polite"></p>
+        <div class="neural-answer-actions">
+          <button id="neuralSkipButton" class="secondary-btn" type="button">Überspringen</button>
+          <button id="neuralSubmitButton" class="primary-btn" type="submit">Prüfen</button>
+          <button id="neuralNextButton" class="primary-btn" type="button" hidden>Weiter <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="neuralSummary" class="neural-panel neural-summary" aria-labelledby="summaryTitle" hidden>
+      <p class="neural-eyebrow">RUNDE ABGESCHLOSSEN</p>
+      <h2 id="summaryTitle">Guter Fokus.</h2>
+      <p id="neuralSummaryCopy" class="neural-muted"></p>
+      <div class="neural-summary-score">
+        <strong id="neuralScore">0 / 0</strong>
+        <span id="neuralAccuracy">0% richtig</span>
+      </div>
+      <p class="neural-summary-note">Deine Antworten haben den lokalen Wiederholungsplan aktualisiert. Teilweise richtige Antworten zählen für die Wiederholung vorsichtshalber nicht als vollständig richtig.</p>
+      <button id="neuralReturnButton" class="primary-btn" type="button">Zur Übersicht</button>
+    </section>
+  </main>
+
+  <footer class="neural-footer">ZUNO Neural · Lernfortschritt und optionale Qwen3-Inferenz bleiben auf diesem Gerät</footer>
+
+  <script src="data/en.js" defer></script>
+  <script src="data/fr.js" defer></script>
+  <script src="js/neural-engine.js" defer></script>
+  <script src="js/neural-evaluator.js" defer></script>
+  <script src="js/neural.js" defer></script>
+  <script src="js/offline.js" defer></script>
+</body>
+</html>

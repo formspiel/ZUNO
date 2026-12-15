@@ -12,10 +12,12 @@ const CACHE = "zuno-v4";
 const FILES = [
   "./",
   "index.html",
+  "zuno-neural.html",
   "css/app.css",
   "css/games.css",
   "css/animations.css",
   "css/navigation.css",
+  "css/neural.css",
   "data/en.js",
   "data/fr.js",
   "data/fr-units.js",
@@ -30,6 +32,10 @@ const FILES = [
   "js/zuno-examples.js",
   "js/progress.js",
   "js/games.js",
+  "js/neural-engine.js",
+  "js/neural-evaluator.js",
+  "js/neural-model-worker.js",
+  "js/neural.js",
   "js/offline.js",
   "assets/background/waves-light.svg",
   "assets/background/waves-dark.svg",
@@ -64,7 +70,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
 
-  /* Nur eigene Dateien; Supabase & Co. laufen normal übers Netz. */
+  /* App-Dateien werden lokal gecacht; optionale Modell-Dateien laufen über das Netz. */
   if (request.method !== "GET") return;
   if (new URL(request.url).origin !== self.location.origin) return;
 

@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#7d69e8" />
-  <!-- Nur eigene Dateien und Supabase; kein Inline-JavaScript.
+  <!-- Keine Inline-Skripte; lokale Modelle laden nur nach Nutzeraktion.
        Buttons rufen ihre Funktion über data-call auf (js/actions.js). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://nmowzwrxcbvvzodmxlao.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <title>ZUNO</title>
   <meta name="description" content="ZUNO – Vokabeltrainer für Englisch und Französisch, mit Schulbuch-Units, XP und Arcade." />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png" />
@@ -29,6 +29,10 @@
 
       <button type="button" data-call="zunoNavigate" data-arg="learning" data-zuno-nav="learning">
         <span class="zuno-nav-icon">📚</span><span>Lernen</span>
+      </button>
+
+      <button type="button" data-call="openZunoNeural" data-zuno-nav="neural">
+        <span class="zuno-nav-icon" aria-hidden="true">✦</span><span>Neural</span>
       </button>
 
       <button type="button" data-call="zunoNavigate" data-arg="stats" data-zuno-nav="stats">
@@ -382,12 +386,6 @@
       </div>
 
       <div class="zuno-admin-card">
-        <h2>🧠 ZUNO AI</h2>
-        <p>Synonym-Vorschläge und Antwortalternativen prüfen.</p>
-        <div id="zunoAIAdminPanel"></div>
-      </div>
-
-      <div class="zuno-admin-card">
         <h2>🧪 System</h2>
         <p>Diese Seite ist für Tests und die Verwaltung der App gedacht.</p>
         <button type="button" class="zuno-admin-button secondary" data-call="showDashboard">
@@ -412,6 +410,7 @@
   <script src="js/navigation.js"></script>
   <script src="js/actions.js"></script>
   <script src="js/french-units.js"></script>
+  <script src="js/neural-evaluator.js"></script>
   <script src="js/zuno-ai.js"></script>
   <script src="js/zuno-examples.js"></script>
   <script src="js/progress.js"></script>

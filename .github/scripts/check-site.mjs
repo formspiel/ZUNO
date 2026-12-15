@@ -3,8 +3,8 @@
 /*
   Quick checks before publishing:
   - every JavaScript file parses
-  - every file index.html loads exists
-  - every file index.html or the scripts load is in the offline list
+  - every file an HTML page loads exists
+  - every file an HTML page or the scripts load is in the offline list
     of sw.js, and every file in that list exists
 */
 
@@ -22,6 +22,8 @@ const jsFiles = ["sw.js", ...["js", "data"].flatMap(dir =>
     .filter(name => name.endsWith(".js"))
     .map(name => `${dir}/${name}`)
 )];
+const htmlFiles = fs.readdirSync(root)
+  .filter(name => name.endsWith(".html"));
 
 for (const file of jsFiles) {
   try {
@@ -32,13 +34,26 @@ for (const file of jsFiles) {
 }
 
 const offline = JSON.parse(read("sw.js").match(/const FILES = (\[[\s\S]*?\]);/)[1]);
-const html = read("index.html");
-const loaded = [...html.matchAll(/(?:src|href)="([^"#:]+)"/g)].map(match => match[1]);
+const loaded = [
+  ...htmlFiles,
+  ...htmlFiles.flatMap(file =>
+    [...read(file).matchAll(/(?:src|href)="([^"#:]+)"/g)]
+      .map(match => match[1])
+  )
+];
 const images = jsFiles
   .flatMap(file => [...read(file).matchAll(/["'](assets\/[^"']+\.png)["']/g)])
   .map(match => match[1]);
+const javascriptDependencies = jsFiles.flatMap(file => {
+  const source = read(file);
+  const workerPaths = [...source.matchAll(/new Worker\(\s*["']([^"']+)["']/g)]
+    .map(match => match[1]);
+  const imports = [...source.matchAll(/\bimport\s+(?:[^'"]*?\s+from\s+)?["'](\.{1,2}\/[^"']+)["']/g)]
+    .map(match => path.posix.normalize(path.posix.join(path.posix.dirname(file), match[1])));
+  return [...workerPaths, ...imports];
+});
 
-for (const file of new Set([...loaded, ...images])) {
+for (const file of new Set([...loaded, ...images, ...javascriptDependencies])) {
   if (!fs.existsSync(path.join(root, file))) errors.push(`missing: ${file}`);
   if (!offline.includes(file)) errors.push(`not in sw.js FILES: ${file}`);
 }

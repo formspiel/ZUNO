@@ -106,6 +106,10 @@
     }
   };
 
+  window.openZunoNeural = function() {
+    window.location.href = "zuno-neural.html";
+  };
+
   window.zunoChooseLanguage = function(language) {
     selectedLanguage = language;
 
@@ -159,13 +163,6 @@
 
     showOnly("adminPage");
     updateStreakStatus();
-
-    if (
-      window.ZUNOAI &&
-      typeof window.ZUNOAI.updateSuggestionPanel === "function"
-    ) {
-      window.ZUNOAI.updateSuggestionPanel();
-    }
   };
 
   /* EINSTELLUNGEN: Sprache vorwählen, Französisch hat eigene Unités */

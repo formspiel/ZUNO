@@ -9,26 +9,22 @@ name: Deploy to GitHub Pages
 
 on:
   push:
+    branches: [main, zuno-neural, 'fix/**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    # In Forks (z. B. zum Entwickeln) nichts veröffentlichen.
-    if: ${{ !github.event.repository.fork }}
+  validate:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -36,16 +32,51 @@ jobs:
       - name: Check files
         run: node .github/scripts/check-site.mjs
 
+      - name: Test Neural engine
+        run: node tools/test-neural-engine.mjs
+
+      - name: Test Neural evaluator
+        run: node tools/test-neural-evaluator.mjs
+
+      - name: Test vocabulary AI integration
+        run: node tools/test-zuno-ai.mjs
+
+      - name: Test core AI answer flow
+        run: node tools/test-core-ai-integration.mjs
+
+      - name: Validate vocabulary and progress baseline
+        run: node baseline/validate-data-integrity.mjs
+
       # Beispielsätze, Markierung und Antworten aller Wörter.
       # Meldet nur, hält die Veröffentlichung nicht auf.
       - name: Check example sentences
         continue-on-error: true
         run: node tools/check-examples.mjs --list
 
+  deploy:
+    # Nur die vorgesehenen Veröffentlichungsbranches dürfen live deployen.
+    if: ${{ !github.event.repository.fork && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/zuno-neural') }}
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
       - name: Assemble site
         run: |
           mkdir _site
           cp -r index.html sw.js css data js assets _site/
+          cp zuno-neural.html _site/
           # Original-Icon (1,5 MB) wird von der App nicht geladen.
           rm _site/assets/icons/app-icon.png
 
@@ -59,7 +90,46 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+
+      - name: Wait for Pages artifact to become discoverable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          const repository = process.env.GITHUB_REPOSITORY;
+          const runId = process.env.GITHUB_RUN_ID;
+          const artifactName = process.env.PAGES_ARTIFACT_NAME;
+          const endpoint = `https://api.github.com/repos/${repository}/actions/runs/${runId}/artifacts?per_page=100`;
+
+          for (let attempt = 0; attempt < 20; attempt += 1) {
+            const response = await fetch(endpoint, {
+              headers: {
+                accept: "application/vnd.github+json",
+                authorization: `Bearer ${process.env.GH_TOKEN}`,
+                "x-github-api-version": "2022-11-28"
+              }
+            });
+            if (!response.ok) {
+              throw new Error(`Could not check Pages artifacts: HTTP ${response.status}`);
+            }
+
+            const { artifacts = [] } = await response.json();
+            const matches = artifacts.filter(artifact =>
+              artifact.name === artifactName && !artifact.expired
+            );
+            if (matches.length === 1) process.exit(0);
+            if (matches.length > 1) {
+              throw new Error(`Expected one artifact named ${artifactName}, found ${matches.length}.`);
+            }
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
+
+          throw new Error(`Artifact ${artifactName} did not become visible for this workflow run.`);
+          NODE
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
