@@ -6,8 +6,8 @@
 
    Erweiterungen hängen sich nicht mehr durch Überschreiben ein,
    sondern werden hier direkt aufgerufen, wenn sie geladen sind:
-   - window.ZUNOAI (js/zuno-ai.js): genauere Prüfung, Tippfehler-
-     Hinweis, Vorschlag-Button
+   - window.ZUNOAI (js/zuno-ai.js): kuratierte Antwortprüfung,
+     Tippfehlerhinweis, optionale lokale semantische Prüfung
    - window.ZUNOProgress (js/progress.js): XP-Anzeige, Streak,
      Animationen
 ========================================= */
@@ -576,7 +576,133 @@ function checkAnswer(answer, word) {
   if (state.answered) return;
   state.answered = true;
   const isCorrect = answerMatches(answer, word);
+  const canReview = !isCorrect &&
+    window.ZUNOAI &&
+    typeof window.ZUNOAI.canUseSemanticReview === 'function' &&
+    window.ZUNOAI.canUseSemanticReview(answer, word, state.currentMode);
 
+  if (canReview) {
+    disableAnswerControls();
+    if (window.ZUNOAI.isSemanticModelReady()) {
+      showSemanticReviewProgress();
+      runSemanticReview(answer, word);
+    } else {
+      showSemanticReviewPrompt(answer, word);
+    }
+    return;
+  }
+
+  settleAnswer(answer, word, isCorrect);
+}
+
+function disableAnswerControls() {
+  document.querySelectorAll('.option').forEach(button => {
+    button.disabled = true;
+  });
+  document.querySelectorAll('#answerArea input, #answerArea button').forEach(element => {
+    element.disabled = true;
+  });
+}
+
+function showSemanticReviewPrompt(answer, word) {
+  const feedback = document.getElementById('feedbackArea');
+  feedback.innerHTML = '';
+  const message = document.createElement('div');
+  message.className = 'feedback bad';
+  message.textContent =
+    'Diese Antwort passt nicht zu den gespeicherten Lösungen. Eine optionale lokale KI-Prüfung kann sie semantisch bewerten.';
+  feedback.appendChild(message);
+
+  const actions = document.createElement('div');
+  actions.className = 'zuno-semantic-actions';
+  const reviewButton = document.createElement('button');
+  reviewButton.type = 'button';
+  reviewButton.className = 'secondary-btn';
+  reviewButton.textContent = 'Mit lokaler KI prüfen';
+  reviewButton.addEventListener('click', () => {
+    reviewButton.disabled = true;
+    skipButton.disabled = true;
+    showSemanticReviewProgress();
+    runSemanticReview(answer, word);
+  });
+
+  const skipButton = document.createElement('button');
+  skipButton.type = 'button';
+  skipButton.className = 'secondary-btn';
+  skipButton.textContent = 'Ohne KI fortfahren';
+  skipButton.addEventListener('click', () => {
+    settleAnswer(answer, word, false);
+  });
+
+  actions.append(reviewButton, skipButton);
+  feedback.appendChild(actions);
+}
+
+function showSemanticReviewProgress() {
+  const feedback = document.getElementById('feedbackArea');
+  feedback.innerHTML = '';
+  const message = document.createElement('div');
+  message.className = 'feedback';
+  message.setAttribute('role', 'status');
+  message.setAttribute('aria-live', 'polite');
+  message.textContent = 'Lokale Modellprüfung wird vorbereitet …';
+  feedback.appendChild(message);
+
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.className = 'secondary-btn';
+  cancelButton.textContent = 'Prüfung abbrechen';
+  cancelButton.addEventListener('click', () => {
+    if (window.ZUNOAI) window.ZUNOAI.cancelSemanticReview();
+  });
+  feedback.appendChild(cancelButton);
+  return message;
+}
+
+async function runSemanticReview(answer, word) {
+  const message = document.querySelector('#feedbackArea [role="status"]') ||
+    showSemanticReviewProgress();
+  try {
+    const result = await window.ZUNOAI.reviewWithLocalModel(
+      answer,
+      word,
+      state.currentMode,
+      progress => {
+        if (!progress) return;
+        const label = progress.message ||
+          (progress.stage ? `Lokale Modellprüfung: ${progress.stage}` : "");
+        const percent = Number.isFinite(progress.percent)
+          ? ` (${Math.round(progress.percent)}%)`
+          : "";
+        if (label) message.textContent = `${label}${percent}`;
+      }
+    );
+    settleAnswer(answer, word, result.status === 'correct', result);
+  } catch (error) {
+    if (error && error.diagnostic) {
+      console.error("ZUNO vocabulary AI initialization diagnostic", {
+        name: error.diagnostic.name,
+        message: error.diagnostic.message,
+        stage: error.diagnostic.stage,
+        backend: error.diagnostic.backend
+      });
+    } else if (!/abgebrochen|beendet/i.test(String(error && error.message || ""))) {
+      console.error("ZUNO vocabulary AI review failed", {
+        name: String(error && error.name || "Error").slice(0, 100),
+        stage: String(error && error.stage || "unknown").slice(0, 40),
+        backend: String(error && error.backend || "").slice(0, 20)
+      });
+    }
+    settleAnswer(answer, word, false, {
+      status: 'incorrect',
+      explanation:
+        'Die lokale KI konnte nicht prüfen. Die gespeicherten exakten Lösungen bleiben maßgeblich.',
+      source: 'fallback'
+    });
+  }
+}
+
+function settleAnswer(answer, word, isCorrect, semanticResult = null) {
   if (isCorrect) {
     state.correct += 1;
     state.xp += 10;
@@ -593,16 +719,28 @@ function checkAnswer(answer, word) {
   document.querySelectorAll('.option').forEach((button) => {
     button.disabled = true;
     const optionText = button.querySelector('span:last-child')?.textContent || button.textContent;
-    if (answerMatches(optionText, word)) button.classList.add('correct');
+    if (
+      (isCorrect && normalize(optionText) === normalize(answer)) ||
+      answerMatches(optionText, word)
+    ) button.classList.add('correct');
     else if (normalize(optionText) === normalize(answer)) button.classList.add('wrong');
   });
-  document.querySelectorAll('#answerArea input, #answerArea button').forEach((element) => {
-    element.disabled = true;
-  });
+  disableAnswerControls();
 
   const feedback = document.getElementById('feedbackArea');
   const correctAnswer = state.currentMode === 'reverse' ? word.word : word.translation;
-  feedback.innerHTML = `<div class="feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '✓ Richtig! +10 XP' : `✕ Nicht ganz. Richtig wäre: ${escapeHTML(correctAnswer)}`}</div>`;
+  const feedbackText = semanticResult?.status === 'partially_correct'
+    ? `◐ Teilweise passend. Richtig wäre: ${escapeHTML(correctAnswer)}`
+    : isCorrect
+      ? `${semanticResult ? '✓ Semantisch passend!' : '✓ Richtig!'} +10 XP`
+      : `✕ Nicht ganz. Richtig wäre: ${escapeHTML(correctAnswer)}`;
+  feedback.innerHTML = `<div class="feedback ${isCorrect ? 'good' : 'bad'}">${feedbackText}</div>`;
+  if (semanticResult && semanticResult.explanation) {
+    const explanation = document.createElement('p');
+    explanation.className = 'small';
+    explanation.textContent = semanticResult.explanation;
+    feedback.appendChild(explanation);
+  }
   document.getElementById('exerciseMascot').src = isCorrect ? 'assets/mascot/thumbs-up.png' : 'assets/mascot/think.png';
   updateDashboard();
   if (window.ZUNOAI) window.ZUNOAI.afterAnswer(answer, word, state.currentMode, isCorrect);

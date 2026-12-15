@@ -8,6 +8,23 @@
   const MAX_EXPLANATION_LENGTH = 240;
   const MAX_ANSWER_LENGTH = 200;
   const MAX_GENERATION_TOKENS = 96;
+  const MAX_DIAGNOSTIC_LENGTH = 1000;
+
+  function validateDiagnostic(value, fallback) {
+    const source = value && typeof value === "object" ? value : {};
+    const safeText = (text, maxLength) => String(text || "")
+      .replace(/[\u0000-\u001f\u007f]/g, " ")
+      .slice(0, maxLength);
+    return {
+      name: safeText(source.name || fallback && fallback.name || "Error", 100),
+      message: safeText(
+        source.message || fallback && fallback.message || "No error message provided.",
+        MAX_DIAGNOSTIC_LENGTH
+      ),
+      stage: safeText(source.stage || fallback && fallback.stage || "unknown", 40),
+      backend: safeText(source.backend || fallback && fallback.backend || "", 20)
+    };
+  }
 
   function normalizeAnswer(value) {
     return String(value || "")
@@ -172,8 +189,14 @@
             message.message || "Das lokale Modell ist nicht verfügbar."
           );
           error.code = message.code || "runtime";
-          error.stage = message.stage || "unknown";
-          error.backend = message.backend || "";
+          error.diagnostic = validateDiagnostic(message.diagnostic, {
+            name: error.name,
+            message: error.message,
+            stage: message.stage,
+            backend: message.backend
+          });
+          error.stage = error.diagnostic.stage;
+          error.backend = error.diagnostic.backend;
           request.reject(error);
           if (request.type === "load" || request.type === "evaluate") {
             stopWorker(error);
@@ -194,8 +217,14 @@
         const error = new Error(
           event.message || "Der lokale Modell-Worker konnte nicht gestartet werden."
         );
-        error.stage = lastProgress.stage;
-        error.backend = lastProgress.backend;
+        error.diagnostic = validateDiagnostic(null, {
+          name: error.name,
+          message: error.message,
+          stage: lastProgress.stage,
+          backend: lastProgress.backend
+        });
+        error.stage = error.diagnostic.stage;
+        error.backend = error.diagnostic.backend;
         stopWorker(error);
       };
       return worker;

@@ -1,21 +1,15 @@
 
 /* =========================================
    ZUNO AI
-   Answer Checker + Shared Synonym Feedback
-   Version 4.0
+   Curated Answer Checker + Optional Local Semantic Review
+   Version 5.0
 ========================================= */
 
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "zuno_ai_pending_synonyms_v1";
-
-  const SUPABASE_URL = "https://nmowzwrxcbvvzodmxlao.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_tMDQZ8FJgjtCbTHMxBvGEw_3Cuwymj-";
-  const SUPABASE_TABLE = "synonym_suggestions";
-
-  const approvedSynonyms = new Map();
-  const approvedTranslations = new Map();
+  let semanticClient = null;
+  let semanticModelReady = false;
 
   /* =========================================
      1. NORMALIZATION
@@ -47,10 +41,6 @@
 
   function getLanguage(word) {
     return String(word?.language || "en").toLowerCase();
-  }
-
-  function scopedKey(language, word) {
-    return getLanguage({ language }) + "|" + normalize(word);
   }
 
   function getWordArray(word, properties) {
@@ -247,121 +237,7 @@
   }
 
   /* =========================================
-     5. SUPABASE
-  ========================================= */
-
-  function supabaseHeaders(extra = {}) {
-    return {
-      apikey: SUPABASE_KEY,
-      Authorization: "Bearer " + SUPABASE_KEY,
-      ...extra
-    };
-  }
-
-  async function uploadSuggestion(suggestion) {
-    const payload = {
-      word: suggestion.word,
-      translation: suggestion.translation,
-      answer: suggestion.answer,
-      language: suggestion.language,
-      mode: suggestion.mode,
-      word_key: suggestion.wordKey,
-      unit_key: suggestion.unitKey,
-      word_id: suggestion.wordId,
-      created_at: suggestion.createdAt,
-      status: "pending"
-    };
-
-    const response = await fetch(
-      SUPABASE_URL + "/rest/v1/" + SUPABASE_TABLE,
-      {
-        method: "POST",
-        headers: supabaseHeaders({
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        }),
-        body: JSON.stringify(payload)
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(await response.text());
-    }
-
-    return true;
-  }
-
-  async function fetchApprovedSuggestions() {
-    const url = new URL(
-      SUPABASE_URL + "/rest/v1/" + SUPABASE_TABLE
-    );
-
-    url.searchParams.set(
-      "select",
-      "word,answer,language,mode,status"
-    );
-
-    url.searchParams.set("status", "eq.approved");
-    url.searchParams.set("limit", "1000");
-
-    try {
-      const response = await fetch(url.toString(), {
-        method: "GET",
-        headers: supabaseHeaders()
-      });
-
-      if (!response.ok) {
-        throw new Error(await response.text());
-      }
-
-      const rows = await response.json();
-
-      approvedSynonyms.clear();
-      approvedTranslations.clear();
-
-      rows.forEach(item => {
-        if (!item.word || !item.answer) return;
-
-        const language = String(item.language || "en").toLowerCase();
-        const key = scopedKey(language, item.word);
-        const answer = String(item.answer).trim();
-
-        const target = item.mode === "reverse"
-          ? approvedSynonyms
-          : item.mode === "input"
-            ? approvedTranslations
-            : null;
-
-        if (!target) return;
-
-        if (!target.has(key)) {
-          target.set(key, []);
-        }
-
-        target.get(key).push(answer);
-      });
-
-      updateSuggestionPanel();
-
-      console.log(
-        "ZUNO AI: Approved suggestions loaded:",
-        rows.length
-      );
-
-      return rows.length;
-
-    } catch (error) {
-      console.warn(
-        "ZUNO AI: Shared suggestions unavailable:",
-        error
-      );
-
-      return 0;
-    }
-  }
-
-  /* =========================================
-     6. SYNONYM LOOKUP
+     5. SYNONYM LOOKUP
   ========================================= */
 
   function getSynonyms(word, language = "en") {
@@ -375,9 +251,6 @@
     const modern = Object.entries(data)
       .filter(([name]) => normalize(name) === key)
       .flatMap(([, values]) => values);
-
-    const shared =
-      approvedSynonyms.get(scopedKey(lang, word)) || [];
 
     let legacy = [];
 
@@ -395,7 +268,6 @@
 
     return [...new Set([
       ...modern,
-      ...shared,
       ...legacy
     ])];
   }
@@ -550,11 +422,6 @@
 
     const modern = modernKey ? data[modernKey] : [];
 
-    const shared =
-      approvedTranslations.get(
-        scopedKey(language, word.word)
-      ) || [];
-
     const fromWord = getWordArray(word, [
       "acceptedTranslations",
       "translationAlternatives"
@@ -562,7 +429,6 @@
 
     return [
       ...modern,
-      ...shared,
       ...fromWord
     ];
   }
@@ -630,489 +496,7 @@
   }
 
   /* =========================================
-     10. LOCAL SUGGESTION STORAGE
-  ========================================= */
-
-  function getPendingSuggestions() {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const parsed = stored ? JSON.parse(stored) : [];
-
-      return Array.isArray(parsed) ? parsed : [];
-
-    } catch (error) {
-      console.error("ZUNO AI suggestions:", error);
-      return [];
-    }
-  }
-
-  function savePendingSuggestions(items) {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(items)
-    );
-  }
-
-  function createWordKey(word) {
-    return [
-      normalize(word.word),
-      normalize(word.translation),
-      getLanguage(word),
-      word.unitKey || "",
-      word.id || ""
-    ].join("|");
-  }
-
-  async function addSuggestion(answer, word, mode) {
-    const submitted = String(answer ?? "").trim();
-
-    if (!submitted || !word || !word.word) {
-      return {
-        success: false,
-        uploaded: false,
-        message: "Der Vorschlag konnte nicht gespeichert werden."
-      };
-    }
-
-    const language = getLanguage(word);
-    const suggestions = getPendingSuggestions();
-    const wordKey = createWordKey(word);
-
-    const duplicate = suggestions.some(item =>
-      item.wordKey === wordKey &&
-      item.mode === mode &&
-      normalize(item.answer) === normalize(submitted)
-    );
-
-    if (duplicate) {
-      return {
-        success: false,
-        uploaded: false,
-        message:
-          "Dieser Vorschlag wurde bereits auf diesem Gerät gespeichert."
-      };
-    }
-
-    const suggestion = {
-      id: "zuno-" + Date.now() + "-" +
-        Math.random().toString(36).slice(2, 8),
-
-      word: String(word.word),
-      translation: String(word.translation || ""),
-      answer: submitted,
-
-      language,
-      mode,
-      wordKey,
-
-      unitKey: word.unitKey == null
-        ? null
-        : String(word.unitKey),
-
-      wordId: word.id == null
-        ? null
-        : String(word.id),
-
-      createdAt: new Date().toISOString(),
-      status: "pending",
-      uploaded: false
-    };
-
-    suggestions.push(suggestion);
-
-    savePendingSuggestions(suggestions);
-    updateSuggestionPanel();
-
-    try {
-      await uploadSuggestion(suggestion);
-
-      suggestion.uploaded = true;
-
-      savePendingSuggestions(suggestions);
-      updateSuggestionPanel();
-
-      return {
-        success: true,
-        uploaded: true,
-        message: "Vorschlag gespeichert und an ZUNO gesendet!"
-      };
-
-    } catch (error) {
-      console.error("ZUNO AI upload:", error);
-
-      return {
-        success: true,
-        uploaded: false,
-        message:
-          "Lokal gespeichert, aber der Upload ist fehlgeschlagen. " +
-          "Der Vorschlag bleibt auf diesem Gerät erhalten."
-      };
-    }
-  }
-
-  /* =========================================
-     11. EXPORT AND CLEAR
-  ========================================= */
-
-  function exportSuggestions() {
-    const suggestions = getPendingSuggestions();
-
-    if (!suggestions.length) {
-      alert("Es gibt noch keine Vorschläge zum Exportieren.");
-      return;
-    }
-
-    const data = {
-      app: "ZUNO",
-      exportVersion: 4,
-      exportedAt: new Date().toISOString(),
-      totalSuggestions: suggestions.length,
-      suggestions
-    };
-
-    const blob = new Blob(
-      [JSON.stringify(data, null, 2)],
-      { type: "application/json" }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "zuno-synonym-proposals.json";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-  }
-
-  function clearSuggestions() {
-    const suggestions = getPendingSuggestions();
-
-    if (!suggestions.length) {
-      alert("Die Vorschlagsliste ist bereits leer.");
-      return;
-    }
-
-    if (!confirm(
-      "Möchtest du wirklich alle lokalen Vorschläge löschen? " +
-      "Exportiere sie vorher, wenn du sie behalten möchtest."
-    )) return;
-
-    localStorage.removeItem(STORAGE_KEY);
-
-    updateSuggestionPanel();
-
-    alert("Die lokalen Vorschläge wurden geleert.");
-  }
-
-  /* =========================================
-     12. SUGGESTION PANEL
-  ========================================= */
-
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[character]);
-  }
-
-  function getSuggestionDescription(item) {
-    const language = String(item.language || "en").toLowerCase();
-
-    if (language === "fr") {
-      return item.mode === "reverse"
-        ? "Französische Antwort"
-        : "Deutsche Übersetzung";
-    }
-
-    return item.mode === "reverse"
-      ? "Englisches Synonym"
-      : "Deutsche Übersetzung";
-  }
-
-  function updateSuggestionPanel() {
-    const count = document.getElementById("zunoSuggestionCount");
-    const list = document.getElementById("zunoSuggestionList");
-    const syncStatus = document.getElementById("zunoSyncStatus");
-
-    if (!count || !list) return;
-
-    const suggestions = getPendingSuggestions();
-
-    count.textContent = suggestions.length;
-
-    if (syncStatus) {
-      const uploaded = suggestions.filter(
-        item => item.uploaded
-      ).length;
-
-      const notUploaded = suggestions.length - uploaded;
-
-      syncStatus.textContent = suggestions.length
-        ? uploaded + " online · " + notUploaded + " nur lokal"
-        : "Noch keine lokalen Vorschläge";
-    }
-
-    if (!suggestions.length) {
-      list.innerHTML =
-        '<p style="color:#777;margin:0;">Noch keine Vorschläge gesammelt.</p>';
-
-      return;
-    }
-
-    list.innerHTML = suggestions
-      .slice(-8)
-      .reverse()
-      .map(item => `
-        <div style="
-          padding:10px 12px;
-          margin-top:8px;
-          background:#f5f3ff;
-          border-radius:12px;
-          border:1px solid #e8e3ff;
-        ">
-          <strong>${escapeHTML(item.word)}</strong>
-          <span style="color:#777;"> → </span>
-          <strong>${escapeHTML(item.answer)}</strong>
-
-          <div style="
-            font-size:12px;
-            color:#777;
-            margin-top:4px;
-          ">
-            ${escapeHTML(getSuggestionDescription(item))}
-            · ${item.uploaded
-              ? "☁️ Online eingereicht"
-              : "📱 Nur lokal"}
-          </div>
-        </div>
-      `)
-      .join("");
-
-    if (suggestions.length > 8) {
-      list.innerHTML += `
-        <p style="
-          font-size:12px;
-          color:#777;
-          margin-top:10px;
-        ">
-          Und ${suggestions.length - 8} weitere Vorschläge ...
-        </p>
-      `;
-    }
-  }
-
-  function createSuggestionPanel() {
-    const container = document.getElementById("zunoAIAdminPanel");
-
-    if (!container) return;
-
-    if (document.getElementById("zunoSuggestionPanel")) {
-      updateSuggestionPanel();
-      return;
-    }
-
-    const panel = document.createElement("section");
-
-    panel.id = "zunoSuggestionPanel";
-
-    panel.style.cssText = `
-      padding:16px 0 0;
-    `;
-
-    panel.innerHTML = `
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        gap:12px;
-        flex-wrap:wrap;
-      ">
-        <div>
-          <div style="
-            font-size:12px;
-            font-weight:800;
-            color:#7d69e8;
-            letter-spacing:.08em;
-          ">ZUNO AI</div>
-
-          <h3 style="margin:5px 0;">Synonym-Vorschläge</h3>
-
-          <p style="margin:0;color:#777;font-size:14px;">
-            Neue Antworten werden gesammelt und müssen geprüft werden.
-          </p>
-        </div>
-
-        <div style="
-          min-width:54px;
-          height:54px;
-          display:grid;
-          place-items:center;
-          border-radius:16px;
-          background:#f0edff;
-          color:#6552c8;
-          font-size:22px;
-          font-weight:900;
-        ">
-          <span id="zunoSuggestionCount">0</span>
-        </div>
-      </div>
-
-      <div id="zunoSuggestionList" style="margin-top:16px;"></div>
-
-      <p id="zunoSyncStatus" style="
-        margin:12px 0 0;
-        color:#777;
-        font-size:12px;
-      ">Synchronisierung wird vorbereitet ...</p>
-
-      <div style="
-        display:flex;
-        gap:10px;
-        flex-wrap:wrap;
-        margin-top:18px;
-      ">
-        <button
-          type="button"
-          id="zunoExportSuggestions"
-          style="
-            border:0;
-            border-radius:12px;
-            padding:12px 16px;
-            background:#7d69e8;
-            color:white;
-            font-weight:800;
-          "
-        >↓ Vorschläge exportieren</button>
-
-        <button
-          type="button"
-          id="zunoClearSuggestions"
-          style="
-            border:1px solid #e5e2ed;
-            border-radius:12px;
-            padding:12px 16px;
-            background:white;
-            color:#777;
-            font-weight:700;
-          "
-        >Liste leeren</button>
-      </div>
-
-      <p style="margin:12px 0 0;color:#888;font-size:12px;">
-        Online eingereichte Vorschläge werden in Supabase gesammelt.
-        Freigegebene Vorschläge können allen Nutzern zur Verfügung stehen.
-      </p>
-    `;
-
-    container.appendChild(panel);
-
-    document
-      .getElementById("zunoExportSuggestions")
-      .addEventListener("click", exportSuggestions);
-
-    document
-      .getElementById("zunoClearSuggestions")
-      .addEventListener("click", clearSuggestions);
-
-    updateSuggestionPanel();
-  }
-
-  /* =========================================
-     13. CHALLENGE BUTTON
-  ========================================= */
-
-  function addChallengeButton(answer, word, mode) {
-    const feedback = document.getElementById("feedbackArea");
-
-    if (
-      !feedback ||
-      document.getElementById("zunoChallengeButton")
-    ) {
-      return;
-    }
-
-    const language = getLanguage(word);
-
-    const button = document.createElement("button");
-
-    button.id = "zunoChallengeButton";
-    button.type = "button";
-    button.textContent = "🤔 Ich hatte Recht";
-
-    button.style.cssText = `
-      width:100%;
-      margin-top:12px;
-      padding:13px 16px;
-      border:1px solid #ded8ff;
-      border-radius:13px;
-      background:#f5f2ff;
-      color:#6552c8;
-      font-weight:800;
-      cursor:pointer;
-    `;
-
-    button.addEventListener("click", async () => {
-      let description;
-
-      if (language === "fr") {
-        description = mode === "reverse"
-          ? "als französische Antwort"
-          : "als deutsche Übersetzung";
-      } else {
-        description = mode === "reverse"
-          ? "als englisches Synonym"
-          : "als deutsche Übersetzung";
-      }
-
-      if (!confirm(
-        'Soll "' + answer + '" für "' + word.word + '" ' +
-        description + " zur Prüfung vorgeschlagen werden?\n\n" +
-        "Der Vorschlag wird nicht automatisch akzeptiert."
-      )) return;
-
-      button.disabled = true;
-      button.textContent = "⏳ Wird gespeichert ...";
-
-      const result = await addSuggestion(
-        answer,
-        word,
-        mode
-      );
-
-      if (!result.success) {
-        button.disabled = false;
-        button.textContent = "🤔 Ich hatte Recht";
-        alert(result.message);
-        return;
-      }
-
-      button.textContent = result.uploaded
-        ? "✓ An ZUNO gesendet"
-        : "✓ Lokal gespeichert";
-
-      button.style.background = result.uploaded
-        ? "#eaf7e8"
-        : "#fff4df";
-
-      button.style.color = result.uploaded
-        ? "#397c38"
-        : "#94651c";
-
-      alert(result.message);
-    });
-
-    feedback.appendChild(button);
-  }
-
-  /* =========================================
-     14. ANTWORTPRÜFUNG (aufgerufen von answerMatches in js/core.js)
+     10. ANTWORTPRÜFUNG (aufgerufen von answerMatches in js/core.js)
      Gibt true/false zurück, oder null, wenn die Grundprüfung in
      core.js entscheiden soll.
   ========================================= */
@@ -1137,7 +521,7 @@
   }
 
   /* =========================================
-     15. FEEDBACK (aufgerufen von checkAnswer in js/core.js)
+     11. FEEDBACK UND LOKALE SEMANTISCHE PRÜFUNG
   ========================================= */
 
   function afterAnswer(answer, word, mode, isCorrect) {
@@ -1147,15 +531,62 @@
     }
 
     lastTypo = null;
+  }
 
-    if (
+  function canUseSemanticReview(answer, word, mode) {
+    return Boolean(
+      String(answer ?? "").trim() &&
       word &&
-      ["en", "fr"].includes(getLanguage(word)) &&
-      (mode === "input" || mode === "reverse") &&
-      String(answer ?? "").trim()
-    ) {
-      addChallengeButton(answer, word, mode);
+      getLanguage(word) === "en" &&
+      ["input", "reverse"].includes(mode) &&
+      matches(answer, word, mode) === false
+    );
+  }
+
+  function getSemanticClient() {
+    const evaluator = window.ZUNONeuralEvaluator;
+    if (!evaluator || typeof evaluator.createWorkerClient !== "function") {
+      throw new Error("Die lokale Modellprüfung ist in diesem Browser nicht verfügbar.");
     }
+
+    if (!semanticClient) {
+      semanticClient = evaluator.createWorkerClient("js/neural-model-worker.js");
+    }
+
+    return semanticClient;
+  }
+
+  async function reviewWithLocalModel(answer, word, mode, onProgress) {
+    if (!canUseSemanticReview(answer, word, mode)) {
+      throw new Error("Die lokale Prüfung ist nur für nicht akzeptierte englische Antworten verfügbar.");
+    }
+
+    const client = getSemanticClient();
+    if (!semanticModelReady) {
+      await client.load({}, onProgress);
+      semanticModelReady = true;
+    }
+
+    const expected = mode === "reverse" ? word.word : word.translation;
+    const question = mode === "reverse" ? word.translation : word.word;
+
+    try {
+      return await client.evaluate(answer, expected, question, {}, onProgress);
+    } catch (error) {
+      semanticModelReady = false;
+      throw error;
+    }
+  }
+
+  function cancelSemanticReview() {
+    if (!semanticClient) return;
+    semanticClient.cancel();
+    semanticClient = null;
+    semanticModelReady = false;
+  }
+
+  function isSemanticModelReady() {
+    return semanticModelReady;
   }
 
   /* Richtig, aber mit Tippfehler: richtige Schreibweise anzeigen. */
@@ -1177,28 +608,25 @@
   }
 
   /* =========================================
-     16. PUBLIC INTERFACE
+     12. PUBLIC INTERFACE
   ========================================= */
 
   window.ZUNOAI = {
-    version: "4.0",
+    version: "5.0",
 
     normalize,
     matches,
     afterAnswer,
+    canUseSemanticReview,
+    reviewWithLocalModel,
+    cancelSemanticReview,
+    isSemanticModelReady,
 
     checkEnglishAnswer,
     checkFrenchAnswer,
     checkGermanTranslation,
 
     getSynonyms,
-    getPendingSuggestions,
-    addSuggestion,
-
-    exportSuggestions,
-    clearSuggestions,
-    updateSuggestionPanel,
-    fetchApprovedSuggestions,
 
     acceptedEnglishAnswers,
     getFrenchAcceptedAnswers,
@@ -1207,12 +635,5 @@
     getLanguage
   };
 
-  /* =========================================
-     17. INITIALIZE
-  ========================================= */
-
-  createSuggestionPanel();
-  fetchApprovedSuggestions();
-
-  console.log("ZUNO AI v4.0 loaded.");
+  console.log("ZUNO AI v5.0 loaded.");
 })();

@@ -314,7 +314,14 @@ test("terminates a worker after WebGPU initialization failure without retrying",
           code: "memory",
           stage: "initializing",
           backend: "webgpu",
-          message: "WebGPU session initialization failed."
+          message: "WebGPU session initialization failed.",
+          diagnostic: {
+            name: "GPUValidationError",
+            message: "Unsupported buffer usage during session creation.\n" + "x".repeat(1100),
+            stage: "initializing",
+            backend: "webgpu",
+            learnerAnswer: "must not be forwarded"
+          }
         }
       }));
     }
@@ -328,6 +335,13 @@ test("terminates a worker after WebGPU initialization failure without retrying",
     assert.match(error.message, /WebGPU session initialization failed/);
     assert.equal(error.stage, "initializing");
     assert.equal(error.backend, "webgpu");
+    assert.equal(error.diagnostic.name, "GPUValidationError");
+    assert.equal(error.diagnostic.message.length, 1000);
+    assert.doesNotMatch(error.diagnostic.message, /[\u0000-\u001f\u007f]/);
+    assert.deepEqual(
+      Object.keys(error.diagnostic).sort(),
+      ["backend", "message", "name", "stage"]
+    );
     return true;
   });
   assert.equal(loadRequests, 1);

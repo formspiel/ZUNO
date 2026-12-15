@@ -72,6 +72,19 @@ function supportsWebGPU() {
   );
 }
 
+function diagnosticFor(error, stage, device) {
+  const clean = value => String(value == null ? "" : value)
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .slice(0, 1000);
+  return {
+    name: clean(error && error.name) || "Error",
+    message: clean(error && error.message != null ? error.message : error) ||
+      "No error message provided.",
+    stage: stage || "unknown",
+    backend: device || ""
+  };
+}
+
 async function loadModel(id, preference) {
   if (model) return { device: backend };
   if (loadPromise) return loadPromise;
@@ -120,6 +133,13 @@ async function loadModel(id, preference) {
     return await loadPromise;
   } catch (error) {
     const loadError = error instanceof Error ? error : new Error(String(error));
+    const failureStage = loadError.stage || activeStage;
+    const failureBackend = loadError.backend || loadingBackend;
+    loadError.diagnostic = diagnosticFor(
+      error,
+      failureStage,
+      failureBackend
+    );
     try {
       await disposeModel();
     } catch (cleanupError) {
@@ -281,13 +301,24 @@ self.addEventListener("message", async event => {
     }
   } catch (error) {
     const classified = classifyError(error);
+    const stage = error && error.stage ? error.stage : activeStage;
+    const device = error && error.backend
+      ? error.backend
+      : backend || loadingBackend;
+    const diagnostic = request.type === "load"
+      ? error && error.diagnostic
+        ? error.diagnostic
+        : diagnosticFor(error, stage, device)
+      : undefined;
+
     self.postMessage({
       id,
       type: "error",
       code: classified.code,
       message: classified.message,
-      stage: error && error.stage ? error.stage : activeStage,
-      backend: error && error.backend ? error.backend : backend || loadingBackend
+      stage,
+      backend: device,
+      diagnostic
     });
   }
 });

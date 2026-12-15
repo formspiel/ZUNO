@@ -72,5 +72,4 @@ The first reference is still in the git history.
 - Duplicate report. Eight English words appear in two units on purpose
   (e.g. `to succeed (in)`, `the outback`, `ancestor`).
 
-Not included: values stored in a browser (they differ per user) and the
-shared Supabase suggestions (they change at runtime).
+Not included: values stored in a browser (they differ per user).

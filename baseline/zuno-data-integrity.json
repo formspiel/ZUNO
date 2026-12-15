@@ -11,6 +11,7 @@
     "js/navigation.js",
     "js/actions.js",
     "js/french-units.js",
+    "js/neural-evaluator.js",
     "js/zuno-ai.js",
     "js/zuno-examples.js",
     "js/progress.js",
@@ -34765,13 +34766,6 @@
         "default": null
       },
       {
-        "key": "zuno_ai_pending_synonyms_v1",
-        "expectedType": "string",
-        "parsedType": "array<suggestion>",
-        "source": "zuno-ai.js",
-        "default": []
-      },
-      {
         "key": "zunoArcadeHighscores",
         "expectedType": "string",
         "parsedType": "object<game,string|number>",
@@ -35195,9 +35189,9 @@
     "units": "5e6f1ecd43288f5f25542f51f6763b88ade3cd0af7095b77d9c5d7620316025d",
     "examples": "6190c6e47b996ff456455ea3bb926865f3f1c598126cc174fee108170dd170dd",
     "acceptedAnswers": "cf45994453a3971ee0743dc977dd77e521355a7345e7f7db7774e65ea051cd65",
-    "localStorage": "f1a7656f837d5da0431906e92a4a4ba6a3aca290a2f6e99cf32c2fe1010beb16",
+    "localStorage": "1eefdc4850ac80002c8722791a9f55ee44cce9d55eff009c089575875e11a292",
     "assets": "3fdfd913d1bcacd5cfe2fe8fef019997076d4ce9bd554f84765d948de669f125",
     "duplicates": "4eb426b56996231f9f0f79ab2742955c51c1867bdad36dff0d844e76807d5634",
-    "complete": "f03539bacc0144531f492f01686f4871d77886fa23b24cbcb11d8672ddc2bf74"
+    "complete": "a149ff1b68fab1fc72ac97dcf87155b0e2df9931f7efa90be89647a767efbb06"
   }
 }
