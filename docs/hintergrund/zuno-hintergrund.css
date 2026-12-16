@@ -1,0 +1,113 @@
+/* =========================================================
+   ZUNO · ATMOSPHÄRISCHER HINTERGRUND (eigenständig)
+   Herausgelöst aus ZUNO css/app.css (Stand 14.12.2026).
+   Reines CSS, keine Bilder, kein JavaScript.
+   Hell- und Dunkelmodus über prefers-color-scheme.
+   ========================================================= */
+
+:root {
+  /* Grundfarbe hinter allem */
+  --bg: #f5f5f8;
+
+  /* Farbflecken (radial-gradient-Ebene) */
+  --bg-iris: rgba(125, 105, 232, .56);
+  --bg-purple: rgba(99, 81, 199, .48);
+  --bg-lime: rgba(201, 239, 154, .58);
+  --bg-lavender: rgba(172, 157, 255, .27);
+  --bg-center: rgba(220, 214, 255, .8);
+
+  /* Fließende Schleier (conic-gradient-Ebene) */
+  --bg-flow-iris: rgba(125, 105, 232, .24);
+  --bg-flow-lime: rgba(201, 239, 154, .32);
+  --bg-flow-purple: rgba(99, 81, 199, .28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111019;
+
+    --bg-iris: rgba(125, 105, 232, .30);
+    --bg-purple: rgba(99, 81, 199, .34);
+    --bg-lime: rgba(201, 239, 154, .17);
+    --bg-lavender: rgba(172, 157, 255, .16);
+    --bg-center: rgba(75, 65, 110, .25);
+    --bg-flow-iris: rgba(125, 105, 232, .20);
+    --bg-flow-lime: rgba(201, 239, 154, .12);
+    --bg-flow-purple: rgba(99, 81, 199, .22);
+  }
+}
+
+/* Voraussetzungen: html trägt die Grundfarbe, body ist durchsichtig
+   und bildet mit isolation einen eigenen Stapelkontext, damit die
+   Ebenen mit negativem z-index hinter dem Inhalt, aber vor html liegen. */
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  margin: 0;
+  background: transparent;
+}
+
+/* Ebene 1: fünf weiche Farbflecken, leicht gedreht */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -2;
+  pointer-events: none;
+
+  background:
+    radial-gradient(ellipse 48% 42% at 18% 22%, var(--bg-iris), transparent 56%),
+    radial-gradient(ellipse 50% 48% at 82% 18%, var(--bg-purple), transparent 53%),
+    radial-gradient(ellipse 42% 55% at 70% 85%, var(--bg-lime), transparent 58%),
+    radial-gradient(ellipse 45% 38% at 12% 85%, var(--bg-lavender), transparent 40%),
+    radial-gradient(ellipse 35% 45% at 50% 48%, var(--bg-center), transparent 75%);
+
+  filter: blur(24px);
+  transform: rotate(-12deg);
+}
+
+/* Ebene 2: kegelförmiger Farbschleier in organischer Form */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -30%;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    conic-gradient(
+      from 210deg at 50% 50%,
+      transparent 0deg,
+      var(--bg-flow-iris) 55deg,
+      var(--bg-flow-lime) 115deg,
+      transparent 165deg,
+      var(--bg-flow-purple) 230deg,
+      transparent 300deg
+    );
+
+  border-radius: 42% 58% 65% 35%;
+  filter: blur(36px);
+  transform: rotate(-18deg) scale(1.1);
+  opacity: .9;
+}
+
+/* Handy: Ebenen größer ziehen, damit keine Kanten sichtbar werden */
+@media (max-width: 760px) {
+  body::before {
+    inset: -35%;
+    filter: blur(27px);
+  }
+
+  body::after {
+    inset: -40%;
+    filter: blur(35px);
+  }
+}

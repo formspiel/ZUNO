@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZUNO-Hintergrund · Vorschau</title>
+  <link rel="stylesheet" href="zuno-hintergrund.css">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+           color: #20212a; display: grid; place-items: center; padding: 24px; }
+    @media (prefers-color-scheme: dark) { body { color: #f4f2fa; } }
+    /* Beispiel einer Glas-Karte, wie ZUNO sie auf dem Hintergrund nutzt */
+    .glass { max-width: 420px; padding: 28px; border-radius: 28px;
+             background: rgba(255,255,255,.30); border: 1px solid rgba(255,255,255,.78);
+             -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+             box-shadow: 0 8px 32px rgba(32,33,42,.07), inset 0 1px 0 rgba(255,255,255,.85); }
+    @media (prefers-color-scheme: dark) {
+      .glass { background: rgba(35,32,49,.32); border-color: rgba(255,255,255,.20);
+               box-shadow: 0 8px 32px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.13); }
+    }
+    h1 { margin: 0 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="glass">
+    <h1>ZUNO-Hintergrund</h1>
+    <p>Reines CSS. Die Karte zeigt, wie Glas-Flächen darauf wirken.</p>
+  </div>
+</body>
+</html>
